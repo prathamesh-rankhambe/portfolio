@@ -25,8 +25,31 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="site.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="site.css">
+<style>
+/* critical: the first screen paints before anything else arrives */
+:root{--bg:#0A0908;--bg-soft:#100E0C;--bg-card:#151210;--line:#241F1B;--ink:#F5F1EA;--ink-2:#BFB7AC;--ink-3:#8D8478;--ink-4:#5E564C;--accent:#FF6B35;--accent-ink:#160A05;
+--grad:linear-gradient(115deg,#FF6B35 0%,#FF8A4C 48%,#FFB56B 100%);--max:1280px;--pad:clamp(20px,5vw,80px);}
+[data-theme="light"]{--bg:#F7F2E9;--bg-soft:#FBF7F0;--bg-card:#FFFCF6;--line:#E4DBCB;--ink:#14120F;--ink-2:#4A443A;--ink-3:#6E6657;--ink-4:#9A9284;--accent:#C2431B;--accent-ink:#FBF7F0;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
+body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+.wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 var(--pad);}
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--pad);background:var(--bg);border-bottom:1px solid var(--line);}
+.nav a{color:inherit;text-decoration:none;}
+.hero{position:relative;display:grid;place-items:center;overflow:hidden;}
+.hero-stage{position:relative;z-index:3;width:100%;padding:104px 0 34px;display:grid;place-items:center;text-align:center;}
+.display{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:600;letter-spacing:-.03em;line-height:.95;}
+.hero-compact h1{font-size:clamp(32px,4.8vw,66px);}
+.lime{background-image:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.tile-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,1.6vw,22px);}
+.tile{grid-column:span 3;border-radius:26px;background:var(--bg-card);border:1px solid var(--line);overflow:hidden;min-height:320px;}
+.tile:nth-child(n+5){grid-column:span 4;}
+.tile-media{aspect-ratio:16/11;background:var(--bg-soft);border-radius:26px 26px 0 0;}
+@media (max-width:1100px){.tile,.tile:nth-child(n+5){grid-column:span 6;}}
+@media (max-width:560px){.tile,.tile:nth-child(n+5){grid-column:span 12;}}
+</style>
 
 </head>
 <body>
@@ -151,12 +174,12 @@
   <span>Prathamesh Rankhambe · Mumbai, India</span>
   <span><a href="mailto:prathameshrankhambe@gmail.com">prathameshrankhambe@gmail.com</a> · <a href="https://www.linkedin.com/in/prathamesh-rankhambe" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://www.instagram.com/tripxoxo" target="_blank" rel="noopener">Instagram</a></span>
 </footer>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
-<script src="site.js"></script>
-<script src="sound.js"></script>
-<script src="assistant.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
+<script defer src="site.js"></script>
+<script defer src="sound.js"></script>
+<script defer src="assistant.js"></script>
 
 </body>
 </html>
