@@ -202,10 +202,10 @@ def head(title, desc, active, extra=''):
 "knowsAbout":["Performance Marketing","SEO","Social Media Marketing","Email Marketing","Marketing Automation","Video Editing"]}
 </script>
 <script>try{if(sessionStorage.getItem('pr-sting')==='1')document.documentElement.setAttribute('data-sting','skip');}catch(e){}</script>
-<link rel="preload" as="style" href="site.css">
+<link rel="preload" as="style" href="site.css?v=7">
 <link rel="preload" href="fonts/SpaceGrotesk-300700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=7">
 <style>
 /* critical: the first screen paints before anything else arrives */
 :root{--bg:#0A0908;--bg-soft:#100E0C;--bg-card:#151210;--line:#241F1B;--ink:#F5F1EA;--ink-2:#BFB7AC;--ink-3:#8D8478;--ink-4:#5E564C;--accent:#FF6B35;--accent-ink:#160A05;
@@ -428,20 +428,25 @@ def home():
 # ---------------------------------------------------------------- work
 def work():
     GAL = [
-        ('tripXOXO', 'Dubai campaign'),
-        ('tripXOXO', 'Abu Dhabi campaign'),
-        ('tripXOXO', 'Oman campaign'),
-        ('tripXOXO', 'Kenya campaign'),
-        ('RewardPort', 'Meta Ads and Google Ads'),
-        ('RewardPort', 'RewardPort blog'),
-        ('RewardPort', 'Google Business Profile'),
-        ('RewardPort', 'B2B targeting emails'),
+        ('tripXOXO', 'Dubai campaign', 'dubai', 'Designed campaign visual for the Dubai campaign', 'Campaign visual  ·  destination campaign'),
+        ('tripXOXO', 'Abu Dhabi campaign', 'abu-dhabi', 'Designed campaign visual for the Abu Dhabi campaign', 'Campaign visual  ·  destination campaign'),
+        ('tripXOXO', 'Oman campaign', 'oman', 'Designed campaign visual for the Oman campaign', 'Campaign visual  ·  destination campaign'),
+        ('tripXOXO', 'Kenya campaign', 'kenya', 'Designed campaign visual for the Kenya campaign', 'Campaign visual  ·  destination campaign'),
+        ('RewardPort', 'Meta Ads and Google Ads', 'rp-ads', 'Designed visual for the RewardPort paid media work', 'Campaign visual  ·  paid media'),
+        ('RewardPort', 'RewardPort blog', 'rp-blog', 'Designed visual for the RewardPort blog work', 'Campaign visual  ·  content'),
+        ('RewardPort', 'Google Business Profile', 'rp-gbp', 'Designed visual for the RewardPort local listing work', 'Campaign visual  ·  local'),
+        ('RewardPort', 'B2B targeting emails', 'rp-email', 'Designed visual for the RewardPort B2B email work', 'Campaign visual  ·  email'),
     ]
     gal = ''.join('''
-      <div class="gal-item empty" data-slot="%(i)d">
+      <figure class="gal-item" data-slot="%(i)d">
+        <img src="assets/%(slug)s.webp" alt="%(alt)s" loading="lazy" decoding="async" width="1200" height="750">
+        <figcaption>
+          <span class="gal-title">%(label)s</span>
+          <span class="gal-cap">%(cap)s</span>
+        </figcaption>
         <span class="tag">%(brand)s</span>
-        <span class="gal-title">%(label)s</span>
-      </div>''' % dict(i=i + 1, brand=b, label=l) for i, (b, l) in enumerate(GAL))
+      </figure>''' % dict(i=i + 1, brand=b, label=l, slug=slug, alt=alt, cap=cap)
+                   for i, (b, l, slug, alt, cap) in enumerate(GAL))
 
     gal_script = '''
 <script>
