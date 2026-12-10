@@ -116,8 +116,8 @@ em{font-style:normal;}
 .veil.out{transform:translateY(-100%);transition:transform .8s var(--ease);}
 .curtain{display:none;position:fixed;inset:0;z-index:190;background:var(--accent);place-items:center;clip-path:inset(49.9% 0 49.9% 0);will-change:clip-path;}
 /* ---------- opening sting: a brand mark, then out of the way ---------- */
-.sting{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#0A0908;overflow:hidden;
-  clip-path:inset(0 0 0 0);animation:stingPanel 1.45s cubic-bezier(.65,0,.35,1) forwards;will-change:clip-path;}
+.sting{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:#0A0908;overflow:hidden;will-change:clip-path;}
+.sting.is-on{display:grid;clip-path:inset(0 0 0 0);animation:stingPanel 1.45s cubic-bezier(.65,0,.35,1) forwards;}
 .sting::before{content:"";position:absolute;width:min(70vw,760px);aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,rgba(255,107,53,.24),rgba(255,107,53,0) 62%);animation:stingGlow .9s ease-out both;}
 .sting-in{position:relative;display:grid;justify-items:center;gap:0;text-align:center;}
@@ -144,7 +144,7 @@ em{font-style:normal;}
 @keyframes stingName{to{transform:none;}}
 @keyframes stingRule{to{transform:scaleX(1);}}
 @keyframes stingSub{to{opacity:1;}}
-html[data-sting="skip"] .sting{display:none;}
+html[data-sting="skip"] .sting.is-on{display:none;}
 .sting.is-out{animation:none;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .24s ease-in,visibility 0s .24s;}
 @media (prefers-reduced-motion: reduce){.sting{display:none;}}
 .curtain-mark{font:700 clamp(46px,11vw,132px)/1 'Space Grotesk';letter-spacing:-.05em;color:var(--accent-ink);opacity:0;}

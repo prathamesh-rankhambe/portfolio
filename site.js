@@ -100,33 +100,46 @@
     gsap.registerPlugin(ST);
   }
 
-  /* ---------------- opening sting ---------------- */
-  /* One brand mark, about a second and a half, then it is gone. A returning
-     visitor in the same session never sees it: the head script sets data-sting. */
+  /* ---------------- brand sting, fired by a deliberate click ---------------- */
+  /* Nothing runs on page load. The sting is the transition into the work: a
+     visitor clicks his name, Explore or See the work, the mark plays with its
+     sound (that click is the gesture that unlocks audio), then we go where they
+     were already going. Once per session; scrolling away dismisses it. */
   var sting = document.getElementById('sting');
-  function runSting(done) {
-    try { if (sessionStorage.getItem('pr-sting') === '1') { if (sting) sting.style.display = 'none'; done(); return; } } catch (e) {}
-    if (!sting || reduce) { if (sting) sting.style.display = 'none'; done(); return; }
-    try { sessionStorage.setItem('pr-sting', '1'); } catch (e) {}
-    if (window.PRStingSound) { try { window.PRStingSound(); } catch (e) {} }
-    var finished = false;
-    function end() {
-      if (finished) return;
-      finished = true;
-      sting.style.display = 'none';
-      done();
-    }
-    sting.addEventListener('animationend', function (e) { if (e.animationName === 'stingPanel') end(); });
-    window.setTimeout(end, 1650);
-    function skip() {
-      if (finished) return;
-      sting.classList.add('is-out');
-      window.setTimeout(end, 260);
-    }
-    /* Scrolling away dismisses it; a click or a key press does not. */
-    window.addEventListener('wheel', skip, { once: true, passive: true });
-    window.addEventListener('touchmove', skip, { once: true, passive: true });
+  var stingUsed = false;
+  function stingAllowed() {
+    try { return sessionStorage.getItem('pr-sting') !== '1'; } catch (e) { return true; }
   }
+  function playSting(href) {
+    if (!sting || reduce) { window.location.href = href; return; }
+    stingUsed = true;
+    sting.classList.add('is-on');
+    if (window.PRStingSound) { try { window.PRStingSound(); } catch (e) {} }
+    var pre = document.createElement('link');
+    pre.rel = 'prefetch'; pre.href = href;
+    document.head.appendChild(pre);
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      window.location.href = href;
+    }
+    sting.addEventListener('animationend', function (e) { if (e.animationName === 'stingPanel') go(); });
+    window.setTimeout(go, 1700);
+    window.addEventListener('wheel', go, { once: true, passive: true });
+    window.addEventListener('touchmove', go, { once: true, passive: true });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || a.target === '_blank') return;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|https?:)/i.test(href)) return;
+    if (stingUsed || !stingAllowed()) return;
+    e.preventDefault();
+    try { sessionStorage.setItem('pr-sting', '1'); } catch (err) {}
+    playSting(a.href);
+  }, true);
 
   /* ---------------- hero + reveals ---------------- */
   function heroIntro() {
@@ -344,9 +357,9 @@
 
   /* The page sets itself up right away; the sting runs beside it, never in front of it. */
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { boot(); runSting(function () {}); });
+    document.addEventListener('DOMContentLoaded', function () { boot(); });
   } else {
-    boot(); runSting(function () {});
+    boot();
   }
 })();
 
