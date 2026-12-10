@@ -953,10 +953,14 @@ if '--portrait:' not in css:
 import hashlib
 css_v = hashlib.sha1(css.encode('utf-8')).hexdigest()[:8]
 js_v = hashlib.sha1(io.open(os.path.join(OUT, 'site.js'), 'rb').read()).hexdigest()[:8]
+snd_v = hashlib.sha1(io.open(os.path.join(OUT, 'sound.js'), 'rb').read()).hexdigest()[:8]
+ast_v = hashlib.sha1(io.open(os.path.join(OUT, 'assistant.js'), 'rb').read()).hexdigest()[:8]
 for name, html in pages.items():
     # cache-bust on the actual file contents, so a deploy is never masked by a stale copy
     html = html.replace('site.css?v=7', 'site.css?v=' + css_v).replace('site.js?v=7', 'site.js?v=' + js_v)
     html = html.replace('src="site.js"', 'src="site.js?v=' + js_v + '"')
+    html = html.replace('src="sound.js"', 'src="sound.js?v=' + snd_v + '"')
+    html = html.replace('src="assistant.js"', 'src="assistant.js?v=' + ast_v + '"')
     io.open(os.path.join(OUT, name), 'w', encoding='utf-8').write(html)
 print('pages', len(pages))
 for name in sorted(pages):
