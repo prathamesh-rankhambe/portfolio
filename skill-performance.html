@@ -102,14 +102,16 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 <section class="sec" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head">
-      <span class="label" data-reveal>Campaigns and results</span>
-      <p class="sec-note" data-reveal>Three frames ready for the campaigns, the budget on each and what it returned.</p>
+      <span class="label" data-reveal>Where the budget goes</span>
+      <p class="sec-note" data-reveal>The four surfaces the account runs on and what each one is for. Account numbers stay private.</p>
     </div>
-    <div class="slots">
-      <div class="slot-card" data-reveal><span class="sc-idx">01</span><div><div class="sc-name">Campaign</div><p class="sc-line">Name, budget and result to come.</p></div></div>
-      <div class="slot-card" data-reveal><span class="sc-idx">02</span><div><div class="sc-name">Campaign</div><p class="sc-line">Name, budget and result to come.</p></div></div>
-      <div class="slot-card" data-reveal><span class="sc-idx">03</span><div><div class="sc-name">Campaign</div><p class="sc-line">Name, budget and result to come.</p></div></div>
-    </div>
+    <ol class="flow" data-reveal>
+      <li class="flow-node flow-trigger"><span class="flow-k">Google Ads &middot; Search</span><b>Intent</b><span>People already searching for the trip: keyword plan, match types, negatives</span></li>
+      <li class="flow-node"><span class="flow-k">Google Ads &middot; Display</span><b>Reach</b><span>The same destinations, kept in front of the people who looked</span></li>
+      <li class="flow-node"><span class="flow-k">Meta Ads</span><b>Demand</b><span>Campaigns and ad sets, creative variants, audience tests</span></li>
+      <li class="flow-node flow-out"><span class="flow-k">GA4 and Sheets</span><b>The read</b><span>The weekly numbers, back into the bids and the month's budget</span></li>
+    </ol>
+    <p class="flow-note">Designed diagram: the shape of the work, not a capture of any ad account.</p>
   </div>
 </section>
 
