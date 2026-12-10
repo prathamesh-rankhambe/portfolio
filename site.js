@@ -262,16 +262,6 @@
     ['skill-creative.html', 'Creative &amp; Video']
   ];
   function areaLinks() {
-    var cta = document.querySelector('.hero-cta');
-    if (cta && !document.querySelector('.skill-chips')) {
-      var row = document.createElement('div');
-      row.className = 'skill-chips';
-      row.setAttribute('aria-label', 'Skill areas');
-      row.innerHTML = AREAS.map(function (a) {
-        return '<a href="' + a[0] + '">' + a[1] + '</a>';
-      }).join('');
-      cta.parentNode.insertBefore(row, cta.nextSibling);
-    }
     var navSkills = document.querySelector('.nav-links a[href="skills.html"]');
     if (navSkills && !navSkills.parentNode.classList.contains('has-menu')) {
       var wrap = document.createElement('span');
