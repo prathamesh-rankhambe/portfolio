@@ -122,6 +122,10 @@
     function go() {
       if (done) return;
       done = true;
+      /* take the cover down before we leave, so a back button that restores this
+         page from the browser cache never shows an empty dark panel */
+      sting.classList.remove('is-on');
+      sting.style.display = 'none';
       window.location.href = href;
     }
     sting.addEventListener('animationend', function (e) { if (e.animationName === 'stingPanel') go(); });
@@ -129,6 +133,15 @@
     window.addEventListener('wheel', go, { once: true, passive: true });
     window.addEventListener('touchmove', go, { once: true, passive: true });
   }
+  function clearSting() {
+    if (!sting) return;
+    sting.classList.remove('is-on');
+    sting.style.display = 'none';
+  }
+  window.addEventListener('pageshow', clearSting);
+  window.addEventListener('pagehide', clearSting);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) clearSting(); });
+
   document.addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
