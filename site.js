@@ -142,7 +142,7 @@
       var d = parseFloat(el.getAttribute('data-delay') || '0');
       gsap.to(el, {
         opacity: 1, y: 0, duration: .55, ease: 'power2.out', delay: d,
-        scrollTrigger: { trigger: el, start: 'top 95%', once: true }
+        scrollTrigger: { trigger: el, start: 'top 99%', once: true }
       });
     });
   }
