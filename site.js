@@ -233,7 +233,33 @@
     if (window.ScrollTrigger) { try { ScrollTrigger.refresh(); } catch (err) {} }
   });
   window.addEventListener('pagehide', clearSting);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) clearSting(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    /* if the page went away mid-handover (the browser's own menu, a call, a
+       switch away) the navigation may never have happened. Coming back to a
+       cover still up is the black screen: let it go. */
+    if (sting && sting.classList.contains('is-handover')) {
+      window.setTimeout(function () {
+        if (sting.classList.contains('is-handover')) {
+          sting.classList.remove('is-handover', 'is-on', 'is-dissolve');
+          sting.classList.add('is-out');
+          sting.style.display = 'none';
+          document.documentElement.classList.remove('pr-resolve', 'pr-cover-on');
+        }
+      }, 700);
+      return;
+    }
+    clearSting();
+  });
+  /* last resort: nothing may keep the cover up. If anything is still showing a
+     full screen after ten seconds on the same page, take it down. */
+  window.setTimeout(function () {
+    if (!sting || sting.classList.contains('is-handover')) return;
+    if (sting.style.display !== 'none' && !sting.classList.contains('is-on')) {
+      sting.style.display = 'none';
+      document.documentElement.classList.remove('pr-resolve', 'pr-cover-on');
+    }
+  }, 10000);
 
   document.addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
