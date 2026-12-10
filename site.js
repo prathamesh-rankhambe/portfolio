@@ -346,7 +346,6 @@
     parallaxMedia();
     pinnedTrack();
     areaLinks();
-    cornerPortrait();
     progressBar();
     cursorGlow();
     if (ST) {
