@@ -205,6 +205,8 @@ html.pr-settle main,html.pr-settle .nav{transition:filter .62s var(--ease),opaci
 .hero-glow i:nth-child(3){width:30vw;height:26vw;min-width:220px;min-height:200px;left:6vw;bottom:-18vh;opacity:.18;animation:glow-c 32s ease-in-out infinite alternate;}
 [data-theme="light"] .hero-glow i{filter:blur(58px);
   background:radial-gradient(closest-side at 46% 44%,rgba(224,116,44,.6),rgba(233,166,60,.24) 58%,rgba(233,166,60,0) 76%);}
+/* in light the glow has to leave before the hero does, or its clipped edge draws a line */
+html[data-theme="light"] .hero-glow{-webkit-mask-image:linear-gradient(180deg,#000 56%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 56%,rgba(0,0,0,0) 100%);}
 html[data-theme="light"] .hero-glow i:nth-child(1){opacity:.5;}
 html[data-theme="light"] .hero-glow i:nth-child(2){opacity:.44;}
 html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
