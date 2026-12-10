@@ -246,7 +246,10 @@
     window.setTimeout(function () {
       if (on || hintSeen) return;
       hintSeen = true;
+      /* only where there is nothing to cover: at the top, never over card copy */
+      if (window.scrollY > 120) return;
       hint.classList.add('show');
+      window.addEventListener('scroll', hideHint, { passive: true });
       window.setTimeout(hideHint, 7000);
     }, 3200);
   }
