@@ -209,13 +209,15 @@
 
   /* first gesture unlocks audio; the bed fades up from zero, never arrives loud */
   var armed = true;
-  function firstTouch() {
+  function firstTouch(e) {
+    /* the toggle switches itself: a tap on it must never count twice */
+    if (e && e.target && e.target.closest && e.target.closest('.snd')) return;
     if (!armed) return;
     armed = false;
     if (!on) setOn(true);
   }
-  window.addEventListener('pointerdown', firstTouch, { once: true, passive: true });
-  window.addEventListener('keydown', firstTouch, { once: true });
+  window.addEventListener('pointerdown', firstTouch, { passive: true });
+  window.addEventListener('keydown', firstTouch);
 
   /* one quiet hint, once per session, so the control is findable on a phone */
   if (!reduce) {
