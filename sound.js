@@ -180,6 +180,7 @@
     btn.setAttribute('aria-label', v ? 'Sound on, click to mute' : 'Sound off, click for sound');
     btn.classList.toggle('is-on', v);
     hideHint();
+    if (!silent) remember(v);
     if (v) {
       if (!ctx) buildCtx();
       if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
@@ -204,6 +205,9 @@
   }
 
   function hideHint() { if (hint) hint.classList.remove('show'); }
+
+  function remember(v) { try { sessionStorage.setItem('pr-sound', v ? '1' : '0'); } catch (e) {} }
+  function remembered() { try { return sessionStorage.getItem('pr-sound') === '1'; } catch (e) { return false; } }
 
   btn.addEventListener('click', function () { tapHaptic(10); setOn(!on); });
 
@@ -236,6 +240,12 @@
     if (el === btn) return;
     tapHaptic(8);
     if (on && ctx) pressCue();
+    /* a browser will not let audio restart on its own after a page change:
+       the first touch on the new page brings the bed back if they turned it on */
+    if (on && audio && !musicFailed && audio.paused) {
+      try { var pr = audio.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+      fadeMusic(MUSIC_VOL, 1200);
+    }
   }, true);
 
   /* scroll cue: one soft note every half second at most, never a drum roll */

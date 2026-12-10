@@ -257,6 +257,7 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
   </div>
 </header>
 <div class="menu" id="menu">
+<button class="menu-x" id="menuClose" type="button" aria-label="Close menu">Close</button>
 %(menu)s
 </div>
 <main>
@@ -943,8 +944,8 @@ def contact():
   function body() {
     var name = n.value.trim(), msg = m.value.trim();
     var s = 'Hi Prathamesh, I want to connect with you.';
-    if (name) s += '\n\nName: ' + name;
-    if (msg) s += '\n\n' + msg;
+    if (name) s += '\\n\\nName: ' + name;
+    if (msg) s += '\\n\\n' + msg;
     return s;
   }
   function upd() {

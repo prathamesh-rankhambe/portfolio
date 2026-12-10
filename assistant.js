@@ -52,9 +52,18 @@
       '<div class="ask-head"><strong>Ask Prathamesh</strong><button class="ask-x" id="askClose" type="button" aria-label="Close">Close</button></div>' +
       '<div class="ask-log" id="askLog" aria-live="polite"></div>' +
       '<form class="ask-form" id="askForm"><input id="askInput" type="text" placeholder="What does he do?" autocomplete="off" aria-label="Your question"><button type="submit">Ask</button></form>' +
-      '<div class="ask-hand">Talk to him: <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a><a href="' + MAIL + '">Email</a><a href="' + LI + '" target="_blank" rel="noopener">LinkedIn</a></div>' +
+      '<div class="ask-hand">Talk to him: <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a><a href="' + MAIL + '">Email</a><a class="ask-cv" id="askCV" href="resume.pdf" download hidden>Download CV</a><a href="' + LI + '" target="_blank" rel="noopener">LinkedIn</a></div>' +
     '</div>';
   document.body.appendChild(root);
+
+  /* the CV button only appears once the PDF is actually hosted */
+  (function () {
+    var cv = root.querySelector('#askCV');
+    if (!cv) return;
+    fetch('resume.pdf', { method: 'HEAD' }).then(function (r) {
+      if (r && r.ok) cv.removeAttribute('hidden');
+    }).catch(function () {});
+  })();
 
   var panel = root.querySelector('#askPanel'), log = root.querySelector('#askLog'),
       form = root.querySelector('#askForm'), input = root.querySelector('#askInput'),
@@ -79,7 +88,7 @@
       if (score > bestScore) { bestScore = score; best = item; }
     });
     if (best && bestScore >= 3) { return best.a; }
-    return 'That one I do not have in front of me, and I would rather say so than guess. Send it straight to Prathamesh on WhatsApp or by email and he will answer you himself.';
+    return 'That detail sits in his CV, and I would rather point you at it than paraphrase it. Download it below, or send the question straight to Prathamesh on WhatsApp and he will answer you himself.';
   }
 
   function submit(q) {

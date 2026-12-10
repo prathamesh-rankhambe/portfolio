@@ -46,6 +46,13 @@
       document.body.classList.toggle('locked', on);
       burger.setAttribute('aria-expanded', on ? 'true' : 'false');
     });
+    var menuClose = document.getElementById('menuClose');
+    if (menuClose) menuClose.addEventListener('click', function () {
+      menu.classList.remove('on');
+      document.body.classList.remove('locked');
+      burger.setAttribute('aria-expanded', 'false');
+      burger.focus();
+    });
   }
 
   /* ---------------- page transition ---------------- */
@@ -58,8 +65,13 @@
     window.setTimeout(function () { window.location.href = href; }, 460);
   }
   if (veil) {
-    if (STATIC) { veil.style.display = 'none'; }
-    else window.setTimeout(function () { veil.classList.add('out'); }, 30);
+    var arrived = false;
+    try { arrived = sessionStorage.getItem('pr-arrive') === '1'; sessionStorage.removeItem('pr-arrive'); } catch (e) {}
+    if (STATIC || arrived) {
+      /* we already watched the title sequence: no second curtain on arrival */
+      veil.style.transition = 'none';
+      veil.style.display = 'none';
+    } else window.setTimeout(function () { veil.classList.add('out'); }, 30);
   }
   document.addEventListener('click', function (e) {
     /* a click the sting already claimed is not ours to navigate */
@@ -146,7 +158,10 @@
       sting.classList.remove('is-on');
       sting.classList.add('is-out');
       sting.style.display = 'none';
-      if (!inPlace) window.location.href = href;
+      if (!inPlace) {
+        try { sessionStorage.setItem('pr-arrive', '1'); } catch (e) {}
+        window.location.href = href;
+      }
     }
     sting.addEventListener('animationend', function (e) { if (e.animationName === 'stingPanel') go(); });
     /* hard stop: 2.9s is the longest the cover can ever stay up. The sequence
@@ -163,7 +178,17 @@
     sting.classList.remove('is-on');
     sting.style.display = 'none';
   }
+  function clearTransition() {
+    /* a restored page must never come back with the curtain over it */
+    var vl = document.querySelector('.veil');
+    if (vl) { vl.style.transition = 'none'; vl.style.transform = 'translateY(-100%)'; vl.classList.add('out'); }
+    document.body.classList.remove('locked');
+    var mn = document.getElementById('menu');
+    if (mn) mn.classList.remove('on');
+  }
+  window.addEventListener('popstate', clearTransition);
   window.addEventListener('pageshow', function (e) {
+    clearTransition();
     clearSting();
     if (!e.persisted) return;
     /* restored from the browser cache: put the entrance animations back on screen */
