@@ -138,7 +138,15 @@
     sting.classList.remove('is-on');
     sting.style.display = 'none';
   }
-  window.addEventListener('pageshow', clearSting);
+  window.addEventListener('pageshow', function (e) {
+    clearSting();
+    if (!e.persisted) return;
+    /* restored from the browser cache: put the entrance animations back on screen */
+    document.querySelectorAll('[data-reveal]').forEach(function (el) { el.style.opacity = '1'; el.style.transform = 'none'; });
+    document.querySelectorAll('.hero-line > span').forEach(function (s) { s.style.transform = 'none'; s.style.opacity = '1'; });
+    document.querySelectorAll('[data-hero-fade]').forEach(function (el) { el.style.opacity = '1'; el.style.transform = 'none'; });
+    if (window.ScrollTrigger) { try { ScrollTrigger.refresh(); } catch (err) {} }
+  });
   window.addEventListener('pagehide', clearSting);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) clearSting(); });
 
@@ -338,14 +346,17 @@
   function cursorGlow() {
     if (!canAnim || window.matchMedia('(hover: none)').matches) return;
     var g = document.createElement('div');
-    g.style.cssText = 'position:fixed;left:0;top:0;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;filter:blur(60px);background:radial-gradient(closest-side,var(--glow),transparent 70%);mix-blend-mode:screen;transition:opacity .5s';
+    g.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:280px;height:280px;border-radius:50%;pointer-events:none;z-index:2;opacity:0;filter:blur(38px);background:radial-gradient(closest-side,var(--glow),transparent 72%);mix-blend-mode:screen;transition:opacity .6s';
     document.body.appendChild(g);
     var q = gsap.quickTo(g, 'x', { duration: .7, ease: 'power3' });
     var qy = gsap.quickTo(g, 'y', { duration: .7, ease: 'power3' });
+    var moved = false;
     window.addEventListener('mousemove', function (e) {
-      g.style.opacity = root.getAttribute('data-theme') === 'light' ? '0' : '.16';
-      q(e.clientX - 210); qy(e.clientY - 210);
-    });
+      if (!moved) { moved = true; q(e.clientX - 140); qy(e.clientY - 140); }
+      /* it only exists once a pointer is actually moving, never as a static blob */
+      g.style.opacity = root.getAttribute('data-theme') === 'light' ? '0' : '.08';
+      q(e.clientX - 140); qy(e.clientY - 140);
+    }, { passive: true });
   }
 
   function boot() {
