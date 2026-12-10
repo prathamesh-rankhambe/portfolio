@@ -542,3 +542,6 @@ main{position:relative;z-index:1;}
   text-transform:uppercase;color:#F5F1EA;text-decoration:none;background:rgba(10,9,8,.72);border:1px solid var(--line);
   border-radius:100px;padding:7px 11px;}
 .vid-card .vid-open:hover{border-color:var(--accent);}
+
+/* the brand tag sits clear of the art's own eyebrow */
+.gal-item .tag{left:auto;right:12px;top:12px;bottom:auto;}
