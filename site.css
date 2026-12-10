@@ -521,3 +521,16 @@ main{position:relative;z-index:1;}
 .gal.is-drag{cursor:grabbing;scroll-snap-type:none;}
 .gal.is-drag *{user-select:none;}
 .gal > *{flex:0 0 clamp(240px,30vw,360px);scroll-snap-align:start;}
+
+/* ---------- designed workflow diagram ---------- */
+.flow-fig{margin:0;display:grid;gap:12px;}
+.flow{width:100%;height:auto;display:block;border-radius:26px;}
+.flow-lbl{font:600 11px/1 'Space Grotesk',sans-serif;letter-spacing:.26em;fill:#8D8478;}
+.flow-h{font:600 17px/1 'Space Grotesk',sans-serif;fill:#F5F1EA;}
+.flow-p{font:400 13px/1 'Inter',sans-serif;fill:#BFB7AC;}
+.flow-fig figcaption{font:400 11px/1.4 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-4);}
+[data-theme="light"] .flow rect[fill="#100E0C"]{fill:#FBF7F0;stroke:#E4DBCB;}
+[data-theme="light"] .flow rect[fill="#151210"]{fill:#FFFCF6;stroke:#E4DBCB;}
+[data-theme="light"] .flow-h{fill:#14120F;}
+[data-theme="light"] .flow-p{fill:#4A443A;}
+[data-theme="light"] .flow-lbl{fill:#6E6657;}
