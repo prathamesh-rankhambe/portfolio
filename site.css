@@ -84,8 +84,8 @@
 }
 /* the ember gradient travels through light mode too: warmer and deeper so it reads on paper */
 [data-theme="light"] .hero::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(162deg,rgba(233,166,60,.13),rgba(233,166,60,0) 46%,rgba(176,54,15,.07));}
-[data-theme="light"] .tile{background:linear-gradient(158deg,color-mix(in srgb,var(--accent) 6%,var(--bg-card)),var(--bg-card) 62%);}
+  background:linear-gradient(162deg,rgba(233,166,60,.13),rgba(233,166,60,0) 46%,rgba(176,54,15,.07) 82%,rgba(176,54,15,0));}
+[data-theme="light"] .tile{background:linear-gradient(158deg,color-mix(in srgb,var(--accent) 9%,var(--bg-card)),var(--bg-card) 64%);}
 [data-theme="light"] .marq{border-color:color-mix(in srgb,var(--accent) 22%,var(--line));}
 [data-theme="light"] .sec-head .label{color:color-mix(in srgb,var(--accent) 62%,var(--ink-3));}
 
@@ -207,7 +207,7 @@ html.pr-settle main,html.pr-settle .nav{transition:filter .62s var(--ease),opaci
   background:radial-gradient(closest-side at 46% 44%,rgba(224,116,44,.6),rgba(233,166,60,.24) 58%,rgba(233,166,60,0) 76%);}
 html[data-theme="light"] .hero-glow i:nth-child(1){opacity:.5;}
 html[data-theme="light"] .hero-glow i:nth-child(2){opacity:.44;}
-html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.3;}
+html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 @keyframes glow-a{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(5vw,4vh,0) scale(1.12);}}
 @keyframes glow-b{from{transform:translate3d(0,0,0) scale(1.06);}to{transform:translate3d(-4vw,-5vh,0) scale(.94);}}
 @keyframes glow-c{from{transform:translate3d(0,0,0) scale(.96);}to{transform:translate3d(-3vw,5vh,0) scale(1.1);}}
