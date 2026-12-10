@@ -18,7 +18,9 @@
   var themeTxt = document.getElementById('themeTxt');
   function applyTheme(t) {
     root.setAttribute('data-theme', t);
-    if (themeTxt) themeTxt.textContent = t === 'dark' ? 'Light' : 'Dark';
+    var next = t === 'dark' ? 'light' : 'dark';
+    if (themeTxt) themeTxt.textContent = t === 'dark' ? 'Dark' : 'Light';
+    if (themeBtn) themeBtn.setAttribute('aria-label', 'Theme: ' + t + '. Switch to ' + next + ' theme.');
     try { localStorage.setItem('pr-theme', t); } catch (e) {}
   }
   var saved = null;
