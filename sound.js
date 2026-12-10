@@ -80,4 +80,23 @@
     lastScroll = now;
     cue(392, 0.14, 0.018);
   }, { passive: true });
+  /* the opening sting: a low thump and two rising notes, synthesised here.
+     Browsers block audio before the first gesture, so this stays quiet until
+     the visitor has interacted with the site. */
+  window.PRStingSound = function () {
+    if (!ctx || !on) return;
+    var t = ctx.currentTime;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(96, t);
+    o.frequency.exponentialRampToValueAtTime(48, t + .42);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.16, t + .03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + .55);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + .6);
+    window.setTimeout(function () { cue(392, .45, .05); }, 120);
+    window.setTimeout(function () { cue(587.33, .6, .045); }, 300);
+    window.setTimeout(function () { cue(783.99, .8, .03); }, 480);
+  };
+
 })();

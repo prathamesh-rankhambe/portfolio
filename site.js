@@ -100,17 +100,32 @@
     gsap.registerPlugin(ST);
   }
 
-  /* ---------------- curtain intro ---------------- */
-  /* A lime field opens out of a single line, holds a mark, then lifts away so the
-     hero name is the first thing on screen. No progress bar. */
-  var curtain = document.getElementById('curtain');
-  var mark = document.querySelector('.curtain-mark');
-  function runCurtain(done) {
-    /* Retired on purpose: the first screen must never look like it is loading.
-       The curtain element stays in the markup but is never shown. */
-    if (curtain) curtain.style.display = 'none';
-    try { sessionStorage.setItem('pr-intro', '1'); } catch (e) {}
-    done();
+  /* ---------------- opening sting ---------------- */
+  /* One brand mark, about a second and a half, then it is gone. A returning
+     visitor in the same session never sees it: the head script sets data-sting. */
+  var sting = document.getElementById('sting');
+  function runSting(done) {
+    try { if (sessionStorage.getItem('pr-sting') === '1') { if (sting) sting.style.display = 'none'; done(); return; } } catch (e) {}
+    if (!sting || reduce) { if (sting) sting.style.display = 'none'; done(); return; }
+    try { sessionStorage.setItem('pr-sting', '1'); } catch (e) {}
+    if (window.PRStingSound) { try { window.PRStingSound(); } catch (e) {} }
+    var finished = false;
+    function end() {
+      if (finished) return;
+      finished = true;
+      sting.style.display = 'none';
+      done();
+    }
+    sting.addEventListener('animationend', function (e) { if (e.animationName === 'stingPanel') end(); });
+    window.setTimeout(end, 1650);
+    function skip() {
+      if (finished) return;
+      sting.classList.add('is-out');
+      window.setTimeout(end, 260);
+    }
+    window.addEventListener('pointerdown', skip, { once: true, passive: true });
+    window.addEventListener('keydown', skip, { once: true });
+    window.addEventListener('wheel', skip, { once: true, passive: true });
   }
 
   /* ---------------- hero + reveals ---------------- */
@@ -327,10 +342,11 @@
     }
   }
 
+  /* The page sets itself up right away; the sting runs beside it, never in front of it. */
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { runCurtain(boot); });
+    document.addEventListener('DOMContentLoaded', function () { boot(); runSting(function () {}); });
   } else {
-    runCurtain(boot);
+    boot(); runSting(function () {});
   }
 })();
 

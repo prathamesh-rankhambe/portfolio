@@ -115,7 +115,38 @@ em{font-style:normal;}
 .js .veil{display:block;}
 .veil.out{transform:translateY(-100%);transition:transform .8s var(--ease);}
 .curtain{display:none;position:fixed;inset:0;z-index:190;background:var(--accent);place-items:center;clip-path:inset(49.9% 0 49.9% 0);will-change:clip-path;}
-/* curtain retired: nothing on the site may look like it is loading */
+/* ---------- opening sting: a brand mark, then out of the way ---------- */
+.sting{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#0A0908;overflow:hidden;
+  clip-path:inset(0 0 0 0);animation:stingPanel 1.45s cubic-bezier(.65,0,.35,1) forwards;will-change:clip-path;}
+.sting::before{content:"";position:absolute;width:min(70vw,760px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,107,53,.24),rgba(255,107,53,0) 62%);animation:stingGlow .9s ease-out both;}
+.sting-in{position:relative;display:grid;justify-items:center;gap:0;text-align:center;}
+.sting-arc{position:absolute;top:50%;left:50%;width:clamp(190px,26vw,300px);height:clamp(190px,26vw,300px);
+  transform:translate(-50%,-50%);fill:none;stroke-linecap:round;}
+.sting-arc .a{stroke:#FF6B35;stroke-width:1.6;stroke-dasharray:591;stroke-dashoffset:591;animation:stingArc .7s cubic-bezier(.65,0,.35,1) .05s forwards;opacity:.9;}
+.sting-arc .b{stroke:#FFB56B;stroke-width:1.1;stroke-dasharray:478;stroke-dashoffset:478;animation:stingArc .8s cubic-bezier(.65,0,.35,1) .16s forwards;opacity:.55;}
+.sting-mark{position:relative;font:700 clamp(58px,9.5vw,124px)/1 'Space Grotesk',sans-serif;letter-spacing:-.06em;
+  background-image:linear-gradient(115deg,#FF6B35 0%,#FF8A4C 48%,#FFB56B 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:stingMark .62s cubic-bezier(.16,1,.3,1) .18s both;}
+.sting-name{display:block;overflow:hidden;margin-top:clamp(10px,1.6vw,18px);}
+.sting-name i{display:block;font-style:normal;font:500 clamp(13px,1.5vw,18px)/1.2 'Inter',sans-serif;letter-spacing:.3em;
+  text-transform:uppercase;color:#F5F1EA;transform:translateY(115%);animation:stingName .7s cubic-bezier(.16,1,.3,1) .42s forwards;}
+.sting-rule{display:block;width:clamp(90px,14vw,180px);height:1px;margin:clamp(12px,2vw,20px) 0 0;
+  background:linear-gradient(90deg,rgba(255,107,53,0),#FF6B35,rgba(255,181,107,0));transform:scaleX(0);transform-origin:center;
+  animation:stingRule .5s cubic-bezier(.65,0,.35,1) .62s forwards;}
+.sting-sub{display:block;margin-top:clamp(10px,1.6vw,16px);font:400 11px/1 'Inter',sans-serif;letter-spacing:.26em;
+  text-transform:uppercase;color:#8D8478;opacity:0;animation:stingSub .5s ease-out .72s forwards;}
+@keyframes stingPanel{0%,70%{clip-path:inset(0 0 0 0);visibility:visible;}99.9%{clip-path:inset(0 0 100% 0);visibility:visible;}100%{clip-path:inset(0 0 100% 0);visibility:hidden;}}
+@keyframes stingGlow{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:scale(1);}}
+@keyframes stingArc{to{stroke-dashoffset:0;}}
+@keyframes stingMark{from{opacity:0;transform:scale(.94);}to{opacity:1;transform:none;}}
+@keyframes stingName{to{transform:none;}}
+@keyframes stingRule{to{transform:scaleX(1);}}
+@keyframes stingSub{to{opacity:1;}}
+html[data-sting="skip"] .sting{display:none;}
+.sting.is-out{animation:none;clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .24s ease-in,visibility 0s .24s;}
+@media (prefers-reduced-motion: reduce){.sting{display:none;}}
 .curtain-mark{font:700 clamp(46px,11vw,132px)/1 'Space Grotesk';letter-spacing:-.05em;color:var(--accent-ink);opacity:0;}
 
 /* ---------- nav ---------- */

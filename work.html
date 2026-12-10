@@ -23,6 +23,7 @@
 "worksFor":{"@type":"Organization","name":"tripXOXO"},
 "knowsAbout":["Performance Marketing","SEO","Social Media Marketing","Email Marketing","Marketing Automation","Video Editing"]}
 </script>
+<script>try{if(sessionStorage.getItem('pr-sting')==='1')document.documentElement.setAttribute('data-sting','skip');}catch(e){}</script>
 <link rel="preload" as="style" href="site.css">
 <link rel="preload" href="fonts/SpaceGrotesk-300700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -54,7 +55,18 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 <body>
 <div class="bg-fx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="veil"></div>
-<div class="curtain" id="curtain" aria-hidden="true"><span class="curtain-mark">PR</span></div>
+<div class="sting" id="sting" aria-hidden="true">
+  <div class="sting-in">
+    <svg class="sting-arc" viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="a" cx="100" cy="100" r="94"></circle>
+      <circle class="b" cx="100" cy="100" r="76"></circle>
+    </svg>
+    <span class="sting-mark">PR</span>
+    <span class="sting-name"><i>Prathamesh Rankhambe</i></span>
+    <span class="sting-rule"></span>
+    <span class="sting-sub">Digital marketing &middot; Mumbai</span>
+  </div>
+</div>
 <header class="nav">
   <a class="nav-who" href="index.html" aria-label="Prathamesh Rankhambe, home"><span class="dot"></span><span>Prathamesh Rankhambe</span></a>
   <nav class="nav-links"><a href="index.html">Home</a><a href="work.html" aria-current="page">Work</a><a href="skills.html">Skills</a><a href="profile.html">Profile</a><a href="experience.html">Experience</a><a href="contact.html">Contact</a></nav>
