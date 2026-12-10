@@ -46,10 +46,10 @@
   root.className = 'ask';
   root.innerHTML =
     '<button class="ask-btn" id="askOpen" type="button" aria-expanded="false">' +
-      '<span class="ask-dot" aria-hidden="true"></span><span class="ask-label">Ask about Pratham</span>' +
+      '<span class="ask-dot" aria-hidden="true"></span><span class="ask-label">Ask Prathamesh</span>' +
     '</button>' +
     '<div class="ask-panel" id="askPanel" hidden>' +
-      '<div class="ask-head"><strong>Ask about Pratham</strong><button class="ask-x" id="askClose" type="button" aria-label="Close">Close</button></div>' +
+      '<div class="ask-head"><strong>Ask Prathamesh</strong><button class="ask-x" id="askClose" type="button" aria-label="Close">Close</button></div>' +
       '<div class="ask-log" id="askLog" aria-live="polite"></div>' +
       '<form class="ask-form" id="askForm"><input id="askInput" type="text" placeholder="What does he do?" autocomplete="off" aria-label="Your question"><button type="submit">Ask</button></form>' +
       '<div class="ask-hand">Talk to him: <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a><a href="' + MAIL + '">Email</a><a href="' + LI + '" target="_blank" rel="noopener">LinkedIn</a><a href="resume.pdf" download>Resume</a></div>' +
