@@ -246,12 +246,13 @@ html[data-sting="skip"] .sting.is-on{display:none;}
 .gal-item{position:relative;aspect-ratio:4/5;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:
   radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--glow) 26%,transparent),transparent 60%),
   linear-gradient(160deg,var(--bg-card),var(--bg-soft));}
-.gal-item img{width:100%;height:100%;object-fit:cover;display:block;}
-.gal-item figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 14px 15px;display:grid;gap:4px;
-  background:linear-gradient(to top,rgba(10,9,8,.92) 12%,rgba(10,9,8,.55) 58%,transparent);}
-.gal-item .gal-title{font:600 15px/1.25 'Space Grotesk',sans-serif;color:#F5F1EA;}
-.gal-item .gal-cap{font:400 10px/1.3 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#BFB7AC;}
-.gal-item .tag{bottom:auto;top:12px;}
+/* campaign cards: the art keeps its own title, the caption sits under it */
+.gal-item:has(img){aspect-ratio:auto;display:grid;grid-template-rows:auto 1fr;background:var(--bg-card);}
+.gal-item img{width:100%;aspect-ratio:16/10;height:auto;object-fit:cover;display:block;}
+.gal-item figcaption{position:static;padding:13px 15px 15px;display:grid;gap:5px;background:var(--bg-card);}
+.gal-item .gal-title{font:600 14px/1.25 'Space Grotesk',sans-serif;color:var(--ink);}
+.gal-item .gal-cap{font:400 10px/1.3 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);}
+.gal-item .tag{bottom:auto;top:12px;left:auto;right:12px;}
 .gal-item .tag{position:absolute;left:12px;bottom:12px;font:600 9px/1 'Space Grotesk';letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);border-radius:100px;padding:7px 11px;}
 .gal-item.empty::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 12px,color-mix(in srgb,var(--ink) 3%,transparent) 12px 13px);}
 
@@ -520,7 +521,7 @@ main{position:relative;z-index:1;}
 .gal::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px;}
 .gal.is-drag{cursor:grabbing;scroll-snap-type:none;}
 .gal.is-drag *{user-select:none;}
-.gal > *{flex:0 0 clamp(240px,30vw,360px);scroll-snap-align:start;}
+.gal > *{flex:0 0 clamp(260px,34vw,420px);scroll-snap-align:start;}
 
 /* ---------- designed workflow diagram ---------- */
 .flow-fig{margin:0;display:grid;gap:12px;}
