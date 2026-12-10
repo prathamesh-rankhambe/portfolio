@@ -787,16 +787,32 @@ def profile():
 
 # ---------------------------------------------------------------- experience
 def experience():
-    bullets = [
-        'Runs Google Ads and Meta Ads end to end, including the budget and the weekly report.',
-        'Handles SEO across travel listings, from keyword research to on-page fixes.',
-        'Sends email campaigns to a 200,000+ database and keeps the flows behind them running.',
-        'Built 20+ n8n workflows for lead capture, email triggers, social posting and reporting.',
-        'Worked on Google Things to Do, the booking surface inside Google Travel.',
-        'Publishes video for both channels: 553 pieces live across tripXOXO and RewardPort.',
-        'tripXOXO Digital Excellence Award, 2025.',
+    areas = [
+        ('Digital campaigns', 'Plans, runs and monitors campaigns across Google Ads, Meta Ads and Google Things to Do: the build, the bid management and the ROI behind them.'),
+        ('Social media', 'Owns 4-5 Instagram handles end to end: content creation, calendars, scheduling and publishing, community replies and hashtag strategy.'),
+        ('Influencers and partners', 'Runs influencer campaigns and coordinates collaboration trips with creators and the teams around them.'),
+        ('Content research', 'Reads audience interest and competitor activity in Google Trends, Microsoft Clarity and social listening, then picks the angle.'),
+        ('SEO and content', 'Writes SEO landing pages, product descriptions and promotional copy, keyword research first, AI-assisted at volume.'),
+        ('Listings and web content', 'Uploads and optimises travel products on Google Things to Do, which lifts search visibility and drives sales.'),
+        ('Email marketing', 'Plans and sends in Brevo and Zoho: segmentation, automation flows, drip sequences, A/B tests, open and conversion rates.'),
+        ('Reporting', 'Keeps the campaign trackers and Google Sheets dashboards, reports in GA4 and Meta Business Suite, and feeds the numbers back into bids.'),
+        ('Automation', 'Builds n8n workflows for scheduled posting, lead capture, email triggers and the weekly campaign report.'),
     ]
-    items = ''.join('<div class="tl-item" data-reveal><span class="tl-year">%02d</span><p style="margin-top:10px;font:400 15px/1.7 Inter;color:var(--ink-2);max-width:60ch">%s</p></div>' % (i + 1, b) for i, b in enumerate(bullets))
+    items = ''.join(
+        '<div class="tl-item" data-reveal><span class="tl-year">%02d</span>'
+        '<h3 style="margin:12px 0 0;font:600 17px/1.3 \'Space Grotesk\',sans-serif;letter-spacing:-.01em">%s</h3>'
+        '<p style="margin-top:8px;font:400 15px/1.7 Inter,sans-serif;color:var(--ink-2);max-width:62ch">%s</p></div>'
+        % (i + 1, t, d) for i, (t, d) in enumerate(areas))
+
+    projects = [
+        ('Google Things to Do', 'Led the organic upload and optimisation of travel products on Google\'s booking surface, which put the brands in front of people already searching to book.'),
+        ('AI content engine', 'Built a Claude-assisted pipeline for SEO blogs, social captions, product descriptions and promo copy, keeping the brand voice while the output got faster.'),
+        ('n8n automation', 'Designed workflows for scheduled social distribution, lead notifications, email drip triggers and the weekly performance report.'),
+    ]
+    proj = ''.join(
+        '<div class="tl-item" data-reveal><h3 style="margin:0;font:600 18px/1.3 \'Space Grotesk\',sans-serif;letter-spacing:-.01em">%s</h3>'
+        '<p style="margin-top:9px;font:400 15px/1.7 Inter,sans-serif;color:var(--ink-2);max-width:62ch">%s</p></div>'
+        % (t, d) for t, d in projects)
 
     body = '''
 <section class="page-top">
@@ -807,40 +823,49 @@ def experience():
       <span class="hero-line"><span>Marketing</span></span>
       <span class="hero-line"><span class="lime">Executive</span></span>
     </h1>
-    <p class="lede" data-reveal style="margin-top:clamp(20px,3vh,32px)">tripXOXO by TravelPort Holidays India Pvt. Ltd. · a subsidiary of RewardPort · Aug 2023 to now</p>
-    <div class="stat-row" data-reveal>
-      <div class="stat"><b data-count="200" data-suffix="K+">200K+</b><span>addresses in the email database</span></div>
-      <div class="stat"><b data-count="20" data-suffix="+">20+</b><span>n8n workflows built</span></div>
-      <div class="stat"><b data-count="553">553</b><span>video pieces live across both channels</span></div>
-    </div>
+    <p class="lede" data-reveal style="margin-top:clamp(20px,3vh,32px)">tripXOXO by TravelPort Holidays India Pvt. Ltd. · a subsidiary of RewardPort · Mumbai · Aug 2023 to now</p>
+    <p class="body-copy" data-reveal style="margin-top:clamp(18px,2.6vh,26px);max-width:66ch;font:400 16px/1.75 Inter,sans-serif;color:var(--ink-2)">
+      Three years in the travel industry, running the day-to-day digital side of the business. Campaigns across Google Ads and Meta Ads,
+      SEO content and product listings, social media for several Instagram handles, and performance reported in Google Analytics 4.
+      Works with internal teams and outside partners, influencers included, and builds the AI-assisted content and n8n workflows
+      that keep it all moving.
+    </p>
   </div>
 </section>
 
 <section class="sec" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head"><span class="label" data-reveal>What the role covers</span></div>
+    <div class="sec-head"><span class="label" data-reveal>The role, area by area</span>
+      <p class="sec-note" data-reveal>Nine areas, one person. This is what the job actually is, day to day.</p></div>
     <div class="tl">%(items)s</div>
   </div>
 </section>
 
 <section class="sec" style="padding-top:0">
   <div class="wrap">
-    <div class="sec-head"><span class="label" data-reveal>Certificates</span></div>
+    <div class="sec-head"><span class="label" data-reveal>Three projects worth naming</span></div>
+    <div class="tl">%(proj)s</div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head"><span class="label" data-reveal>Education and certificates</span></div>
     <dl class="dl" data-reveal>
-      <div><dt>2022—23</dt><dd>PG Certification, Marketing</dd></div>
-      <div><dt>2023</dt><dd>HubSpot, Inbound Marketing</dd></div>
-      <div><dt>2022</dt><dd>Simplilearn, two courses</dd></div>
+      <div><dt>2019—2022</dt><dd>B.Com, Sathye College, Mumbai University</dd></div>
+      <div><dt>2022—23</dt><dd>Post Graduate Certification in Marketing, Expertrons</dd></div>
+      <div><dt>2023</dt><dd>Digital Marketing with an Inbound Mindset, HubSpot Academy</dd></div>
+      <div><dt>2022</dt><dd>Digital Marketing Tools and Techniques, and Digital Marketing 101, Simplilearn</dd></div>
     </dl>
   </div>
 </section>
-''' % dict(items=items)
+''' % dict(items=items, proj=proj)
     body += cta('Hiring for a role like this?', 'Digital marketing executive, performance, brand and promotions, social and content, or automation.',
                 'mailto:' + EMAIL, 'Email Prathamesh')
-    return head('Experience — Prathamesh Rankhambe', 'Marketing Executive at tripXOXO by TravelPort since August 2023.',
+    return head('Experience - Prathamesh Rankhambe', 'Marketing Executive at tripXOXO by TravelPort since August 2023: campaigns, social, SEO, email, reporting and automation.',
                 'experience.html') + body + foot()
 
 
-# ---------------------------------------------------------------- contact
 def contact():
     roles = ['Digital Marketing Executive', 'Performance Marketing', 'Brand &amp; Promotions',
              'Social Media &amp; Content', 'Marketing Automation']
