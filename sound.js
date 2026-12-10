@@ -250,11 +250,10 @@
     window.setTimeout(function () {
       if (on || hintSeen) return;
       hintSeen = true;
-      /* only where there is nothing to cover: at the top, never over card copy */
-      if (window.scrollY > 120) return;
-      hint.classList.add('show');
-      window.addEventListener('scroll', hideHint, { passive: true });
-      window.setTimeout(hideHint, 7000);
+      /* no floating label any more: it landed on card copy on a phone. The
+         control nudges itself instead, which can never cover a word. */
+      btn.classList.add('is-nudge');
+      window.setTimeout(function () { btn.classList.remove('is-nudge'); }, 6400);
     }, 3200);
   }
 

@@ -831,3 +831,11 @@ main,footer{position:relative;z-index:1;}
 .pills a:hover{border-color:var(--accent);color:var(--ink);}
 .dl dd a{color:var(--ink);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 40%,transparent);}
 .dl dd a:hover{color:var(--accent);}
+
+/* the nudge: a soft ring on the control itself, so nothing sits over copy */
+.snd.is-nudge{animation:sndnudge 1.8s ease-in-out infinite;}
+.snd.is-nudge::after{content:'';position:absolute;inset:-6px;border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);}
+@keyframes sndnudge{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 34%,transparent);}
+  50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--accent) 0%,transparent);}}
+@media (prefers-reduced-motion: reduce){.snd.is-nudge{animation:none;}}
