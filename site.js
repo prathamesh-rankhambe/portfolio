@@ -337,3 +337,26 @@
     runCurtain(boot);
   }
 })();
+
+/* share button + slow background drift */
+(function () {
+  var btn = document.getElementById('shareBtn');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var url = location.origin + location.pathname;
+      var data = { title: 'Prathamesh Rankhambe, digital marketing', text: 'Portfolio of Prathamesh Rankhambe', url: url };
+      var reset = function (txt) { var old = btn.textContent; btn.textContent = txt; setTimeout(function () { btn.textContent = old; }, 1800); };
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { reset('Link copied'); }, function () { reset(url); }); return; }
+      reset(url);
+    });
+  }
+  var blobs = document.querySelectorAll('.bg-fx i');
+  if (blobs.length && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.gsap.to(blobs, {
+      x: 'random(-70,70)', y: 'random(-60,60)', scale: 'random(1.04,1.22)',
+      duration: 20, ease: 'sine.inOut', repeat: -1, repeatRefresh: true,
+      stagger: { each: 3.5, from: 'random' }
+    });
+  }
+})();
