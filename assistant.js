@@ -9,7 +9,7 @@
 
   var KB = [
     { k: ['what does he do','what he does','who is he','who is prathamesh','about him','introduce','summary','overview','profile'],
-      a: 'Prathamesh Rankhambe is a digital marketing executive in Mumbai. Three years in the travel industry at tripXOXO, where he runs campaigns, SEO and listings, social, email, reporting and the automation behind them. The Profile page has the short version, the Experience page the full one.' },
+      a: 'Prathamesh Rankhambe works in digital marketing in Mumbai. Three years in the travel industry at tripXOXO, where he runs campaigns, SEO and listings, social, email, reporting and the automation behind them. The Profile page has the short version, the Experience page the full one.' },
     { k: ['trip','tripxoxo','travelport','current role','current job','job','role','designation','title','since when','how long','worked','work at','experience','employed','dates'],
       a: 'Marketing Executive at tripXOXO by TravelPort Holidays India Pvt. Ltd. (a subsidiary of RewardPort), Mumbai, since August 2023. Campaigns across Google Ads and Meta Ads, social for several Instagram handles, SEO content and listings, email in Brevo and Zoho, reporting in GA4, and n8n workflows. The Experience page lays it out area by area.' },
     { k: ['brand','brands','client','clients','company','companies','rewardport','reward port'],
