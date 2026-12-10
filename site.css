@@ -754,3 +754,10 @@ html,body{overflow-x:hidden;}
   /* the fold's own bar is the heading: no second label and note inside it */
   .fold-body .sec-head{display:none;}
 }
+
+/* the two footer controls are real buttons at every width, never a line of text */
+.foot .foot-home,.foot .resume-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:48px;height:48px;padding:0 24px;font:600 11.5px/1 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase;}
+@media (max-width:600px){
+  .foot .foot-home,.foot .resume-btn{width:100%;min-height:52px;height:52px;font-size:12.5px;padding:0 18px;}
+}
