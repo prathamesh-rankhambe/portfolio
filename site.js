@@ -233,6 +233,17 @@
     if (window.ScrollTrigger) { try { ScrollTrigger.refresh(); } catch (err) {} }
   });
   window.addEventListener('pagehide', clearSting);
+  /* the home footer sends you back to the top, it does not reload the page */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-top]') : null;
+    if (!b) return;
+    e.preventDefault();
+    try {
+      if (window.__lenis && window.__lenis.scrollTo) { window.__lenis.scrollTo(0, { duration: 1.1 }); return; }
+    } catch (err) {}
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     /* if the page went away mid-handover (the browser's own menu, a call, a

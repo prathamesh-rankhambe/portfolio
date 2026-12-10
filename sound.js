@@ -245,6 +245,21 @@
   window.addEventListener('pointerdown', firstTouch, { passive: true });
   window.addEventListener('keydown', firstTouch);
 
+  /* while the page is moving the control steps back, so it never reads as
+     sitting on top of the line you are reading */
+  var idleTimer = 0, lastY = window.pageYOffset || 0;
+  function markScrolling() {
+    btn.classList.add('is-idle');
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(function () { btn.classList.remove('is-idle'); }, 700);
+  }
+  window.addEventListener('scroll', function () {
+    var y = window.pageYOffset || 0;
+    if (Math.abs(y - lastY) < 2) return;
+    lastY = y;
+    markScrolling();
+  }, { passive: true });
+
   /* one quiet hint, once per session, so the control is findable on a phone */
   if (!reduce) {
     window.setTimeout(function () {
