@@ -33,11 +33,11 @@
       dots.push({
         x: Math.random() * W,
         y: Math.random() * H,
-        r: 0.6 + Math.random() * 1.1,
+        r: 1.2 + Math.random() * 2.2,
         c: COLORS[i % COLORS.length],
-        a: 0.10 + Math.random() * 0.26,
-        vx: (Math.random() - 0.5) * 0.05,
-        vy: -0.012 - Math.random() * 0.03,
+        a: 0.18 + Math.random() * 0.32,
+        vx: (Math.random() - 0.5) * 0.36,
+        vy: -0.10 - Math.random() * 0.22,
         ph: Math.random() * Math.PI * 2,
         sp: 0.0006 + Math.random() * 0.0014
       });
