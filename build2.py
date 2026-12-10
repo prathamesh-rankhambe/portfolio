@@ -7,6 +7,20 @@ OUT = '/downloads/site2'
 EMAIL = 'prathameshrankhambe@gmail.com'
 PHONE = '+91 86520 87746'
 PHONE_TEL = '+918652087746'
+FOOTER_LINE = ''   # his one-line footer motto, set when he picks one
+
+RESUME_HERO = '''
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="resume-hero" data-reveal>
+      <span class="label">The resume</span>
+      <h2>One page. The same facts as this site.</h2>
+      <p style="margin:0;font:400 15px/1.7 Inter,sans-serif;color:var(--ink-2);max-width:52ch">A PDF you can keep, open and forward. Everything on it is on this site too.</p>
+      <a class="resume-btn big" href="resume.pdf" download="Prathamesh_Rankhambe_Resume.pdf">Download resume (PDF)</a>
+    </div>
+  </div>
+</section>
+'''
 IG_TX = 'https://www.instagram.com/tripxoxo'
 IG_RP = 'https://www.instagram.com/rewardport'
 YT_TX = 'https://www.youtube.com/@tripXOXO'
@@ -269,9 +283,16 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 FOOT = '''
 </main>
 <footer class="foot wrap">
-  <a class="foot-home" href="index.html"><span aria-hidden="true">&larr;</span> Back to home</a>
-  <span>Prathamesh Rankhambe · Mumbai, India</span>
-  <span><a href="mailto:%(email)s">%(email)s</a> · <a href="tel:%(tel)s">%(phone)s</a> · <a href="%(li)s" target="_blank" rel="noopener">LinkedIn</a></span>
+  <div class="foot-row">
+    <a class="foot-home" href="index.html"><span aria-hidden="true">&larr;</span> Back to home</a>
+    <a class="resume-btn" href="resume.pdf" download="Prathamesh_Rankhambe_Resume.pdf">Download resume</a>
+  </div>
+  <div class="foot-row">
+    <span>Prathamesh Rankhambe · Mumbai, India</span>
+    <span><a href="mailto:%(email)s">%(email)s</a> · <a href="tel:%(tel)s">%(phone)s</a> · <a href="%(li)s" target="_blank" rel="noopener">LinkedIn</a></span>
+  </div>
+  %(line)s
+  <div class="foot-air" aria-hidden="true"></div>
 </footer>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -282,7 +303,8 @@ FOOT = '''
 %(tail)s
 </body>
 </html>
-''' % dict(email=EMAIL, phone=PHONE, tel=PHONE_TEL, li=LI, tail='%(tail)s')
+''' % dict(email=EMAIL, phone=PHONE, tel=PHONE_TEL, li=LI, tail='%(tail)s',
+           line=('<p class="foot-line">%s</p>' % FOOTER_LINE) if FOOTER_LINE else '<p class="foot-line" hidden></p>')
 
 
 def foot(tail=''):
@@ -782,6 +804,7 @@ def profile():
 '''
     body += cta('Open to work.', 'All genres of digital marketing. Email is the fastest route.',
                 'mailto:' + EMAIL, 'Email Prathamesh')
+    body += RESUME_HERO
     return head('Profile — Prathamesh Rankhambe', 'Marketing executive in Mumbai: ads, SEO, email, social, video and automation.',
                 'profile.html') + body + foot()
 
@@ -959,6 +982,7 @@ def contact():
   upd();
 })();
 </script>""" % dict(email=EMAIL)
+    body += RESUME_HERO
     return head('Contact — Prathamesh Rankhambe', 'Email, phone and LinkedIn, plus the brand channels the work is published on.',
                 'contact.html') + body + foot()
 

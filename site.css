@@ -665,3 +665,27 @@ html,body{overflow-x:hidden;}
 .wrap,.work-stack,.work-stack > *{min-width:0;}
 .work-stack img,.work-stack video,.work-stack pre,.work-stack table{max-width:100%;}
 @media (max-width:600px){.menu-x{top:12px;right:12px;}}
+
+/* ---------- footer: details, the line, then deliberate blank ---------- */
+.foot{display:grid;gap:14px;}
+.foot.wrap{padding-bottom:0;}
+.foot-row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;width:100%;}
+.resume-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 20px;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent);
+  color:var(--accent);text-decoration:none;font:600 11px/1 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase;
+  transition:background .25s ease,color .25s ease,transform .2s ease;}
+.resume-btn:hover{background:var(--accent);color:var(--accent-ink);}
+.resume-btn:active{transform:scale(.97);}
+.foot-line{margin:8px 0 0;font:500 clamp(15px,1.6vw,19px)/1.45 'Space Grotesk';letter-spacing:-.01em;color:var(--ink-2);max-width:46ch;}
+.foot-air{height:clamp(80px,12vh,140px);width:100%;}
+.resume-hero{display:grid;gap:14px;justify-items:start;padding:clamp(22px,3.4vh,34px);border:1px solid var(--line);border-radius:22px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 8%,transparent),transparent 62%);}
+.resume-hero h2{margin:0;font:600 clamp(22px,3vw,30px)/1.2 'Space Grotesk';letter-spacing:-.02em;}
+.resume-btn.big{min-height:56px;padding:0 28px;font-size:12.5px;}
+@media (max-width:600px){
+  .foot-row{justify-content:stretch;}
+  .foot-row > *{flex:1 1 100%;justify-content:center;}
+  .foot-home,.resume-btn{min-height:50px;}
+  .foot-air{height:clamp(96px,16vh,160px);}
+  .resume-btn.big{min-height:58px;width:100%;}
+}
