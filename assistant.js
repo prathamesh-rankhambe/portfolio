@@ -23,7 +23,7 @@
     { k: ['seo','search','ranking','keyword','keywords','blog','listing','listings','things to do','google travel','content'],
       a: 'SEO and content covers travel listings and blog content built to rank, on-page titles and structure, internal links, backlinks, and the Google Things to Do listings he uploads and optimises himself. That is the SEO and Content page.' },
     { k: ['social','instagram','reels','posting','hashtag','community','influencer','handles'],
-      a: 'Social is two brand handles run day to day, four to five Instagram handles in total, with the content calendar, scheduling, community replies, hashtag work and influencer campaigns. The Social Media page shows the creative.' },
+      a: 'Social is two brand handles run day to day, and five or more Instagram handles in total, with the content calendar, scheduling, community replies, hashtag work and influencer campaigns. The Social Media page shows the creative.' },
     { k: ['email','newsletter','brevo','zoho','mailchimp','hubspot','drip','segmentation','comms','communication'],
       a: 'Email is campaign sends built, tested and scheduled in Brevo and Zoho: list segmentation, drip sequences, A/B tests, landing pages that match the send, and the open and conversion numbers afterwards. The Email and Comms page covers it.' },
     { k: ['ai','claude','chatgpt','prompt','ai tools'],
