@@ -308,4 +308,9 @@
 
   /* let a page say "sound is on" without touching the audio */
   window.PRSoundOn = function () { return on; };
+  /* the intro is the one thing allowed to bring the bed back: when a deliberate
+     intro finishes, the bed comes on. Nothing else does this, and a refresh never will. */
+  window.PRStingDone = function () {
+    if (!on) setOn(true);
+  };
 })();

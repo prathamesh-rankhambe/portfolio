@@ -174,6 +174,8 @@
       if (done) return;
       done = true;
       unbind();
+      /* the intro just finished: it, and only it, may bring the bed back */
+      if (window.PRStingDone) { try { window.PRStingDone(); } catch (e) {} }
       if (inPlace) {
         /* there is no page to hand over to: the cover blurs away while this page resolves */
         if (reduce || STATIC) { hideSting(); return; }
