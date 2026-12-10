@@ -42,6 +42,8 @@
       a: 'B.Com from Sathye College, Mumbai University, 2019 to 2022, then a Post Graduate Certification in Marketing from Expertrons in 2022-23, plus HubSpot Academy and Simplilearn certificates. All of it is on the Experience page.' },
     { k: ['team','manage','manager','lead','senior','one person','alone'],
       a: 'He works as one person doing every role in house, from the ad account to the email flows, the automation and the edits.' },
+    { k: ['is he available','available','availability','open to work','open to offers','looking for a role','looking for work','can he join','hiring'],
+      a: 'He is open to work in all genres of digital marketing, in Mumbai. Email is the fastest way in: prathameshrankhambe@gmail.com, or WhatsApp on the number in the footer. A start date and notice period he answers himself.' },
     { k: ['salary','ctc','expectation','expectations','notice period','notice','joining','start date','available from','compensation','package','pay'],
       a: 'Salary, notice period and start dates are best answered by him directly rather than guessed at here. His CV is below for the rest, and WhatsApp or email will reach him in minutes.' },
     { k: ['resume','cv','download','pdf'],
@@ -87,8 +89,16 @@
     log.scrollTop = log.scrollHeight;
   }
 
+  /* a hello is a hello, not a question the site cannot answer */
+  var GREETING = /^(hi+|hey+|hello+|hii+|helo|yo|namaste|namaskar|namaskaram|good (morning|afternoon|evening)|hola|salaam|sup|greetings)\b/;
+  function greetReply() {
+    return 'Hi, good to have you here. I can answer questions about his work, the tools he uses, the brands he has worked on, and how to reach him. Try "what does he do", "which tools does he use" or "is he available".';
+  }
+
   function answer(q) {
-    var s = ' ' + q.toLowerCase().replace(/[^a-z0-9+ ]/g, ' ').replace(/\s+/g, ' ') + ' ';
+    var raw = q.toLowerCase().trim();
+    if (GREETING.test(raw)) return greetReply();
+    var s = ' ' + raw.replace(/[^a-z0-9+ ]/g, ' ').replace(/\s+/g, ' ') + ' ';
     var best = null, bestScore = 0;
     KB.forEach(function (item) {
       var score = 0;
