@@ -24,10 +24,10 @@
 "knowsAbout":["Performance Marketing","SEO","Social Media Marketing","Email Marketing","Marketing Automation","Video Editing"]}
 </script>
 <script>try{if(sessionStorage.getItem('pr-sting')==='1')document.documentElement.setAttribute('data-sting','skip');}catch(e){}</script>
-<link rel="preload" as="style" href="site.css?v=b4f2b56f">
+<link rel="preload" as="style" href="site.css?v=50593e62">
 <link rel="preload" href="fonts/SpaceGrotesk-300700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=b4f2b56f">
+<link rel="stylesheet" href="site.css?v=50593e62">
 <style>
 /* critical: the first screen paints before anything else arrives */
 :root{--bg:#0A0908;--bg-soft:#100E0C;--bg-card:#151210;--line:#241F1B;--ink:#F5F1EA;--ink-2:#BFB7AC;--ink-3:#8D8478;--ink-4:#5E564C;--accent:#FF6B35;--accent-ink:#160A05;
@@ -139,60 +139,14 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
       <span class="label" data-reveal>The shape of a flow</span>
       <p class="sec-note" data-reveal>A designed diagram of how a workflow is put together, not a capture of any account.</p>
     </div>
-    <figure class="flow-fig" data-reveal>
-      <svg class="flow" viewBox="0 0 1160 440" role="img" aria-label="Diagram of a workflow: a trigger, three steps, and an output">
-        <defs>
-          <linearGradient id="fg" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#FF6B35" stop-opacity=".15"/>
-            <stop offset="45%" stop-color="#FF6B35" stop-opacity=".9"/>
-            <stop offset="100%" stop-color="#FFB56B" stop-opacity=".95"/>
-          </linearGradient>
-          <radialGradient id="fgGlow"><stop offset="0%" stop-color="#FF6B35" stop-opacity=".22"/><stop offset="100%" stop-color="#FF6B35" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect x="0" y="0" width="1160" height="440" rx="26" fill="#100E0C" stroke="#241F1B"/>
-        <circle cx="1010" cy="90" r="180" fill="url(#fgGlow)"/>
-        <text x="70" y="56" class="flow-lbl">TRIGGER</text>
-        <text x="430" y="56" class="flow-lbl">STEPS</text>
-        <text x="880" y="56" class="flow-lbl">OUTPUT</text>
-
-        <rect x="70" y="96" width="280" height="120" rx="18" fill="#151210" stroke="#2E2620"/>
-        <circle cx="112" cy="132" r="12" fill="#FF6B35" opacity=".18"/>
-        <circle cx="112" cy="132" r="4.5" fill="#FF6B35"/>
-        <text x="140" y="130" class="flow-h">Something happens</text>
-        <text x="140" y="154" class="flow-p">A form, a DM, a new lead</text>
-        <text x="140" y="176" class="flow-p">or a scheduled hour</text>
-
-        <rect x="430" y="96" width="330" height="72" rx="16" fill="#151210" stroke="#2E2620"/>
-        <text x="460" y="126" class="flow-h">Clean and enrich</text>
-        <text x="460" y="148" class="flow-p">Tidy the fields, fill the gaps</text>
-
-        <rect x="430" y="196" width="330" height="72" rx="16" fill="#151210" stroke="#2E2620"/>
-        <text x="460" y="226" class="flow-h">Route it</text>
-        <text x="460" y="248" class="flow-p">Send it where it belongs</text>
-
-        <rect x="430" y="296" width="330" height="72" rx="16" fill="#151210" stroke="#2E2620"/>
-        <text x="460" y="326" class="flow-h">Tell someone</text>
-        <text x="460" y="348" class="flow-p">Message the person who acts on it</text>
-
-        <rect x="880" y="150" width="210" height="150" rx="18" fill="#151210" stroke="#2E2620"/>
-        <text x="906" y="184" class="flow-h">Lands in</text>
-        <g class="flow-p">
-          <circle cx="912" cy="212" r="3.5" fill="#FF6B35"/><text x="928" y="217">A sheet or a board</text>
-          <circle cx="912" cy="244" r="3.5" fill="#FF6B35"/><text x="928" y="249">An email or a DM</text>
-          <circle cx="912" cy="276" r="3.5" fill="#FF6B35"/><text x="928" y="281">The CRM record</text>
-        </g>
-
-        <path d="M350 156 C 392 156, 388 132, 430 132" fill="none" stroke="url(#fg)" stroke-width="2"/>
-        <path d="M395 132 L 395 332 L 430 332" fill="none" stroke="url(#fg)" stroke-width="2" stroke-dasharray="5 7" opacity=".55"/>
-        <path d="M395 232 L 430 232" fill="none" stroke="url(#fg)" stroke-width="2" stroke-dasharray="5 7" opacity=".55"/>
-        <path d="M760 332 C 820 332, 830 225, 880 225" fill="none" stroke="url(#fg)" stroke-width="2"/>
-        <circle cx="395" cy="132" r="4" fill="#FF6B35"/>
-        <circle cx="395" cy="232" r="4" fill="#FF6B35" opacity=".7"/>
-        <circle cx="395" cy="332" r="4" fill="#FF6B35" opacity=".7"/>
-        <circle cx="880" cy="225" r="4" fill="#FFB56B"/>
-      </svg>
-      <figcaption>Designed diagram: the shape of the work, not the node setup inside his account.</figcaption>
-    </figure>
+    <ol class="flow" data-reveal>
+      <li class="flow-node flow-trigger"><span class="flow-k">Trigger</span><b>Something happens</b><span>A form, a DM, a new lead, or a scheduled hour</span></li>
+      <li class="flow-node"><span class="flow-k">Step one</span><b>Clean and enrich</b><span>Tidy the fields, fill the gaps</span></li>
+      <li class="flow-node"><span class="flow-k">Step two</span><b>Route it</b><span>Send it where it belongs</span></li>
+      <li class="flow-node"><span class="flow-k">Step three</span><b>Tell someone</b><span>Message the person who acts on it</span></li>
+      <li class="flow-node flow-out"><span class="flow-k">Output</span><b>Lands in</b><span>A sheet, an email, or the CRM record</span></li>
+    </ol>
+    <p class="flow-note">Designed diagram: the shape of the work, not the node setup inside his account.</p>
   </div>
 </section>
 
@@ -247,7 +201,7 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
-<script defer src="site.js?v=d28e982c"></script>
+<script defer src="site.js?v=047574fe"></script>
 <script defer src="sound.js"></script>
 <script defer src="assistant.js"></script>
 

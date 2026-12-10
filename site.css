@@ -199,9 +199,9 @@ html[data-sting="skip"] .sting.is-on{display:none;}
 .btn{display:inline-flex;align-items:center;gap:10px;font:600 11px/1 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;color:var(--ink);border:1px solid var(--line);border-radius:100px;padding:15px 26px;background:color-mix(in srgb,var(--ink) 4%,transparent);transition:border-color .3s var(--ease),background .3s var(--ease),color .3s var(--ease),transform .3s var(--ease);}
 .btn::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);}
 .btn:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);transform:translateY(-2px);}
-.btn.solid{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);}
-.btn.solid::after{background:var(--accent-ink);}
-.btn.solid:hover{background:transparent;color:var(--accent);}
+.btn.solid{background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink);border-color:var(--line);}
+.btn.solid::after{background:var(--accent);}
+.btn.solid:hover{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent);transform:translateY(-2px);}
 .scroll-cue{position:absolute;left:50%;bottom:clamp(18px,3.4vh,34px);transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;font:600 9.5px/1 'Space Grotesk';letter-spacing:.24em;text-transform:uppercase;color:var(--ink-4);}
 .scroll-cue span{width:1px;height:34px;background:linear-gradient(var(--ink-4),transparent);display:block;}
 
@@ -523,25 +523,28 @@ main{position:relative;z-index:1;}
 .gal.is-drag *{user-select:none;}
 .gal > *{flex:0 0 clamp(260px,34vw,420px);scroll-snap-align:start;}
 
-/* ---------- designed workflow diagram ---------- */
-.flow-fig{margin:0;display:grid;gap:12px;}
-.flow{width:100%;height:auto;display:block;border-radius:26px;}
-.flow-lbl{font:600 11px/1 'Space Grotesk',sans-serif;letter-spacing:.26em;fill:#8D8478;}
-.flow-h{font:600 17px/1 'Space Grotesk',sans-serif;fill:#F5F1EA;}
-.flow-p{font:400 13px/1 'Inter',sans-serif;fill:#BFB7AC;}
-.flow-fig figcaption{font:400 11px/1.4 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-4);}
-[data-theme="light"] .flow rect[fill="#100E0C"]{fill:#FBF7F0;stroke:#E4DBCB;}
-[data-theme="light"] .flow rect[fill="#151210"]{fill:#FFFCF6;stroke:#E4DBCB;}
-[data-theme="light"] .flow-h{fill:#14120F;}
-[data-theme="light"] .flow-p{fill:#4A443A;}
-[data-theme="light"] .flow-lbl{fill:#6E6657;}
 
-/* ---------- avatar video cards ---------- */
-.vid-card video{width:100%;height:100%;object-fit:cover;display:block;background:#100E0C;}
-.vid-card .vid-open{position:absolute;top:12px;right:12px;font:600 9px/1 'Space Grotesk',sans-serif;letter-spacing:.18em;
-  text-transform:uppercase;color:#F5F1EA;text-decoration:none;background:rgba(10,9,8,.72);border:1px solid var(--line);
-  border-radius:100px;padding:7px 11px;}
-.vid-card .vid-open:hover{border-color:var(--accent);}
-
-/* the brand tag sits clear of the art's own eyebrow */
-.gal-item .tag{left:auto;right:12px;top:12px;bottom:auto;}
+/* ---------- designed workflow diagram: readable at any width ---------- */
+.flow{list-style:none;margin:clamp(22px,3vh,34px) 0 0;padding:0;display:grid;gap:14px;
+  grid-template-columns:repeat(5,minmax(0,1fr));counter-reset:flow;}
+.flow-node{position:relative;display:grid;gap:8px;align-content:start;padding:20px 20px 22px;border-radius:18px;
+  background:var(--bg-card);border:1px solid color-mix(in srgb,var(--ink) 22%,var(--line));
+  box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent) inset;}
+.flow-node .flow-k{font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--accent);}
+.flow-node b{font:600 18px/1.2 'Space Grotesk',sans-serif;color:var(--ink);letter-spacing:-.01em;}
+.flow-node span:last-child{font:400 13.5px/1.5 'Inter',sans-serif;color:var(--ink-2);}
+.flow-node::after{content:'';position:absolute;top:50%;right:-11px;width:8px;height:8px;border-radius:50%;
+  background:var(--accent);transform:translateY(-50%);}
+.flow-node:last-child::after{display:none;}
+.flow-trigger{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));}
+.flow-out{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--bg-card));}
+.flow-note{margin:14px 0 0;font:400 11px/1.5 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);}
+@media (max-width:1000px){
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .flow-node::after{top:auto;bottom:-11px;right:auto;left:26px;}
+}
+@media (max-width:620px){
+  .flow{grid-template-columns:1fr;gap:12px;}
+  .flow-node b{font-size:17px;}
+  .flow-node span:last-child{font-size:14px;}
+}

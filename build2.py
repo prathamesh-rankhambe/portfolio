@@ -457,8 +457,6 @@ def work():
       </figure>''' % (slug, slug, cap, cap, plat, url) for (slug, cap, plat, url) in VIDEOS)
 
     GAL = [
-        ('tripXOXO', 'Dubai campaign', 'dubai', 'Designed campaign visual for the Dubai campaign', 'Campaign visual  ·  destination campaign'),
-        ('tripXOXO', 'Abu Dhabi campaign', 'abu-dhabi', 'Designed campaign visual for the Abu Dhabi campaign', 'Campaign visual  ·  destination campaign'),
         ('tripXOXO', 'Oman campaign', 'oman', 'Designed campaign visual for the Oman campaign', 'Campaign visual  ·  destination campaign'),
         ('tripXOXO', 'Kenya campaign', 'kenya', 'Designed campaign visual for the Kenya campaign', 'Campaign visual  ·  destination campaign'),
         ('RewardPort', 'Meta Ads and Google Ads', 'rp-ads', 'Designed visual for the RewardPort paid media work', 'Campaign visual  ·  paid media'),
@@ -466,7 +464,30 @@ def work():
         ('RewardPort', 'Google Business Profile', 'rp-gbp', 'Designed visual for the RewardPort local listing work', 'Campaign visual  ·  local'),
         ('RewardPort', 'B2B targeting emails', 'rp-email', 'Designed visual for the RewardPort B2B email work', 'Campaign visual  ·  email'),
     ]
-    gal = ''.join('''
+    # real tripXOXO creatives, pulled from the brand's public campaign posts
+    REAL = [
+        ('tripXOXO', 'Dubai campaign · Experience Dubai Frame', 'real/dubai-frame', 'tripXOXO Dubai campaign creative, Dubai Frame',
+         'tripXOXO  ·  30 Oct 2026', 'https://www.linkedin.com/posts/travelport-holidays-pvt-ltd_tripxoxo-dubai-dubaiframe-activity-7521813652698734592-wABC'),
+        ('tripXOXO', 'Dubai campaign · Dubai Dobara 48 hours', 'real/dubai-48h', 'tripXOXO Dubai campaign creative, Dubai Dobara 48 hour itinerary',
+         'tripXOXO  ·  31 Oct 2026', 'https://www.linkedin.com/posts/travelport-holidays-pvt-ltd_tripxoxo-dubaidobara-visitdubai-activity-7532338241371541504-rm7K'),
+        ('tripXOXO', 'Dubai campaign · Sky diving', 'real/dubai-skydive', 'tripXOXO Dubai campaign creative, sky diving over Palm Jumeirah',
+         'tripXOXO  ·  30 Oct 2026', 'https://www.linkedin.com/posts/travelport-holidays-pvt-ltd_tripxoxo-dubai-skydiving-activity-7530533449200201729-9xio'),
+        ('tripXOXO', 'Abu Dhabi campaign · Yas Island', 'real/yas-island', 'tripXOXO Abu Dhabi campaign creative for Yas Island',
+         'tripXOXO  ·  19 Oct 2024', 'https://www.linkedin.com/posts/travelport-holidays-pvt-ltd_tripxoxo-indigo-yasislandabudhabi-activity-7253274951649026048-3Kki'),
+    ]
+    realhtml = ''.join('''
+      <figure class="gal-item" data-slot="r%(i)d">
+        <img src="assets/%(slug)s.webp" alt="%(alt)s" loading="lazy" decoding="async" width="800" height="800">
+        <figcaption>
+          <span class="gal-title">%(label)s</span>
+          <span class="gal-cap">%(cap)s</span>
+        </figcaption>
+        <a class="vid-open" href="%(url)s" target="_blank" rel="noopener">View post</a>
+        <span class="tag">%(brand)s</span>
+      </figure>''' % dict(i=i + 1, brand=br, label=lab, slug=slug, alt=alt, cap=cap, url=url)
+                      for i, (br, lab, slug, alt, cap, url) in enumerate(REAL))
+
+    gal = realhtml + ''.join('''
       <figure class="gal-item" data-slot="%(i)d">
         <img src="assets/%(slug)s.webp" alt="%(alt)s" loading="lazy" decoding="async" width="1200" height="750">
         <figcaption>
@@ -603,70 +624,7 @@ def skill_page(s, idx):
 
     flow = ''
     if s['slug'] == 'automation':
-        flow = '''
-<section class="sec" style="padding-top:0">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="label" data-reveal>The shape of a flow</span>
-      <p class="sec-note" data-reveal>A designed diagram of how a workflow is put together, not a capture of any account.</p>
-    </div>
-    <figure class="flow-fig" data-reveal>
-      <svg class="flow" viewBox="0 0 1160 440" role="img" aria-label="Diagram of a workflow: a trigger, three steps, and an output">
-        <defs>
-          <linearGradient id="fg" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#FF6B35" stop-opacity=".15"/>
-            <stop offset="45%" stop-color="#FF6B35" stop-opacity=".9"/>
-            <stop offset="100%" stop-color="#FFB56B" stop-opacity=".95"/>
-          </linearGradient>
-          <radialGradient id="fgGlow"><stop offset="0%" stop-color="#FF6B35" stop-opacity=".22"/><stop offset="100%" stop-color="#FF6B35" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect x="0" y="0" width="1160" height="440" rx="26" fill="#100E0C" stroke="#241F1B"/>
-        <circle cx="1010" cy="90" r="180" fill="url(#fgGlow)"/>
-        <text x="70" y="56" class="flow-lbl">TRIGGER</text>
-        <text x="430" y="56" class="flow-lbl">STEPS</text>
-        <text x="880" y="56" class="flow-lbl">OUTPUT</text>
-
-        <rect x="70" y="96" width="280" height="120" rx="18" fill="#151210" stroke="#2E2620"/>
-        <circle cx="112" cy="132" r="12" fill="#FF6B35" opacity=".18"/>
-        <circle cx="112" cy="132" r="4.5" fill="#FF6B35"/>
-        <text x="140" y="130" class="flow-h">Something happens</text>
-        <text x="140" y="154" class="flow-p">A form, a DM, a new lead</text>
-        <text x="140" y="176" class="flow-p">or a scheduled hour</text>
-
-        <rect x="430" y="96" width="330" height="72" rx="16" fill="#151210" stroke="#2E2620"/>
-        <text x="460" y="126" class="flow-h">Clean and enrich</text>
-        <text x="460" y="148" class="flow-p">Tidy the fields, fill the gaps</text>
-
-        <rect x="430" y="196" width="330" height="72" rx="16" fill="#151210" stroke="#2E2620"/>
-        <text x="460" y="226" class="flow-h">Route it</text>
-        <text x="460" y="248" class="flow-p">Send it where it belongs</text>
-
-        <rect x="430" y="296" width="330" height="72" rx="16" fill="#151210" stroke="#2E2620"/>
-        <text x="460" y="326" class="flow-h">Tell someone</text>
-        <text x="460" y="348" class="flow-p">Message the person who acts on it</text>
-
-        <rect x="880" y="150" width="210" height="150" rx="18" fill="#151210" stroke="#2E2620"/>
-        <text x="906" y="184" class="flow-h">Lands in</text>
-        <g class="flow-p">
-          <circle cx="912" cy="212" r="3.5" fill="#FF6B35"/><text x="928" y="217">A sheet or a board</text>
-          <circle cx="912" cy="244" r="3.5" fill="#FF6B35"/><text x="928" y="249">An email or a DM</text>
-          <circle cx="912" cy="276" r="3.5" fill="#FF6B35"/><text x="928" y="281">The CRM record</text>
-        </g>
-
-        <path d="M350 156 C 392 156, 388 132, 430 132" fill="none" stroke="url(#fg)" stroke-width="2"/>
-        <path d="M395 132 L 395 332 L 430 332" fill="none" stroke="url(#fg)" stroke-width="2" stroke-dasharray="5 7" opacity=".55"/>
-        <path d="M395 232 L 430 232" fill="none" stroke="url(#fg)" stroke-width="2" stroke-dasharray="5 7" opacity=".55"/>
-        <path d="M760 332 C 820 332, 830 225, 880 225" fill="none" stroke="url(#fg)" stroke-width="2"/>
-        <circle cx="395" cy="132" r="4" fill="#FF6B35"/>
-        <circle cx="395" cy="232" r="4" fill="#FF6B35" opacity=".7"/>
-        <circle cx="395" cy="332" r="4" fill="#FF6B35" opacity=".7"/>
-        <circle cx="880" cy="225" r="4" fill="#FFB56B"/>
-      </svg>
-      <figcaption>Designed diagram: the shape of the work, not the node setup inside his account.</figcaption>
-    </figure>
-  </div>
-</section>
-'''
+        flow = '\n<section class="sec" style="padding-top:0">\n  <div class="wrap">\n    <div class="sec-head">\n      <span class="label" data-reveal>The shape of a flow</span>\n      <p class="sec-note" data-reveal>A designed diagram of how a workflow is put together, not a capture of any account.</p>\n    </div>\n    <ol class="flow" data-reveal>\n      <li class="flow-node flow-trigger"><span class="flow-k">Trigger</span><b>Something happens</b><span>A form, a DM, a new lead, or a scheduled hour</span></li>\n      <li class="flow-node"><span class="flow-k">Step one</span><b>Clean and enrich</b><span>Tidy the fields, fill the gaps</span></li>\n      <li class="flow-node"><span class="flow-k">Step two</span><b>Route it</b><span>Send it where it belongs</span></li>\n      <li class="flow-node"><span class="flow-k">Step three</span><b>Tell someone</b><span>Message the person who acts on it</span></li>\n      <li class="flow-node flow-out"><span class="flow-k">Output</span><b>Lands in</b><span>A sheet, an email, or the CRM record</span></li>\n    </ol>\n    <p class="flow-note">Designed diagram: the shape of the work, not the node setup inside his account.</p>\n  </div>\n</section>\n'
 
     slots = ''
     if s.get('slots'):
@@ -978,7 +936,13 @@ if '--portrait:' not in css:
             ".portrait-sm{background-image:var(--portrait);background-size:cover;background-position:50% 22%;}\n")
     io.open(os.path.join(OUT, 'site.css'), 'w', encoding='utf-8').write(css)
 
+import hashlib
+css_v = hashlib.sha1(css.encode('utf-8')).hexdigest()[:8]
+js_v = hashlib.sha1(io.open(os.path.join(OUT, 'site.js'), 'rb').read()).hexdigest()[:8]
 for name, html in pages.items():
+    # cache-bust on the actual file contents, so a deploy is never masked by a stale copy
+    html = html.replace('site.css?v=7', 'site.css?v=' + css_v).replace('site.js?v=7', 'site.js?v=' + js_v)
+    html = html.replace('src="site.js"', 'src="site.js?v=' + js_v + '"')
     io.open(os.path.join(OUT, name), 'w', encoding='utf-8').write(html)
 print('pages', len(pages))
 for name in sorted(pages):
