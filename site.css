@@ -203,14 +203,22 @@ html.pr-settle main,html.pr-settle .nav{transition:filter .62s var(--ease),opaci
 .hero-glow i:nth-child(1){width:42vw;height:46vw;min-width:300px;min-height:320px;left:-17vw;top:12vh;opacity:.34;animation:glow-a 24s ease-in-out infinite alternate;}
 .hero-glow i:nth-child(2){width:40vw;height:40vw;min-width:280px;min-height:280px;right:-19vw;top:34vh;opacity:.3;animation:glow-b 28s ease-in-out infinite alternate;}
 .hero-glow i:nth-child(3){width:30vw;height:26vw;min-width:220px;min-height:200px;left:6vw;bottom:-18vh;opacity:.18;animation:glow-c 32s ease-in-out infinite alternate;}
-[data-theme="light"] .hero-glow i{opacity:.4;filter:blur(58px);
+[data-theme="light"] .hero-glow i{filter:blur(58px);
   background:radial-gradient(closest-side at 46% 44%,rgba(224,116,44,.6),rgba(233,166,60,.24) 58%,rgba(233,166,60,0) 76%);}
+html[data-theme="light"] .hero-glow i:nth-child(1){opacity:.5;}
+html[data-theme="light"] .hero-glow i:nth-child(2){opacity:.44;}
+html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.3;}
 @keyframes glow-a{from{transform:translate3d(0,0,0) scale(1);}to{transform:translate3d(5vw,4vh,0) scale(1.12);}}
 @keyframes glow-b{from{transform:translate3d(0,0,0) scale(1.06);}to{transform:translate3d(-4vw,-5vh,0) scale(.94);}}
 @keyframes glow-c{from{transform:translate3d(0,0,0) scale(.96);}to{transform:translate3d(-3vw,5vh,0) scale(1.1);}}
 @media (prefers-reduced-motion:reduce){.hero-glow i{animation:none;}}
 @media (max-width:760px){.hero-glow i{opacity:.12;filter:blur(58px);}}
-@media (max-width:760px){[data-theme="light"] .hero-glow i{opacity:.3;filter:blur(56px);}}
+@media (max-width:760px){
+  html[data-theme="light"] .hero-glow i{filter:blur(56px);}
+  html[data-theme="light"] .hero-glow i:nth-child(1){opacity:.34;}
+  html[data-theme="light"] .hero-glow i:nth-child(2){opacity:.3;}
+  html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.2;}
+}
 .hero-stage{position:relative;z-index:3;width:100%;padding:120px 0 90px;display:grid;place-items:center;text-align:center;}
 .hero-eyebrow{font:600 10.5px/1 'Space Grotesk';letter-spacing:.26em;text-transform:uppercase;color:var(--ink-3);margin-bottom:clamp(18px,3vh,30px);}
 .hero h1{font-size:clamp(44px,9vw,124px);}
