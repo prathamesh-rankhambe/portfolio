@@ -164,6 +164,21 @@
     o.start(t); o.stop(t + dur + 0.04);
   }
 
+  /* the intro's own notes: they go straight to the output, so the bed's mute
+     cannot silence them and they never touch the bed's state */
+  function toneOut(out, freq, dur, vol, type, delay) {
+    if (!ctx || !out) return;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    o.connect(g); g.connect(out);
+    var t = ctx.currentTime + (delay || 0);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }
+
   /* a short press tick: quiet enough to hear forty times, distinct from the bed */
   function pressCue() { tone(1180, 0.05, 0.075, 'triangle'); }
 
@@ -265,7 +280,12 @@
     tapHaptic(18);
     if (audio && on && !musicFailed) fadeMusic(MUSIC_DUCK, 300);
     window.setTimeout(function () { if (on && audio && !musicFailed) fadeMusic(MUSIC_VOL, 1100); }, 2400);
-    if (!ctx || !on) return;
+    if (!ctx) return;
+    /* its own output, not the bed's master: audible whether the bed is on or off */
+    var out = ctx.createGain();
+    out.gain.value = 0.9;
+    out.connect(ctx.destination);
+    try { document.documentElement.setAttribute('data-sting-sound', (on ? 'bed-on' : 'bed-off') + ':' + ctx.state); } catch (e) {}
     var t = ctx.currentTime;
     /* 1. a low swell rising out of nothing: the mark coming from far away */
     var o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
@@ -277,13 +297,13 @@
     g.gain.linearRampToValueAtTime(0.22, t + 0.9);
     g.gain.linearRampToValueAtTime(0.30, t + 1.3);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
-    o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t + 2.0);
+    o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t + 2.0);
     /* 2. the landing: three notes that arrive together and hold */
-    window.setTimeout(function () { tone(392, 1.1, 0.17); }, 1240);
-    window.setTimeout(function () { tone(587.33, 1.0, 0.13); }, 1270);
-    window.setTimeout(function () { tone(783.99, 0.9, 0.09); }, 1300);
+    window.setTimeout(function () { toneOut(out, 392, 1.1, 0.17); }, 1240);
+    window.setTimeout(function () { toneOut(out, 587.33, 1.0, 0.13); }, 1270);
+    window.setTimeout(function () { toneOut(out, 783.99, 0.9, 0.09); }, 1300);
     /* 3. one soft breath under the hold, so the last beat is not dead air */
-    window.setTimeout(function () { tone(196, 1.2, 0.06); }, 2000);
+    window.setTimeout(function () { toneOut(out, 196, 1.2, 0.06); }, 2000);
   };
 
   /* let a page say "sound is on" without touching the audio */
