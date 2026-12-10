@@ -800,7 +800,10 @@ html,body{overflow-x:hidden;}
 
 /* the star layer: behind everything, never in the way of a word */
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;opacity:.7;}
-body > *:not(#stars){position:relative;z-index:1;}
+/* only the page content is lifted above the star layer. Everything that floats
+   (header, menu, intro, sound chip, AI button, progress bar) already carries its
+   own stacking and must be left exactly as it was. */
+main,footer{position:relative;z-index:1;}
 @media (prefers-reduced-motion: reduce){#stars{opacity:.55;}}
 
 /* the sound chip and the hint never sit on the footer contact line */
