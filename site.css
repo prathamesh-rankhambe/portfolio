@@ -781,3 +781,12 @@ html,body{overflow-x:hidden;}
   .menu a{font-size:clamp(21px,6.2vw,29px);line-height:1.15;padding:7px 0;}
   .menu a span{font-size:9px;letter-spacing:.2em;margin-bottom:4px;}
 }
+
+/* say hello: one block, no dropdown, nothing said twice */
+.hello-card{border:1px solid var(--line);border-radius:26px;overflow:hidden;background:var(--bg-card);}
+.hello-art{position:relative;display:block;height:clamp(130px,19vh,168px);overflow:hidden;background:linear-gradient(135deg,#140F0C 0%,#25150D 48%,#0C0A09 100%);}
+.hello-art svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
+.hello-body{padding:clamp(26px,4vh,44px) clamp(22px,3.4vw,44px) clamp(30px,4.4vh,48px);}
+.hello-body h2{font-size:clamp(34px,6.4vw,74px);letter-spacing:-.035em;}
+.hello-body .lede{margin-top:clamp(14px,2.2vh,20px);max-width:52ch;}
+.hello-body .btn{margin-top:clamp(22px,3.6vh,34px);}
