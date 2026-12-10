@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* the cover handed over by the last page, painted before anything else does */
+(function(){try{var d=sessionStorage.getItem('pr-cover');if(!d)return;sessionStorage.removeItem('pr-cover');var h=document.documentElement;h.classList.add('pr-arrive');if(d==='sting')h.classList.add('pr-arrive-dark');}catch(e){}})();
+</script>
 <title>Performance Marketing — Prathamesh Rankhambe</title>
 <meta name="description" content="Owns the ad account end to end: the brief, the build, the budget and the report that follows it.">
 <meta property="og:type" content="website">
@@ -24,16 +28,18 @@
 "knowsAbout":["Performance Marketing","SEO","Social Media Marketing","Email Marketing","Marketing Automation","Video Editing"]}
 </script>
 
-<link rel="preload" as="style" href="site.css?v=5f957093">
+<link rel="preload" as="style" href="site.css?v=b7ae5181">
 <link rel="preload" href="fonts/SpaceGrotesk-300700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=5f957093">
+<link rel="stylesheet" href="site.css?v=b7ae5181">
 <style>
 /* critical: the first screen paints before anything else arrives */
 :root{--bg:#0A0908;--bg-soft:#100E0C;--bg-card:#151210;--line:#241F1B;--ink:#F5F1EA;--ink-2:#BFB7AC;--ink-3:#8D8478;--ink-4:#5E564C;--accent:#FF6B35;--accent-ink:#160A05;
 --grad:linear-gradient(115deg,#FF6B35 0%,#FF8A4C 48%,#FFB56B 100%);--max:1280px;--pad:clamp(20px,5vw,80px);}
 [data-theme="light"]{--bg:#F7F2E9;--bg-soft:#FBF7F0;--bg-card:#FFFCF6;--line:#E4DBCB;--ink:#14120F;--ink-2:#4A443A;--ink-3:#6E6657;--ink-4:#9A9284;--accent:#C2431B;--accent-ink:#FBF7F0;--grad:linear-gradient(115deg,#B0360F 0%,#D8621C 46%,#E9A63C 100%);}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
+html.pr-arrive .veil{opacity:1;}html.pr-arrive-dark .veil{background:#0A0908;}
+html.pr-arrive main,html.pr-arrive .nav{filter:blur(12px);opacity:.4;}
 body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
 .wrap{width:100%;max-width:var(--max);margin:0 auto;padding:0 var(--pad);}
 .nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px var(--pad);background:var(--bg);border-bottom:1px solid var(--line);}
@@ -266,7 +272,7 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
-<script defer src="site.js?v=f8a00ad5"></script>
+<script defer src="site.js?v=74a89844"></script>
 <script defer src="sound.js?v=81c64a18"></script>
 <script defer src="assistant.js?v=008816ef"></script>
 

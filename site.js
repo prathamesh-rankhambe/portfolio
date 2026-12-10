@@ -58,23 +58,29 @@
   }
 
   /* ---------------- page transition ---------------- */
+  /* Nothing slides and nothing snaps: the cover fades in over the page we are
+     leaving, the next page paints that same cover from its first frame, then the
+     cover dissolves away while that page resolves out of a blur. */
   var veil = document.querySelector('.veil');
   function leaveTo(href) {
-    if (!veil) { window.location.href = href; return; }
-    veil.classList.remove('out');
-    veil.style.transition = 'transform .5s cubic-bezier(.22,1,.36,1)';
-    veil.style.transform = 'translateY(0)';
-    window.setTimeout(function () { window.location.href = href; }, 460);
+    try { sessionStorage.setItem('pr-cover', 'page'); } catch (e) {}
+    document.documentElement.classList.add('pr-cover-on');
+    window.setTimeout(function () { window.location.href = href; }, 300);
   }
-  if (veil) {
-    var arrived = false;
-    try { arrived = sessionStorage.getItem('pr-arrive') === '1'; sessionStorage.removeItem('pr-arrive'); } catch (e) {}
-    if (STATIC || arrived) {
-      /* we already watched the title sequence: no second curtain on arrival */
-      veil.style.transition = 'none';
-      veil.style.display = 'none';
-    } else window.setTimeout(function () { veil.classList.add('out'); }, 30);
+  /* the cover this page was handed dissolves here */
+  function settleCover(fast) {
+    var h = document.documentElement;
+    if (!h.classList.contains('pr-arrive') && !h.classList.contains('pr-resolve')) return;
+    if (reduce || STATIC) { h.classList.remove('pr-arrive', 'pr-arrive-dark', 'pr-resolve'); return; }
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        h.classList.add('pr-settle');
+        h.classList.remove('pr-arrive', 'pr-resolve');
+        window.setTimeout(function () { h.classList.remove('pr-settle', 'pr-arrive-dark'); }, fast ? 420 : 780);
+      });
+    });
   }
+  settleCover(false);
   document.addEventListener('click', function (e) {
     /* a click the sting already claimed is not ours to navigate */
     if (e.defaultPrevented) return;
@@ -134,11 +140,13 @@
     /* a link that only reloads the page gets no intro, unless it is his name
        asking for it, which replays the intro in place instead of reloading */
     if (samePage && !brand) { window.location.href = href; return; }
-    if (sting.classList.contains('is-on')) return;
+    if (sting.classList.contains('is-on') || sting.classList.contains('is-handover')) return;
     var inPlace = brand && samePage;
     stingUsed = true;
-    sting.classList.remove('is-out');
+    sting.classList.remove('is-out', 'is-handover', 'is-dissolve');
     sting.style.display = '';
+    sting.style.transition = '';
+    sting.style.removeProperty('--hand');
     sting.classList.add('is-on');
     sting.setAttribute('aria-hidden', 'false');
     if (window.PRStingSound) { try { window.PRStingSound(); } catch (e) {} }
@@ -147,43 +155,66 @@
       pre.rel = 'prefetch'; pre.href = href;
       document.head.appendChild(pre);
     }
-    var done = false;
-    function go() {
-      if (done) return;
-      done = true;
-      window.removeEventListener('wheel', go);
-      window.removeEventListener('touchmove', go);
-      window.removeEventListener('keydown', go);
-      document.removeEventListener('pointerdown', go, true);
-      /* take the cover down before we leave, so a back button that restores this
-         page from the browser cache never shows an empty dark panel */
-      sting.classList.remove('is-on');
+    /* The beats all land by 2.05s. Then the lockup holds completely still for a
+       full second before anything moves, and the handover itself is a dissolve. */
+    var HOLD_END = 3050, done = false, timers = [];
+    function unbind() {
+      timers.forEach(function (t) { window.clearTimeout(t); });
+      window.removeEventListener('wheel', skip);
+      window.removeEventListener('touchmove', skip);
+      window.removeEventListener('keydown', skip);
+      document.removeEventListener('pointerdown', skip, true);
+    }
+    function hideSting() {
+      sting.classList.remove('is-on', 'is-handover', 'is-dissolve');
       sting.classList.add('is-out');
       sting.style.display = 'none';
-      if (!inPlace) {
-        try { sessionStorage.setItem('pr-arrive', '1'); } catch (e) {}
-        window.location.href = href;
-      }
     }
-    sting.addEventListener('animationend', function (e) { if (e.animationName === 'stingPanel') go(); });
-    /* hard stop: 2.9s is the longest the cover can ever stay up. The sequence
-       itself runs 2.75s, so the last beat holds before the page takes over. */
-    window.setTimeout(go, 2900);
+    function dissolve(fast) {
+      if (done) return;
+      done = true;
+      unbind();
+      if (inPlace) {
+        /* there is no page to hand over to: the cover blurs away while this page resolves */
+        if (reduce || STATIC) { hideSting(); return; }
+        document.documentElement.classList.add('pr-resolve');
+        sting.classList.add('is-dissolve');
+        if (fast) sting.style.transitionDuration = '.32s,.32s';
+        settleCover(fast);
+        timers.push(window.setTimeout(hideSting, fast ? 380 : 700));
+        return;
+      }
+      /* Leaving for another page. The lockup lets go first, the dark cover stays
+         up through the navigation, and the arriving page dissolves it away from
+         its own first frame, so the two covers are one continuous image. */
+      if (fast) sting.style.setProperty('--hand', '.18s');
+      sting.classList.add('is-handover');
+      timers.push(window.setTimeout(function () {
+        try { sessionStorage.setItem('pr-cover', 'sting'); } catch (e) {}
+        window.location.href = href;
+      }, fast ? 190 : 340));
+    }
+    function skip() { dissolve(true); }
+    timers.push(window.setTimeout(function () { dissolve(false); }, HOLD_END));
     /* one tap, one wheel, one key anywhere continues: nothing can strand the visitor */
-    document.addEventListener('pointerdown', go, true);
-    window.addEventListener('wheel', go, { passive: true });
-    window.addEventListener('touchmove', go, { passive: true });
-    window.addEventListener('keydown', go);
+    document.addEventListener('pointerdown', skip, true);
+    window.addEventListener('wheel', skip, { passive: true });
+    window.addEventListener('touchmove', skip, { passive: true });
+    window.addEventListener('keydown', skip);
+    /* hard backstop: the cover can never stay up past 4.2s */
+    timers.push(window.setTimeout(function () { dissolve(true); }, 4200));
   }
   function clearSting() {
     if (!sting) return;
-    sting.classList.remove('is-on');
+    /* mid-handover the cover is deliberately still up: the next page takes it over */
+    if (sting.classList.contains('is-handover')) return;
+    sting.classList.remove('is-on', 'is-dissolve');
     sting.style.display = 'none';
   }
   function clearTransition() {
-    /* a restored page must never come back with the curtain over it */
-    var vl = document.querySelector('.veil');
-    if (vl) { vl.style.transition = 'none'; vl.style.transform = 'translateY(-100%)'; vl.classList.add('out'); }
+    /* a restored page must never come back with a cover over it */
+    var h = document.documentElement;
+    h.classList.remove('pr-arrive', 'pr-arrive-dark', 'pr-settle', 'pr-resolve', 'pr-cover-on');
     document.body.classList.remove('locked');
     var mn = document.getElementById('menu');
     if (mn) mn.classList.remove('on');
