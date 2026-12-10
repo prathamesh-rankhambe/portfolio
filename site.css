@@ -548,3 +548,5 @@ main{position:relative;z-index:1;}
   .flow-node b{font-size:17px;}
   .flow-node span:last-child{font-size:14px;}
 }
+
+.gal-item .vid-open{z-index:2;}
