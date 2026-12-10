@@ -587,6 +587,7 @@ main{position:relative;z-index:1;}
 /* on a phone the name goes, the mark stays: his name is the way home, always */
 @media (max-width:600px){
   .nav-who{display:inline-flex !important;align-items:center;gap:0 !important;min-width:0;}
-  .nav-who .dot{display:block !important;width:30px;height:30px;}
+  .nav-who .dot{display:block !important;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
+    background-image:var(--portrait);background-size:cover;background-position:50% 22%;background-repeat:no-repeat;}
   .nav-who span:last-child{display:none !important;}
 }
