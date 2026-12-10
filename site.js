@@ -106,16 +106,23 @@
   var curtain = document.getElementById('curtain');
   var mark = document.querySelector('.curtain-mark');
   function runCurtain(done) {
-    if (!curtain || reduce || !gsap) {
+    /* Never a wait. First visit gets one quick lift, about half a second;
+       every page after that in the same session skips it entirely. */
+    var seen = false;
+    try { seen = sessionStorage.getItem('pr-intro') === '1'; } catch (e) {}
+    if (!curtain || reduce || !gsap || seen) {
       if (curtain) curtain.style.display = 'none';
+      try { sessionStorage.setItem('pr-intro', '1'); } catch (e) {}
       done();
       return;
     }
-    var tl = gsap.timeline({ onComplete: done });
-    tl.to(curtain, { clipPath: 'inset(0% 0% 0% 0%)', duration: .8, ease: 'expo.inOut' })
-      .to(mark, { opacity: 1, duration: .4, ease: 'power2.out' }, '-=.2')
-      .to(mark, { opacity: 0, duration: .25, ease: 'power2.in' }, '+=.22')
-      .to(curtain, { clipPath: 'inset(0% 0% 100% 0%)', duration: .95, ease: 'expo.inOut' }, '-=.05')
+    var tl = gsap.timeline({ onComplete: function () {
+      try { sessionStorage.setItem('pr-intro', '1'); } catch (e) {}
+      done();
+    } });
+    tl.to(curtain, { clipPath: 'inset(0% 0% 0% 0%)', duration: .28, ease: 'power2.out' })
+      .to(mark, { opacity: 1, duration: .12, ease: 'power1.out' }, '-=.1')
+      .to(curtain, { clipPath: 'inset(0% 0% 100% 0%)', duration: .34, ease: 'power2.inOut' }, '+=.06')
       .add(function () { curtain.style.display = 'none'; });
   }
 
@@ -127,11 +134,11 @@
     }
     var lines = document.querySelectorAll('.hero-line > span');
     if (lines.length) {
-      gsap.to(lines, { y: '0%', duration: 1.15, ease: 'expo.out', stagger: .09, delay: .05 });
+      gsap.to(lines, { y: '0%', duration: .7, ease: 'expo.out', stagger: .05, delay: 0 });
     }
     var bits = document.querySelectorAll('[data-hero-fade]');
     if (bits.length) {
-      gsap.fromTo(bits, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'power3.out', stagger: .08, delay: .3 });
+      gsap.fromTo(bits, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: 'power3.out', stagger: .04, delay: .05 });
     }
   }
 
@@ -145,8 +152,8 @@
     items.forEach(function (el) {
       var d = parseFloat(el.getAttribute('data-delay') || '0');
       gsap.to(el, {
-        opacity: 1, y: 0, duration: .95, ease: 'power3.out', delay: d,
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+        opacity: 1, y: 0, duration: .55, ease: 'power2.out', delay: d,
+        scrollTrigger: { trigger: el, start: 'top 95%', once: true }
       });
     });
   }
