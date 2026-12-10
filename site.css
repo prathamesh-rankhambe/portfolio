@@ -797,3 +797,8 @@ html,body{overflow-x:hidden;}
 .tile-dl .tile-name,.tile-dl .tile-line,.tile-dl .tile-go{grid-column:1;}
 .tile-dl .tile-line{margin-top:6px;}
 .hello-sec{padding-bottom:clamp(104px,13vh,140px);}
+
+/* the star layer: behind everything, never in the way of a word */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;opacity:.7;}
+body > *:not(#stars){position:relative;z-index:1;}
+@media (prefers-reduced-motion: reduce){#stars{opacity:.55;}}
