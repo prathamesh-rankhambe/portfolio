@@ -793,4 +793,7 @@ html,body{overflow-x:hidden;}
 
 /* the one card in the grid that is not an area: no numeral, a download, not a page */
 .tile-dl{border-color:color-mix(in srgb,var(--accent) 34%,var(--line));}
-.tile-dl .tile-body{padding-top:2px;}
+.tile-dl .tile-body{grid-template-columns:1fr;align-items:start;}
+.tile-dl .tile-name,.tile-dl .tile-line,.tile-dl .tile-go{grid-column:1;}
+.tile-dl .tile-line{margin-top:6px;}
+.hello-sec{padding-bottom:clamp(104px,13vh,140px);}
