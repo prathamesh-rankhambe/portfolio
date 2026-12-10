@@ -19,7 +19,8 @@
   function applyTheme(t) {
     root.setAttribute('data-theme', t);
     var next = t === 'dark' ? 'light' : 'dark';
-    if (themeTxt) themeTxt.textContent = t === 'dark' ? 'Dark' : 'Light';
+    /* the visible label is the action, not the current state */
+    if (themeTxt) themeTxt.textContent = next === 'dark' ? 'Dark' : 'Light';
     if (themeBtn) themeBtn.setAttribute('aria-label', 'Theme: ' + t + '. Switch to ' + next + ' theme.');
     try { localStorage.setItem('pr-theme', t); } catch (e) {}
   }
@@ -155,9 +156,9 @@
       pre.rel = 'prefetch'; pre.href = href;
       document.head.appendChild(pre);
     }
-    /* The beats all land by 2.05s. Then the lockup holds completely still for a
-       full second before anything moves, and the handover itself is a dissolve. */
-    var HOLD_END = 3050, done = false, timers = [];
+    /* The beats all land by about 1.35s, the lockup holds still for a beat, and
+       the handover is a dissolve: roughly two seconds from click to the next page. */
+    var HOLD_END = 1600, done = false, timers = [];
     function unbind() {
       timers.forEach(function (t) { window.clearTimeout(t); });
       window.removeEventListener('wheel', skip);
@@ -204,7 +205,7 @@
     window.addEventListener('touchmove', skip, { passive: true });
     window.addEventListener('keydown', skip);
     /* hard backstop: the cover can never stay up past 4.2s */
-    timers.push(window.setTimeout(function () { dissolve(true); }, 4200));
+    timers.push(window.setTimeout(function () { dissolve(true); }, 2600));
   }
   function clearSting() {
     if (!sting) return;
