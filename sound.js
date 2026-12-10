@@ -223,6 +223,10 @@
 
   function remember(v) { try { sessionStorage.setItem('pr-sound', v ? '1' : '0'); } catch (e) {} }
   function remembered() { try { return sessionStorage.getItem('pr-sound') === '1'; } catch (e) { return false; } }
+  /* the intro just finished: that intent has to survive the page it lands on,
+     and it is used exactly once, so a refresh afterwards never brings the bed on */
+  function introBedWanted() { try { return sessionStorage.getItem('pr-bed') === '1'; } catch (e) { return false; } }
+  function clearIntroBed() { try { sessionStorage.removeItem('pr-bed'); } catch (e) {} }
 
   btn.addEventListener('click', function () { tapHaptic(10); setOn(!on); });
 
@@ -317,6 +321,23 @@
   /* the intro is the one thing allowed to bring the bed back: when a deliberate
      intro finishes, the bed comes on. Nothing else does this, and a refresh never will. */
   window.PRStingDone = function () {
+    try { sessionStorage.setItem('pr-bed', '1'); } catch (e) {}
     if (!on) setOn(true);
   };
+
+  /* the intro finished on the page before this one: the bed comes on here too */
+  if (introBedWanted()) {
+    clearIntroBed();
+    setOn(true);
+    /* if the browser still wants a gesture on this page, the first touch finishes it */
+    if (audio && audio.paused) {
+      var resumeOnTouch = function () {
+        if (on && audio && audio.paused) startMusic();
+        window.removeEventListener('pointerdown', resumeOnTouch);
+        window.removeEventListener('keydown', resumeOnTouch);
+      };
+      window.addEventListener('pointerdown', resumeOnTouch, { passive: true });
+      window.addEventListener('keydown', resumeOnTouch);
+    }
+  }
 })();
