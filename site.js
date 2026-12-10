@@ -62,6 +62,8 @@
     else window.setTimeout(function () { veil.classList.add('out'); }, 30);
   }
   document.addEventListener('click', function (e) {
+    /* a click the sting already claimed is not ours to navigate */
+    if (e.defaultPrevented) return;
     var a = e.target.closest ? e.target.closest('a') : null;
     if (!a) return;
     var href = a.getAttribute('href') || '';
@@ -110,28 +112,50 @@
   function stingAllowed() {
     try { return sessionStorage.getItem('pr-sting') !== '1'; } catch (e) { return true; }
   }
-  function playSting(href) {
-    if (!sting || reduce) { window.location.href = href; return; }
+  function playSting(href, brand) {
+    var target = null;
+    try { target = href ? new URL(href, location.href) : null; } catch (err) { target = null; }
+    var samePage = !target || (target.pathname === location.pathname && target.search === location.search);
+    if (!sting || reduce) { if (href && !brand) window.location.href = href; return; }
+    /* a link that only reloads the page gets no intro, unless it is his name
+       asking for it, which replays the intro in place instead of reloading */
+    if (samePage && !brand) { window.location.href = href; return; }
+    if (sting.classList.contains('is-on')) return;
+    var inPlace = brand && samePage;
     stingUsed = true;
+    sting.classList.remove('is-out');
+    sting.style.display = '';
     sting.classList.add('is-on');
+    sting.setAttribute('aria-hidden', 'false');
     if (window.PRStingSound) { try { window.PRStingSound(); } catch (e) {} }
-    var pre = document.createElement('link');
-    pre.rel = 'prefetch'; pre.href = href;
-    document.head.appendChild(pre);
+    if (!inPlace) {
+      var pre = document.createElement('link');
+      pre.rel = 'prefetch'; pre.href = href;
+      document.head.appendChild(pre);
+    }
     var done = false;
     function go() {
       if (done) return;
       done = true;
+      window.removeEventListener('wheel', go);
+      window.removeEventListener('touchmove', go);
+      window.removeEventListener('keydown', go);
+      document.removeEventListener('pointerdown', go, true);
       /* take the cover down before we leave, so a back button that restores this
          page from the browser cache never shows an empty dark panel */
       sting.classList.remove('is-on');
+      sting.classList.add('is-out');
       sting.style.display = 'none';
-      window.location.href = href;
+      if (!inPlace) window.location.href = href;
     }
     sting.addEventListener('animationend', function (e) { if (e.animationName === 'stingPanel') go(); });
-    window.setTimeout(go, 1700);
-    window.addEventListener('wheel', go, { once: true, passive: true });
-    window.addEventListener('touchmove', go, { once: true, passive: true });
+    /* hard stop: 1.25s is the longest the cover can ever stay up */
+    window.setTimeout(go, 1250);
+    /* one tap, one wheel, one key anywhere continues: nothing can strand the visitor */
+    document.addEventListener('pointerdown', go, true);
+    window.addEventListener('wheel', go, { passive: true });
+    window.addEventListener('touchmove', go, { passive: true });
+    window.addEventListener('keydown', go);
   }
   function clearSting() {
     if (!sting) return;
@@ -156,10 +180,13 @@
     if (!a || a.target === '_blank') return;
     var href = a.getAttribute('href') || '';
     if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|https?:)/i.test(href)) return;
-    if (stingUsed || !stingAllowed()) return;
+    /* his name in the header always plays the intro, whatever the session state,
+       so he can show it on demand. Everything else plays it once per session. */
+    var brand = a.classList.contains('nav-who');
+    if (!brand && (stingUsed || !stingAllowed())) return;
     e.preventDefault();
     try { sessionStorage.setItem('pr-sting', '1'); } catch (err) {}
-    playSting(a.href);
+    playSting(a.href, brand);
   }, true);
 
   /* ---------------- hero + reveals ---------------- */

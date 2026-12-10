@@ -1,70 +1,214 @@
-/* Sound for the portfolio. One toggle, synthesised audio, nothing downloaded, no licence to clear. */
-(function(){var s=document.createElement('style');s.textContent="\n.snd.snd-fixed{position:fixed;left:16px;bottom:16px;z-index:59;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg-card);color:var(--ink-4);cursor:pointer;opacity:.75;transition:border-color .3s ease,color .3s ease,opacity .3s ease;}\n.snd.snd-fixed:hover{opacity:1;border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--ink);}\n.snd-bars{display:inline-flex;align-items:flex-end;gap:2px;height:10px;}\n.snd-bars i{display:block;width:2px;height:4px;background:currentColor;border-radius:1px;}\n.snd-bars i:nth-child(2){height:9px;}\n.snd-bars i:nth-child(3){height:6px;}\n.snd.is-on{color:var(--accent);opacity:.9;}\n.snd.is-on .snd-bars i{animation:sndbar 1.1s ease-in-out infinite;}\n.snd.is-on .snd-bars i:nth-child(2){animation-delay:.15s;}\n.snd.is-on .snd-bars i:nth-child(3){animation-delay:.3s;}\n@keyframes sndbar{0%,100%{transform:scaleY(.5);}50%{transform:scaleY(1);}}\n@media (max-width:560px){.snd.snd-fixed{width:30px;height:30px;left:12px;bottom:12px;}}\n";document.head.appendChild(s);})();
-/* Sound for the portfolio: one toggle, synthesised, nothing downloaded. */
-/* sound: synthesised ambience plus short scroll and load cues.
-   Nothing is downloaded, so there is no third-party track or licence involved.
-   One visible toggle in the nav controls all of it. */
+/* Sound for the portfolio.
+   One toggle, one royalty-free music bed served from this site, and synthesised
+   cues. Nothing is streamed from a third party and no track is downloaded at
+   runtime. Music plays only after a gesture, starts at zero and fades up. */
 (function () {
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (document.querySelector('.snd')) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- the control ---------- */
+  var st = document.createElement('style');
+  st.textContent = [
+    ".snd.snd-fixed{position:fixed;left:18px;bottom:18px;z-index:61;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:50%;background:var(--bg-card);color:var(--ink-3);cursor:pointer;opacity:.9;box-shadow:0 10px 26px -14px rgba(0,0,0,.7);transition:border-color .3s ease,color .3s ease,opacity .3s ease,transform .2s ease;}",
+    ".snd.snd-fixed:hover{opacity:1;border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--ink);}",
+    ".snd.snd-fixed:active{transform:scale(.94);}",
+    ".snd-bars{display:inline-flex;align-items:flex-end;gap:2.5px;height:13px;}",
+    ".snd-bars i{display:block;width:2.5px;height:5px;background:currentColor;border-radius:1px;}",
+    ".snd-bars i:nth-child(2){height:12px;}.snd-bars i:nth-child(3){height:8px;}",
+    ".snd.is-on{color:var(--accent);opacity:1;}",
+    ".snd.is-on .snd-bars i{animation:sndbar 1.1s ease-in-out infinite;}",
+    ".snd.is-on .snd-bars i:nth-child(2){animation-delay:.15s;}",
+    ".snd.is-on .snd-bars i:nth-child(3){animation-delay:.3s;}",
+    "@keyframes sndbar{0%,100%{transform:scaleY(.45);}50%{transform:scaleY(1);}}",
+    ".snd-hint{position:fixed;left:18px;bottom:74px;z-index:61;padding:8px 12px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:999px;background:var(--bg-card);color:var(--ink-2);font:500 11px/1 'Inter',sans-serif;letter-spacing:.02em;opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease;pointer-events:none;box-shadow:0 10px 26px -16px rgba(0,0,0,.8);}",
+    ".snd-hint.show{opacity:1;transform:none;}",
+    "@media (max-width:560px){.snd.snd-fixed{width:46px;height:46px;left:14px;bottom:14px;}.snd-hint{left:14px;bottom:70px;}}",
+    "@media (prefers-reduced-motion: reduce){.snd.is-on .snd-bars i{animation:none;}}"
+  ].join('\n');
+  document.head.appendChild(st);
+
   var btn = document.createElement('button');
   btn.className = 'snd snd-fixed';
   btn.type = 'button';
   btn.setAttribute('aria-pressed', 'false');
   btn.innerHTML = '<span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
   btn.title = 'Sound off';
-  btn.setAttribute('aria-label', 'Sound off');
+  btn.setAttribute('aria-label', 'Sound off, click for sound');
   document.body.appendChild(btn);
 
-  var ctx = null, master = null, started = false, on = false, lastScroll = 0;
+  var hint = document.createElement('span');
+  hint.className = 'snd-hint';
+  hint.textContent = 'Tap for sound';
+  document.body.appendChild(hint);
 
-  function build() {
+  /* ---------- state ---------- */
+  var ctx = null, master = null, comp = null, pad = null;
+  var on = false, lastScroll = 0, hintSeen = false;
+  var audio = null, musicReady = false, musicFailed = false, musicFade = null;
+
+  var MUSIC_SRC = 'assets/ambience.mp3';
+  var MUSIC_VOL = 0.42;   /* where the bed settles: audible, never in the way */
+  var MUSIC_DUCK = 0.12;  /* while the sting plays */
+  var MASTER_ON = 0.9;    /* the whole synth chain sits under this */
+
+  /* ---------- haptics ---------- */
+  function tapHaptic(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+  }
+
+  /* ---------- synth chain ---------- */
+  function buildCtx() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-    ctx = new AC();
+    try { ctx = new AC(); } catch (e) { return false; }
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 16; comp.ratio.value = 3;
+    comp.attack.value = 0.008; comp.release.value = 0.22;
     master = ctx.createGain();
     master.gain.value = 0;
-    master.connect(ctx.destination);
-    var pad = ctx.createGain(); pad.gain.value = 0.5; pad.connect(master);
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.connect(pad);
-    [110, 164.81].forEach(function (f, i) {
-      var o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
-      var g = ctx.createGain(); g.gain.value = i ? 0.22 : 0.3; o.connect(g); g.connect(lp); o.start();
-    });
-    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.05;
-    var lg = ctx.createGain(); lg.gain.value = 0.12; lfo.connect(lg); lg.connect(pad.gain); lfo.start();
+    master.connect(comp);
+    comp.connect(ctx.destination);
     return true;
   }
 
-  function cue(freq, dur, vol) {
-    if (!ctx || !on) return;
-    var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = freq;
-    g.gain.value = 0;
-    o.connect(g); g.connect(master);
-    var t = ctx.currentTime;
-    g.gain.linearRampToValueAtTime(vol, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.start(t); o.stop(t + dur + 0.05);
+  /* if the music file cannot be fetched, a synthesised pad keeps the toggle honest */
+  function buildPad() {
+    if (!ctx || pad) return;
+    pad = ctx.createGain();
+    pad.gain.value = 0.0001;
+    pad.connect(master);
+    var lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 900;
+    lp.connect(pad);
+    [110, 164.81, 220].forEach(function (f, i) {
+      var o = ctx.createOscillator();
+      o.type = 'sine'; o.frequency.value = f;
+      var g = ctx.createGain();
+      g.gain.value = [0.30, 0.20, 0.10][i];
+      o.connect(g); g.connect(lp); o.start();
+    });
+    var lfo = ctx.createOscillator();
+    lfo.frequency.value = 0.06;
+    var lg = ctx.createGain();
+    lg.gain.value = 0.09;
+    lfo.connect(lg); lg.connect(pad.gain); lfo.start();
   }
 
-  function setOn(v) {
+  function fadePad(to, seconds) {
+    if (!pad || !ctx) return;
+    var t = ctx.currentTime;
+    pad.gain.cancelScheduledValues(t);
+    pad.gain.setValueAtTime(Math.max(pad.gain.value, 0.0001), t);
+    pad.gain.linearRampToValueAtTime(to, t + seconds);
+  }
+
+  /* ---------- the music bed ---------- */
+  function ensureAudio() {
+    if (audio || musicFailed) return audio;
+    try {
+      audio = new Audio();
+      audio.src = MUSIC_SRC;
+      audio.loop = true;
+      audio.preload = 'none';
+      audio.volume = 0;
+      audio.addEventListener('error', function () {
+        musicFailed = true;
+        if (on) buildPad();
+        if (on) fadePad(0.55, 1.6);
+      });
+      audio.addEventListener('canplay', function () { musicReady = true; });
+    } catch (e) { musicFailed = true; }
+    return audio;
+  }
+
+  function fadeMusic(to, ms) {
+    if (!audio) return;
+    if (musicFade) { window.clearInterval(musicFade); musicFade = null; }
+    var from = audio.volume, t0 = Date.now();
+    if (!ms) { audio.volume = to; return; }
+    musicFade = window.setInterval(function () {
+      var p = Math.min(1, (Date.now() - t0) / ms);
+      var v = from + (to - from) * p;
+      try { audio.volume = Math.max(0, Math.min(1, v)); } catch (e) {}
+      if (p >= 1) { window.clearInterval(musicFade); musicFade = null; }
+    }, 40);
+  }
+
+  function startMusic() {
+    var a = ensureAudio();
+    if (!a || musicFailed) { buildPad(); fadePad(0.55, 1.6); return; }
+    var p;
+    try { p = a.play(); } catch (e) { p = null; }
+    if (p && p.catch) p.catch(function () { musicFailed = true; buildPad(); fadePad(0.55, 1.6); });
+    fadeMusic(MUSIC_VOL, 2400);
+  }
+
+  function stopMusic() {
+    if (!audio) return;
+    fadeMusic(0, 500);
+    window.setTimeout(function () { try { if (audio && audio.volume < 0.01) audio.pause(); } catch (e) {} }, 560);
+  }
+
+  /* ---------- cues ---------- */
+  function tone(freq, dur, vol, type, delay) {
+    if (!ctx || !on) return;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.value = freq;
+    g.gain.value = 0.0001;
+    o.connect(g); g.connect(master);
+    var t = ctx.currentTime + (delay || 0);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.start(t); o.stop(t + dur + 0.04);
+  }
+
+  /* a short press tick: quiet enough to hear forty times, distinct from the bed */
+  function pressCue() { tone(1180, 0.05, 0.075, 'triangle'); }
+
+  function confirmCue() {
+    tone(659.25, 0.20, 0.16);
+    tone(987.77, 0.34, 0.13, 'sine', 0.11);
+  }
+
+  /* ---------- toggle ---------- */
+  function setOn(v, silent) {
     on = v;
     btn.setAttribute('aria-pressed', v ? 'true' : 'false');
     btn.title = v ? 'Sound on' : 'Sound off';
-    btn.setAttribute('aria-label', v ? 'Sound on, click to mute' : 'Sound off, click to unmute');
+    btn.setAttribute('aria-label', v ? 'Sound on, click to mute' : 'Sound off, click for sound');
     btn.classList.toggle('is-on', v);
-    if (v && !started) { if (!build()) return; started = true; }
-    if (!ctx) return;
-    if (ctx.state === 'suspended') ctx.resume();
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.linearRampToValueAtTime(v ? 0.16 : 0, ctx.currentTime + 0.6);
-    if (v) window.setTimeout(function () { cue(523.25, 0.5, 0.05); window.setTimeout(function () { cue(783.99, 0.7, 0.04); }, 130); }, 60);
+    hideHint();
+    if (v) {
+      if (!ctx) buildCtx();
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      if (master && ctx) {
+        var t = ctx.currentTime;
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
+        master.gain.linearRampToValueAtTime(MASTER_ON, t + 0.5);
+      }
+      startMusic();
+      if (!silent) window.setTimeout(confirmCue, 90);
+    } else {
+      if (ctx && master) {
+        var t2 = ctx.currentTime;
+        master.gain.cancelScheduledValues(t2);
+        master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t2);
+        master.gain.linearRampToValueAtTime(0, t2 + 0.4);
+      }
+      fadePad(0.0001, 0.4);
+      stopMusic();
+    }
   }
 
-  btn.addEventListener('click', function () { setOn(!on); });
+  function hideHint() { if (hint) hint.classList.remove('show'); }
 
-  var armed = !reduce;
+  btn.addEventListener('click', function () { tapHaptic(10); setOn(!on); });
+
+  /* first gesture unlocks audio; the bed fades up from zero, never arrives loud */
+  var armed = true;
   function firstTouch() {
     if (!armed) return;
     armed = false;
@@ -73,30 +217,54 @@
   window.addEventListener('pointerdown', firstTouch, { once: true, passive: true });
   window.addEventListener('keydown', firstTouch, { once: true });
 
+  /* one quiet hint, once per session, so the control is findable on a phone */
+  if (!reduce) {
+    window.setTimeout(function () {
+      if (on || hintSeen) return;
+      hintSeen = true;
+      hint.classList.add('show');
+      window.setTimeout(hideHint, 7000);
+    }, 3200);
+  }
+
+  /* press feedback: every button, link and card gets a tick and a light tap */
+  document.addEventListener('pointerdown', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('a,button,[role="button"],.card,.slot,.chip') : null;
+    if (!el) return;
+    if (el === btn) return;
+    tapHaptic(8);
+    if (on && ctx) pressCue();
+  }, true);
+
+  /* scroll cue: one soft note every half second at most, never a drum roll */
   window.addEventListener('scroll', function () {
     if (!on || !ctx) return;
     var now = Date.now();
-    if (now - lastScroll < 420) return;
+    if (now - lastScroll < 480) return;
     lastScroll = now;
-    cue(392, 0.14, 0.018);
+    tone(392, 0.16, 0.035, 'sine');
   }, { passive: true });
-  /* the opening sting: a low thump and two rising notes, synthesised here.
-     Browsers block audio before the first gesture, so this stays quiet until
-     the visitor has interacted with the site. */
+
+  /* ---------- the opening sting ---------- */
   window.PRStingSound = function () {
+    tapHaptic(18);
+    if (audio && on && !musicFailed) fadeMusic(MUSIC_DUCK, 220);
+    window.setTimeout(function () { if (on && audio && !musicFailed) fadeMusic(MUSIC_VOL, 900); }, 1500);
     if (!ctx || !on) return;
     var t = ctx.currentTime;
     var o = ctx.createOscillator(), g = ctx.createGain();
     o.type = 'sine';
-    o.frequency.setValueAtTime(96, t);
-    o.frequency.exponentialRampToValueAtTime(48, t + .42);
+    o.frequency.setValueAtTime(120, t);
+    o.frequency.exponentialRampToValueAtTime(52, t + 0.42);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.16, t + .03);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + .55);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + .6);
-    window.setTimeout(function () { cue(392, .45, .05); }, 120);
-    window.setTimeout(function () { cue(587.33, .6, .045); }, 300);
-    window.setTimeout(function () { cue(783.99, .8, .03); }, 480);
+    g.gain.linearRampToValueAtTime(0.42, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.65);
+    window.setTimeout(function () { tone(392, 0.45, 0.16); }, 130);
+    window.setTimeout(function () { tone(587.33, 0.6, 0.14); }, 310);
+    window.setTimeout(function () { tone(783.99, 0.8, 0.10); }, 490);
   };
 
+  /* let a page say "sound is on" without touching the audio */
+  window.PRSoundOn = function () { return on; };
 })();

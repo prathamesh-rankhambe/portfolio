@@ -580,3 +580,13 @@ main{position:relative;z-index:1;}
   .theme{padding:9px 11px;}
   .nav{padding:10px var(--pad);}
 }
+
+/* the sting sits above everything, so no floating control ever shows through it */
+.sting{z-index:400;cursor:pointer;}
+
+/* on a phone the name goes, the mark stays: his name is the way home, always */
+@media (max-width:600px){
+  .nav-who{display:inline-flex !important;align-items:center;gap:0 !important;min-width:0;}
+  .nav-who .dot{display:block !important;width:30px;height:30px;}
+  .nav-who span:last-child{display:none !important;}
+}
