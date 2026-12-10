@@ -1,5 +1,5 @@
 (function(){var st=document.createElement('style');st.textContent="\n.ask{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px;font-family:'Inter',system-ui,sans-serif;}\n.ask-btn{display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg-card);color:var(--ink);font:600 10px/1 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;cursor:pointer;transition:border-color .3s ease,transform .3s ease;}\n.ask-btn:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));transform:translateY(-2px);}\n.ask-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}\n.ask-panel{width:min(340px,calc(100vw - 36px));border:1px solid var(--line);border-radius:18px;background:var(--bg-card);box-shadow:0 26px 60px -30px rgba(0,0,0,.85);overflow:hidden;}\n.ask-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid var(--line);font:600 11px/1 'Space Grotesk';letter-spacing:.14em;text-transform:uppercase;}\n.ask-x{border:0;background:transparent;color:var(--ink-4);font:600 9px/1 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;cursor:pointer;}\n.ask-x:hover{color:var(--accent);}\n.ask-log{max-height:270px;overflow-y:auto;padding:14px 15px;display:grid;gap:10px;}\n.ask-line{font:400 13px/1.55 'Inter';margin:0;}\n.ask-line.me{justify-self:end;max-width:86%;padding:9px 12px;border-radius:12px 12px 3px 12px;background:color-mix(in srgb,var(--accent) 16%,var(--bg-soft));color:var(--ink);}\n.ask-line.bot{color:var(--ink-2);}\n.ask-form{display:flex;gap:8px;padding:0 15px 12px;}\n.ask-form input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg-soft);color:var(--ink);font:400 13px/1.4 'Inter';}\n.ask-form input:focus{outline:none;border-color:color-mix(in srgb,var(--accent) 55%,var(--line));}\n.ask-form button{padding:10px 14px;border:1px solid transparent;border-radius:11px;background:var(--accent);color:var(--accent-ink);font:600 9.5px/1 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;cursor:pointer;}\n.ask-hand{display:flex;flex-wrap:wrap;gap:8px 12px;padding:11px 15px 14px;border-top:1px solid var(--line);font:400 11.5px/1.5 'Inter';color:var(--ink-4);}\n.ask-hand a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line);}\n.ask-hand a:hover{color:var(--accent);border-color:var(--accent);}\n@media (max-width:560px){.ask-label{display:none;}.ask-btn{padding:12px;border-radius:50%;}}\n";document.head.appendChild(st);})();
-/* Ask Pratham: a self-contained assistant. No network, no API, no analytics.
+/* Ask Prathamesh: a self-contained assistant. No network, no API, no analytics.
    It answers only from the facts written below, which are the same facts the
    site already shows. Anything outside them gets an honest "I do not know". */
 (function () {
@@ -9,7 +9,7 @@
 
   var KB = [
     { k: ['who', 'about', 'yourself', 'introduce', 'background', 'pratham'],
-      a: 'Prathamesh Rankhambe, Pratham to most people, is a digital marketing executive in Mumbai. He works in house across performance marketing, SEO and content, social media, email and communications, AI tools, automation and creative. He is open to work.' },
+      a: 'Prathamesh Rankhambe is a digital marketing executive in Mumbai. He works in house across performance marketing, SEO and content, social media, email and communications, AI tools, automation and creative. He is open to work.' },
     { k: ['experience', 'work history', 'current job', 'company', 'tripXOXO', 'how long'],
       a: 'He has worked in digital marketing at tripXOXO, a TravelPort Holidays company in the travel space, since August 2023. He also runs marketing for RewardPort, a rewards and cashback brand.' },
     { k: ['performance', 'ads', 'google ads', 'meta ads', 'budget', 'roi', 'paid'],
@@ -98,5 +98,5 @@
   });
   closeBtn.addEventListener('click', function () { panel.setAttribute('hidden', ''); openBtn.setAttribute('aria-expanded', 'false'); openBtn.focus(); });
 
-  say('Hello. Ask me about Pratham\'s work, his tools or how to reach him. For example: ' + HINT.join(', ') + '.', 'bot');
+  say('Hello. Ask me about Prathamesh\'s work, his tools or how to reach him. For example: ' + HINT.join(', ') + '.', 'bot');
 })();
