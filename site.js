@@ -123,9 +123,9 @@
       sting.classList.add('is-out');
       window.setTimeout(end, 260);
     }
-    window.addEventListener('pointerdown', skip, { once: true, passive: true });
-    window.addEventListener('keydown', skip, { once: true });
+    /* Scrolling away dismisses it; a click or a key press does not. */
     window.addEventListener('wheel', skip, { once: true, passive: true });
+    window.addEventListener('touchmove', skip, { once: true, passive: true });
   }
 
   /* ---------------- hero + reveals ---------------- */
