@@ -279,7 +279,7 @@ def piece_card(p, delay=0.0):
 <article class="piece" data-reveal>
   <div class="card">
     <figure class="piece-media" data-parallax>
-      <img src="https://i.ytimg.com/vi/%(vid)s/maxresdefault.jpg" alt="%(title)s" loading="lazy">
+      <img src="media/%(vid)s.webp" alt="%(title)s" loading="lazy" decoding="async" width="1280" height="720">
     </figure>
     <div class="piece-cap">
       <span class="piece-idx">%(n)s</span>
@@ -341,7 +341,7 @@ def home():
     for i, sk in enumerate(SKILLS):
         vid = IMG.get(sk['slug'])
         if vid:
-            media = '<img src="https://i.ytimg.com/vi/%s/maxresdefault.jpg" alt="" loading="lazy">' % vid
+            media = '<img src="media/%s.webp" alt="" loading="lazy" decoding="async" width="1280" height="720">' % vid
         elif sk['slug'] in ART:
             media = ART[sk['slug']]
         else:
@@ -495,7 +495,7 @@ def skills_index():
     for i, s in enumerate(SKILLS):
         first = [p for p in PIECES if p['n'] in s['work']]
         vid = first[0]['vid'] if first else PIECES[0]['vid']
-        img = 'https://i.ytimg.com/vi/%s/maxresdefault.jpg' % vid
+        img = 'media/%s.webp' % vid
         rows += '''
     <a class="skill-row" href="skill-%(slug)s.html" data-reveal>
       <span class="idx">%(i)02d</span>

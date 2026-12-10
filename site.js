@@ -106,28 +106,17 @@
   var curtain = document.getElementById('curtain');
   var mark = document.querySelector('.curtain-mark');
   function runCurtain(done) {
-    /* Never a wait. First visit gets one quick lift, about half a second;
-       every page after that in the same session skips it entirely. */
-    var seen = false;
-    try { seen = sessionStorage.getItem('pr-intro') === '1'; } catch (e) {}
-    if (!curtain || reduce || !gsap || seen) {
-      if (curtain) curtain.style.display = 'none';
-      try { sessionStorage.setItem('pr-intro', '1'); } catch (e) {}
-      done();
-      return;
-    }
-    var tl = gsap.timeline({ onComplete: function () {
-      try { sessionStorage.setItem('pr-intro', '1'); } catch (e) {}
-      done();
-    } });
-    tl.to(curtain, { clipPath: 'inset(0% 0% 0% 0%)', duration: .28, ease: 'power2.out' })
-      .to(mark, { opacity: 1, duration: .12, ease: 'power1.out' }, '-=.1')
-      .to(curtain, { clipPath: 'inset(0% 0% 100% 0%)', duration: .34, ease: 'power2.inOut' }, '+=.06')
-      .add(function () { curtain.style.display = 'none'; });
+    /* Retired on purpose: the first screen must never look like it is loading.
+       The curtain element stays in the markup but is never shown. */
+    if (curtain) curtain.style.display = 'none';
+    try { sessionStorage.setItem('pr-intro', '1'); } catch (e) {}
+    done();
   }
 
   /* ---------------- hero + reveals ---------------- */
   function heroIntro() {
+    /* The hero animates from CSS the moment it paints; nothing to do here. */
+    if (true) return;
     if (!canAnim) {
       document.querySelectorAll('.hero-line > span').forEach(function (s) { s.style.transform = 'none'; });
       return;

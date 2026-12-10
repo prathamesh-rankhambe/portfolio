@@ -71,7 +71,7 @@ em{font-style:normal;}
 .js .veil{display:block;}
 .veil.out{transform:translateY(-100%);transition:transform .8s var(--ease);}
 .curtain{display:none;position:fixed;inset:0;z-index:190;background:var(--accent);place-items:center;clip-path:inset(49.9% 0 49.9% 0);will-change:clip-path;}
-.js .curtain{display:grid;}
+/* curtain retired: nothing on the site may look like it is loading */
 .curtain-mark{font:700 clamp(46px,11vw,132px)/1 'Space Grotesk';letter-spacing:-.05em;color:var(--accent-ink);opacity:0;}
 
 /* ---------- nav ---------- */
@@ -246,7 +246,12 @@ em{font-style:normal;}
 
 /* ---------- reveal defaults ---------- */
 .js [data-reveal]{opacity:0;transform:translateY(22px);}
-.js .hero-line > span{display:block;transform:translateY(110%);}
+.js .hero-line > span{display:block;}
+/* hero text is painted immediately and drifts in from CSS, so no script has to run first */
+@keyframes heroIn{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+.hero-line > span{animation:heroIn .78s cubic-bezier(.16,1,.3,1) both;}
+.hero-line:nth-child(2) > span{animation-delay:.05s;}
+@media (prefers-reduced-motion: reduce){.hero-line > span{animation:none;}}
 
 /* ---------- responsive ---------- */
 @media (max-width:980px){
