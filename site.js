@@ -360,3 +360,49 @@
     });
   }
 })();
+
+/* draggable rows: any .gal becomes a card row you can drag or swipe, with a little
+   momentum after release. Keyboard and plain scrolling still work. */
+(function () {
+  var rows = document.querySelectorAll('.gal');
+  if (!rows.length) return;
+  Array.prototype.forEach.call(rows, function (row) {
+    var down = false, startX = 0, startLeft = 0, lastX = 0, lastT = 0, vel = 0, raf = null;
+    function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+    function glide() {
+      if (Math.abs(vel) < 0.2) { raf = null; return; }
+      row.scrollLeft -= vel;
+      vel *= 0.94;
+      raf = requestAnimationFrame(glide);
+    }
+    row.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      down = true; stop();
+      startX = lastX = e.clientX; startLeft = row.scrollLeft; lastT = Date.now(); vel = 0;
+      row.classList.add('is-drag');
+      if (row.setPointerCapture) { try { row.setPointerCapture(e.pointerId); } catch (err) {} }
+    });
+    row.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > 4) { row.dataset.dragged = '1'; }
+      row.scrollLeft = startLeft - dx;
+      var now = Date.now(), dt = now - lastT;
+      if (dt > 0) { vel = (e.clientX - lastX) / dt * 16; lastX = e.clientX; lastT = now; }
+    });
+    function end() {
+      if (!down) return;
+      down = false;
+      row.classList.remove('is-drag');
+      if (Math.abs(vel) > 0.5) { raf = requestAnimationFrame(glide); }
+      setTimeout(function () { delete row.dataset.dragged; }, 60);
+    }
+    row.addEventListener('pointerup', end);
+    row.addEventListener('pointercancel', end);
+    row.addEventListener('pointerleave', end);
+    row.addEventListener('click', function (e) {
+      if (row.dataset.dragged) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    row.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  });
+})();
