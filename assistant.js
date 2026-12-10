@@ -62,7 +62,7 @@
       '<div class="ask-head"><strong>Ask Prathamesh</strong><button class="ask-x" id="askClose" type="button" aria-label="Close">Close</button></div>' +
       '<div class="ask-log" id="askLog" aria-live="polite"></div>' +
       '<form class="ask-form" id="askForm"><input id="askInput" type="text" placeholder="What does he do?" autocomplete="off" aria-label="Your question"><button type="submit">Ask</button></form>' +
-      '<div class="ask-hand">Talk to him: <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a><a href="' + MAIL + '">Email</a><a class="ask-cv" id="askCV" href="resume.pdf" download hidden>Download CV</a><a href="' + LI + '" target="_blank" rel="noopener">LinkedIn</a></div>' +
+      '<div class="ask-hand">Talk to him: <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a><a href="' + MAIL + '">Email</a><a class="ask-cv" id="askCV" href="resume.pdf" download="Prathamesh_Rankhambe_Digital_Marketing_Mumbai.pdf" hidden>Download CV</a><a href="' + LI + '" target="_blank" rel="noopener">LinkedIn</a></div>' +
     '</div>';
   document.body.appendChild(root);
 
