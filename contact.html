@@ -42,6 +42,22 @@
 
 <section class="sec" style="padding-top:0">
   <div class="wrap">
+    <div class="sec-head"><span class="label" data-reveal>Write to him</span>
+      <p class="sec-note" data-reveal>Type it here, then pick WhatsApp or email. Both open with your words already filled in.</p></div>
+    <form class="sayhi" id="sayhi" data-reveal>
+      <label class="sayhi-field"><span>Your name</span><input id="hiName" type="text" autocomplete="name" placeholder="Name"></label>
+      <label class="sayhi-field"><span>Message</span><textarea id="hiMsg" rows="4" placeholder="What would you like to talk about?"></textarea></label>
+      <div class="sayhi-actions">
+        <a class="btn solid" id="hiWa" href="https://wa.me/918652087746" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <a class="btn" id="hiMail" href="mailto:prathameshrankhambe@gmail.com">Send by email</a>
+      </div>
+      <p class="sayhi-note">Nothing is sent from this page. WhatsApp or your mail app opens with the message ready, and you press send there.</p>
+    </form>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
     <div class="contact-grid">
       <div class="contact-item" data-reveal><span>Email</span><a href="mailto:prathameshrankhambe@gmail.com">prathameshrankhambe@gmail.com</a></div>
       <div class="contact-item" data-reveal><span>LinkedIn</span><a href="https://www.linkedin.com/in/prathamesh-rankhambe" target="_blank" rel="noopener">prathamesh-rankhambe</a></div>
@@ -67,6 +83,34 @@
     <a class="btn solid" href="mailto:prathameshrankhambe@gmail.com" data-reveal>Email Prathamesh</a>
   </div>
 </section>
+<script>
+(function () {
+  var n = document.getElementById('hiName'), m = document.getElementById('hiMsg'),
+      w = document.getElementById('hiWa'), e = document.getElementById('hiMail');
+  if (!n || !m || !w || !e) return;
+  var WA = '918652087746', EM = 'prathameshrankhambe@gmail.com';
+  function body() {
+    var name = n.value.trim(), msg = m.value.trim();
+    var s = 'Hi Prathamesh, I want to connect with you.';
+    if (name) s += '
+
+Name: ' + name;
+    if (msg) s += '
+
+' + msg;
+    return s;
+  }
+  function upd() {
+    var t = body();
+    w.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
+    e.href = 'mailto:' + EM + '?subject=' + encodeURIComponent('Hello from your portfolio') +
+             '&body=' + encodeURIComponent(t);
+  }
+  n.addEventListener('input', upd);
+  m.addEventListener('input', upd);
+  upd();
+})();
+</script>
 </main>
 <footer class="foot wrap">
   <span>Prathamesh Rankhambe · Mumbai, India</span>
