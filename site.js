@@ -149,8 +149,9 @@
       if (!inPlace) window.location.href = href;
     }
     sting.addEventListener('animationend', function (e) { if (e.animationName === 'stingPanel') go(); });
-    /* hard stop: 1.25s is the longest the cover can ever stay up */
-    window.setTimeout(go, 1250);
+    /* hard stop: 2.9s is the longest the cover can ever stay up. The sequence
+       itself runs 2.75s, so the last beat holds before the page takes over. */
+    window.setTimeout(go, 2900);
     /* one tap, one wheel, one key anywhere continues: nothing can strand the visitor */
     document.addEventListener('pointerdown', go, true);
     window.addEventListener('wheel', go, { passive: true });

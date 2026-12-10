@@ -634,3 +634,23 @@ main{position:relative;z-index:1;}
 /* the wrap class sets its own padding shorthand: beat it for the footer only */
 .foot.wrap{padding-top:clamp(22px,3.2vh,36px);padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));}
 @media (max-width:600px){.foot.wrap{padding-top:20px;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px));}}
+
+/* ---------- the intro is a title sequence: it arrives from depth, lands, holds ---------- */
+.sting.is-on{animation-duration:2.75s;}
+@keyframes stingPanel{
+  0%,86%{clip-path:inset(0 0 0 0);visibility:visible;}
+  100%{clip-path:inset(0 0 100% 0);visibility:hidden;}
+}
+.sting::before{animation:stingGlow 2.1s ease-out both;}
+@keyframes stingGlow{0%{opacity:0;transform:scale(.55);}45%{opacity:1;transform:scale(.94);}100%{opacity:.85;transform:scale(1);}}
+.sting-mark{animation:stingMark 1.45s cubic-bezier(.16,1,.3,1) .1s both;}
+@keyframes stingMark{
+  0%{opacity:0;filter:blur(20px);transform:scale(1.18);letter-spacing:.02em;}
+  55%{opacity:1;filter:blur(2.5px);transform:scale(1.02);}
+  100%{opacity:1;filter:blur(0);transform:scale(1);letter-spacing:-.06em;}
+}
+.sting-arc .a{animation-duration:1.25s;animation-delay:.18s;}
+.sting-arc .b{animation-duration:1.35s;animation-delay:.34s;}
+.sting-name i{animation:stingName .9s cubic-bezier(.16,1,.3,1) .95s forwards;}
+.sting-rule{animation:stingRule .7s cubic-bezier(.65,0,.35,1) 1.5s forwards;}
+.sting-sub{animation:stingSub .8s ease-out 1.7s forwards;}

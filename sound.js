@@ -250,21 +250,27 @@
   /* ---------- the opening sting ---------- */
   window.PRStingSound = function () {
     tapHaptic(18);
-    if (audio && on && !musicFailed) fadeMusic(MUSIC_DUCK, 220);
-    window.setTimeout(function () { if (on && audio && !musicFailed) fadeMusic(MUSIC_VOL, 900); }, 1500);
+    if (audio && on && !musicFailed) fadeMusic(MUSIC_DUCK, 300);
+    window.setTimeout(function () { if (on && audio && !musicFailed) fadeMusic(MUSIC_VOL, 1100); }, 2400);
     if (!ctx || !on) return;
     var t = ctx.currentTime;
-    var o = ctx.createOscillator(), g = ctx.createGain();
+    /* 1. a low swell rising out of nothing: the mark coming from far away */
+    var o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
     o.type = 'sine';
-    o.frequency.setValueAtTime(120, t);
-    o.frequency.exponentialRampToValueAtTime(52, t + 0.42);
+    o.frequency.setValueAtTime(58, t);
+    o.frequency.linearRampToValueAtTime(104, t + 1.25);
+    lp.type = 'lowpass'; lp.frequency.setValueAtTime(320, t); lp.frequency.linearRampToValueAtTime(1400, t + 1.25);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.42, t + 0.03);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.65);
-    window.setTimeout(function () { tone(392, 0.45, 0.16); }, 130);
-    window.setTimeout(function () { tone(587.33, 0.6, 0.14); }, 310);
-    window.setTimeout(function () { tone(783.99, 0.8, 0.10); }, 490);
+    g.gain.linearRampToValueAtTime(0.22, t + 0.9);
+    g.gain.linearRampToValueAtTime(0.30, t + 1.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+    o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t + 2.0);
+    /* 2. the landing: three notes that arrive together and hold */
+    window.setTimeout(function () { tone(392, 1.1, 0.17); }, 1240);
+    window.setTimeout(function () { tone(587.33, 1.0, 0.13); }, 1270);
+    window.setTimeout(function () { tone(783.99, 0.9, 0.09); }, 1300);
+    /* 3. one soft breath under the hold, so the last beat is not dead air */
+    window.setTimeout(function () { tone(196, 1.2, 0.06); }, 2000);
   };
 
   /* let a page say "sound is on" without touching the audio */
