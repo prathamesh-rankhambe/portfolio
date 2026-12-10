@@ -233,6 +233,32 @@
     });
   }
 
+  function progressBar() {
+    if (window.matchMedia('(max-width: 900px)').matches) return;
+    var bar = document.createElement('div');
+    bar.className = 'progress';
+    document.body.appendChild(bar);
+    var set = function () {
+      var h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
+    };
+    set();
+    window.addEventListener('scroll', set, { passive: true });
+    window.addEventListener('resize', set);
+  }
+
+  function cornerPortrait() {
+    if (window.matchMedia('(max-width: 900px)').matches) return;
+    var el = document.createElement('a');
+    el.className = 'corner-portrait';
+    el.href = 'profile.html';
+    el.setAttribute('aria-label', 'Prathamesh Rankhambe, profile');
+    document.body.appendChild(el);
+    if (!canAnim) return;
+    gsap.from(el, { scale: .55, opacity: 0, duration: 1, ease: 'back.out(1.7)', delay: .5 });
+    gsap.to(el, { y: -9, duration: 3.4, ease: 'sine.inOut', repeat: -1, yoyo: true, delay: 1.4 });
+  }
+
   function cursorGlow() {
     if (!canAnim || window.matchMedia('(hover: none)').matches) return;
     var g = document.createElement('div');
@@ -256,6 +282,8 @@
     heroScroll();
     parallaxMedia();
     pinnedTrack();
+    cornerPortrait();
+    progressBar();
     cursorGlow();
     if (ST) {
       window.addEventListener('load', function () { ST.refresh(); });
