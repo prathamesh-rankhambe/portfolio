@@ -211,8 +211,11 @@
 
   btn.addEventListener('click', function () { tapHaptic(10); setOn(!on); });
 
-  /* first gesture unlocks audio; the bed fades up from zero, never arrives loud */
+  /* first gesture unlocks audio; the bed fades up from zero, never arrives loud.
+     A deliberate mute is stored, and a stored mute disarms this for the whole
+     session: no tap, click or page change can bring the music back. */
   var armed = true;
+  try { armed = sessionStorage.getItem('pr-sound') !== '0'; } catch (e) { armed = true; }
   function firstTouch(e) {
     /* the toggle switches itself: a tap on it must never count twice */
     if (e && e.target && e.target.closest && e.target.closest('.snd')) return;

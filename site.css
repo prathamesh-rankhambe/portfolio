@@ -774,3 +774,10 @@ html,body{overflow-x:hidden;}
   .fold-art svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
   .fold-cta{margin-top:0;}
 }
+
+/* the phone menu: six items and their chips on one screen, with air around them */
+@media (max-width:600px){
+  .menu{padding-top:64px;padding-bottom:32px;}
+  .menu a{font-size:clamp(21px,6.2vw,29px);line-height:1.15;padding:7px 0;}
+  .menu a span{font-size:9px;letter-spacing:.2em;margin-bottom:4px;}
+}
