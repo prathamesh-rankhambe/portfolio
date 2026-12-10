@@ -121,7 +121,7 @@ em{font-style:normal;}
 .sting::before{content:"";position:absolute;width:min(70vw,760px);aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle,rgba(255,107,53,.24),rgba(255,107,53,0) 62%);animation:stingGlow .9s ease-out both;}
 .sting-in{position:relative;display:grid;justify-items:center;gap:0;text-align:center;}
-.sting-arc{position:absolute;top:50%;left:50%;width:clamp(190px,26vw,300px);height:clamp(190px,26vw,300px);
+.sting-arc{position:absolute;top:calc(clamp(58px,9.5vw,124px) / 2);left:50%;width:clamp(190px,26vw,300px);height:clamp(190px,26vw,300px);
   transform:translate(-50%,-50%);fill:none;stroke-linecap:round;}
 .sting-arc .a{stroke:#FF6B35;stroke-width:1.6;stroke-dasharray:591;stroke-dashoffset:591;animation:stingArc .7s cubic-bezier(.65,0,.35,1) .05s forwards;opacity:.9;}
 .sting-arc .b{stroke:#FFB56B;stroke-width:1.1;stroke-dasharray:478;stroke-dashoffset:478;animation:stingArc .8s cubic-bezier(.65,0,.35,1) .16s forwards;opacity:.55;}
