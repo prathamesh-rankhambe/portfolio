@@ -5,6 +5,8 @@ import io, os, base64
 OUT = '/downloads/site2'
 
 EMAIL = 'prathameshrankhambe@gmail.com'
+PHONE = '+91 86520 87746'
+PHONE_TEL = '+918652087746'
 IG_TX = 'https://www.instagram.com/tripxoxo'
 IG_RP = 'https://www.instagram.com/rewardport'
 YT_TX = 'https://www.youtube.com/@tripXOXO'
@@ -267,7 +269,7 @@ FOOT = '''
 </main>
 <footer class="foot wrap">
   <span>Prathamesh Rankhambe · Mumbai, India</span>
-  <span><a href="mailto:%(email)s">%(email)s</a> · <a href="%(li)s" target="_blank" rel="noopener">LinkedIn</a> · <a href="%(ig)s" target="_blank" rel="noopener">Instagram</a></span>
+  <span><a href="mailto:%(email)s">%(email)s</a> · <a href="tel:%(tel)s">%(phone)s</a> · <a href="%(li)s" target="_blank" rel="noopener">LinkedIn</a></span>
 </footer>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
@@ -278,7 +280,7 @@ FOOT = '''
 %(tail)s
 </body>
 </html>
-''' % dict(email=EMAIL, li=LI, ig=IG_TX, tail='%(tail)s')
+''' % dict(email=EMAIL, phone=PHONE, tel=PHONE_TEL, li=LI, tail='%(tail)s')
 
 
 def foot(tail=''):
@@ -872,13 +874,25 @@ def contact():
 
 <section class="sec" style="padding-top:0">
   <div class="wrap">
-    <div class="contact-grid">
+    <div class="contact-grid contact-grid-3">
       <div class="contact-item" data-reveal><span>Email</span><a href="mailto:%(email)s">%(email)s</a></div>
+      <div class="contact-item" data-reveal><span>Phone</span><a href="tel:%(tel)s">%(phone)s</a></div>
       <div class="contact-item" data-reveal><span>LinkedIn</span><a href="%(li)s" target="_blank" rel="noopener">prathamesh-rankhambe</a></div>
-      <div class="contact-item" data-reveal><span>Instagram</span><a href="%(ig)s" target="_blank" rel="noopener">tripXOXO</a></div>
-      <div class="contact-item" data-reveal><span>Instagram</span><a href="%(igrp)s" target="_blank" rel="noopener">RewardPort</a></div>
-      <div class="contact-item" data-reveal><span>YouTube</span><a href="%(yttx)s" target="_blank" rel="noopener">tripXOXO</a></div>
-      <div class="contact-item" data-reveal><span>YouTube</span><a href="%(ytrp)s" target="_blank" rel="noopener">RewardPort</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label" data-reveal>Where the work is published</span>
+      <p class="sec-note" data-reveal>The brand channels his campaigns and content went out on. That is the work, not his own accounts, so write to him on the details above.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-item" data-reveal><span>Instagram &middot; tripXOXO</span><a href="%(ig)s" target="_blank" rel="noopener">@tripxoxo</a></div>
+      <div class="contact-item" data-reveal><span>Instagram &middot; RewardPort</span><a href="%(igrp)s" target="_blank" rel="noopener">@rewardport</a></div>
+      <div class="contact-item" data-reveal><span>YouTube &middot; tripXOXO</span><a href="%(yttx)s" target="_blank" rel="noopener">tripXOXO</a></div>
+      <div class="contact-item" data-reveal><span>YouTube &middot; RewardPort</span><a href="%(ytrp)s" target="_blank" rel="noopener">RewardPort</a></div>
     </div>
   </div>
 </section>
@@ -889,8 +903,8 @@ def contact():
     <div class="pills" data-reveal>%(roles)s</div>
   </div>
 </section>
-''' % dict(email=EMAIL, li=LI, ig=IG_TX, igrp=IG_RP, yttx=YT_TX, ytrp=YT_RP,
-           roles=''.join('<span>%s</span>' % r for r in roles))
+''' % dict(email=EMAIL, phone=PHONE, tel=PHONE_TEL, li=LI, ig=IG_TX, igrp=IG_RP,
+           yttx=YT_TX, ytrp=YT_RP, roles=''.join('<span>%s</span>' % r for r in roles))
     body += cta('Based in Mumbai.', 'Working in house, on the tools, with the numbers in front of him.',
                 'mailto:' + EMAIL, 'Email Prathamesh')
     body += """
@@ -918,7 +932,7 @@ def contact():
   upd();
 })();
 </script>""" % dict(email=EMAIL)
-    return head('Contact — Prathamesh Rankhambe', 'Email, LinkedIn, Instagram and YouTube.',
+    return head('Contact — Prathamesh Rankhambe', 'Email, phone and LinkedIn, plus the brand channels the work is published on.',
                 'contact.html') + body + foot()
 
 
