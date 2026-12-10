@@ -203,7 +203,7 @@ def head(title, desc, active, extra=''):
 "worksFor":{"@type":"Organization","name":"tripXOXO"},
 "knowsAbout":["Performance Marketing","SEO","Social Media Marketing","Email Marketing","Marketing Automation","Video Editing"]}
 </script>
-<script>try{if(sessionStorage.getItem('pr-sting')==='1')document.documentElement.setAttribute('data-sting','skip');}catch(e){}</script>
+
 <link rel="preload" as="style" href="site.css?v=7">
 <link rel="preload" href="fonts/SpaceGrotesk-300700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -248,7 +248,7 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
   </div>
 </div>
 <header class="nav">
-  <a class="nav-who" href="index.html" aria-label="Prathamesh Rankhambe, home"><span class="dot"></span><span>Prathamesh Rankhambe</span></a>
+  <a class="nav-who" href="index.html" aria-label="Prathamesh Rankhambe, back to home"><span class="dot"></span><span class="who-name">Prathamesh Rankhambe</span><span class="who-home">Home</span></a>
   <nav class="nav-links">%(links)s</nav>
   <div class="nav-right">
     <button class="theme" id="themeBtn" aria-label="Switch theme"><span class="theme-dot"></span><span id="themeTxt">Light</span></button>
@@ -268,6 +268,7 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 FOOT = '''
 </main>
 <footer class="foot wrap">
+  <a class="foot-home" href="index.html"><span aria-hidden="true">&larr;</span> Back to home</a>
   <span>Prathamesh Rankhambe · Mumbai, India</span>
   <span><a href="mailto:%(email)s">%(email)s</a> · <a href="tel:%(tel)s">%(phone)s</a> · <a href="%(li)s" target="_blank" rel="noopener">LinkedIn</a></span>
 </footer>
