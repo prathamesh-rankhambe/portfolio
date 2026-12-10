@@ -8,36 +8,46 @@
   var LI = 'https://www.linkedin.com/in/prathamesh-rankhambe';
 
   var KB = [
-    { k: ['who', 'about', 'yourself', 'introduce', 'background', 'pratham'],
-      a: 'Prathamesh Rankhambe is a digital marketing executive in Mumbai. He works in house across performance marketing, SEO and content, social media, email and communications, AI tools, automation and creative. He is open to work.' },
-    { k: ['experience', 'work history', 'current job', 'company', 'tripXOXO', 'how long'],
-      a: 'He has worked in digital marketing at tripXOXO, a TravelPort Holidays company in the travel space, since August 2023. He also runs marketing for RewardPort, a rewards and cashback brand.' },
-    { k: ['performance', 'ads', 'google ads', 'meta ads', 'budget', 'roi', 'paid'],
-      a: 'Performance marketing is the ad account end to end: Google Ads search and display builds, Meta campaigns and audience tests, keyword research, bid management, budget pacing, A/B tests and weekly reporting. Budgets handled are in the lakhs per campaign, across property, travel and B2B leads.' },
-    { k: ['seo', 'search', 'rank', 'keyword', 'blog', 'content writing'],
-      a: 'SEO and content: travel listings and blog content built to rank, on-page fixes for titles, structure and internal links, off-page and backlink work, content briefs before drafting, and Search Console reads that turn into fixes.' },
-    { k: ['social', 'instagram', 'facebook', 'handles', 'calendar', 'influencer'],
-      a: 'Social media: two brand handles run day to day, tripXOXO and RewardPort, with a monthly content calendar, influencer campaigns, community engagement, hashtag strategy and Google Business Profile handled alongside.' },
-    { k: ['email', 'brevo', 'zoho', 'mailchimp', 'hubspot', 'newsletter', 'campaign', 'communications', 'comms'],
-      a: 'Email and communications: campaign sends built, tested and scheduled, list segmentation, drip sequences, landing pages that match the campaign, cold outreach, and email automation where what comes in produces the reply in the same thread. Platforms in use include Brevo, Zoho Campaigns, Mailchimp, ConvertKit and HubSpot.' },
-    { k: ['ai', 'chatgpt', 'claude', 'tools', 'flow'],
-      a: 'AI tools: copy drafted with a model then rewritten in his own voice, competitor reads, AI photography for campaign frames, and Google Flow for AI shots inside real edits.' },
-    { k: ['automation', 'n8n', 'workflow', 'zapier', 'crm'],
-      a: 'Automation: n8n workflows for lead capture, email triggers, scheduled social posting, reporting pipelines, automatic image generation, review replies and AI agents doing the repetitive reads.' },
-    { k: ['video', 'creative', 'editing', 'capcut', 'thumbnail', 'design'],
-      a: 'Creative and video: edits cut in house, thumbnails and titles, motion titles and lower thirds, CapCut for the edit and Google Flow for AI shots inside it.' },
-    { k: ['tools', 'stack', 'software', 'platform'],
-      a: 'Tools he works in: Google Ads, Meta Ads, GA4, Search Console, Google Sheets, Brevo, Zoho, Mailchimp, HubSpot, Canva, CapCut, n8n, ChatGPT and Claude.' },
-    { k: ['contact', 'email', 'phone', 'reach', 'whatsapp', 'call', 'hire', 'available'],
-      a: 'He is open to work. Email prathameshrankhambe@gmail.com, WhatsApp or call +91 86520 87746, or connect on LinkedIn.' },
-    { k: ['location', 'where', 'mumbai', 'based', 'relocate'],
-      a: 'He is based in Mumbai, Maharashtra.' },
-    { k: ['resume', 'cv', 'download'],
-      a: 'His resume is on its way onto the site. Until it is up, ask him on WhatsApp and he will send it to you within the hour.' },
-    { k: ['education', 'college', 'degree', 'study'],
-      a: 'His education is on the experience page. If you need the marks or the certificates, ask him on WhatsApp and he will send them.' },
-    { k: ['team', 'manage', 'manager', 'lead'],
-      a: 'He works as one person doing every role in house, from the ad account to the email flows, the automation and the edits.' }
+    { k: ['what does he do','what he does','who is he','who is prathamesh','about him','introduce','summary','overview','profile'],
+      a: 'Prathamesh Rankhambe is a digital marketing executive in Mumbai. Three years in the travel industry at tripXOXO, where he runs campaigns, SEO and listings, social, email, reporting and the automation behind them. The Profile page has the short version, the Experience page the full one.' },
+    { k: ['trip','tripxoxo','travelport','current role','current job','job','role','designation','title','since when','how long','worked','work at','experience','employed','dates'],
+      a: 'Marketing Executive at tripXOXO by TravelPort Holidays India Pvt. Ltd. (a subsidiary of RewardPort), Mumbai, since August 2023. Campaigns across Google Ads and Meta Ads, social for several Instagram handles, SEO content and listings, email in Brevo and Zoho, reporting in GA4, and n8n workflows. The Experience page lays it out area by area.' },
+    { k: ['brand','brands','client','clients','company','companies','rewardport','reward port'],
+      a: 'Two brands: tripXOXO, the travel brand at TravelPort Holidays, and RewardPort, the rewards and cashback business tripXOXO sits under. The Work page shows the pieces for both.' },
+    { k: ['skill','skills','what can he do','capable','good at','strength','strengths','areas','specialist'],
+      a: 'Seven areas, each with its own page on this site: Performance Marketing, SEO and Content, Social Media, Email and Comms, AI Tools, Automation, and Creative and Video. Say which one and I will tell you what it covers.' },
+    { k: ['how many n8n','n8n','workflow','workflows','automation','zapier','no code'],
+      a: 'He has built 20+ n8n workflows: scheduled social posting, lead capture, email triggers, weekly campaign reporting and automatic image generation. The Automation page shows what each one does.' },
+    { k: ['performance','google ads','meta ads','ads','ppc','campaign','campaigns','budget','roas','roi','bidding'],
+      a: 'Performance marketing is the ad account end to end: Google Ads search and display builds, Meta campaigns, keyword research, bid management, A/B tests and the weekly report that feeds the next round of bids. The Performance Marketing page has the detail.' },
+    { k: ['seo','search','ranking','keyword','keywords','blog','listing','listings','things to do','google travel','content'],
+      a: 'SEO and content covers travel listings and blog content built to rank, on-page titles and structure, internal links, backlinks, and the Google Things to Do listings he uploads and optimises himself. That is the SEO and Content page.' },
+    { k: ['social','instagram','reels','posting','hashtag','community','influencer','handles'],
+      a: 'Social is two brand handles run day to day, four to five Instagram handles in total, with the content calendar, scheduling, community replies, hashtag work and influencer campaigns. The Social Media page shows the creative.' },
+    { k: ['email','newsletter','brevo','zoho','mailchimp','hubspot','drip','segmentation','comms','communication'],
+      a: 'Email is campaign sends built, tested and scheduled in Brevo and Zoho: list segmentation, drip sequences, A/B tests, landing pages that match the send, and the open and conversion numbers afterwards. The Email and Comms page covers it.' },
+    { k: ['ai','claude','chatgpt','prompt','ai tools'],
+      a: 'AI tools are part of the day: copy drafted with a model then rewritten in his own voice, competitor reads, AI photography for campaign frames, and Google Flow for AI shots inside reels. The AI Tools page has examples.' },
+    { k: ['video','creative','edit','editing','thumbnail','capcut','design','canva','motion'],
+      a: 'Creative and video is edited in house: the cut in CapCut, thumbnails and titles, motion titles and lower thirds, with Google Flow for AI shots. The Creative and Video page, and the Work page for finished pieces.' },
+    { k: ['tool','tools','stack','software','ga4','analytics','sheets','search console','clarity','trends'],
+      a: 'The tools he works in: Google Ads, Meta Ads, GA4, Search Console, Google Sheets, Brevo, Zoho, Mailchimp, HubSpot, Canva, CapCut, n8n, ChatGPT and Claude. Most of it is listed with the work on the Skills pages.' },
+    { k: ['project','projects','proud','best work','achievement','achievements'],
+      a: 'Three projects worth naming: the Google Things to Do listings push, the Claude-assisted content engine for SEO blogs and copy, and the n8n automation set for posting, leads and reporting. All three are on the Experience page.' },
+    { k: ['phone','number','call','whatsapp','mobile','contact','email','reach','mail','linkedin','hire','get in touch'],
+      a: 'Reach him on +91 86520 87746, by email at prathameshrankhambe@gmail.com, or on LinkedIn. The Contact page has all three, plus a form that fills the message for you.' },
+    { k: ['where','location','based','mumbai','city','relocate','remote','live'],
+      a: 'He is based in Mumbai, Maharashtra, and works in house with the team there.' },
+    { k: ['education','college','degree','study','university','bcom','b.com','qualification','certificate','certification','course','hubspot','simplilearn','expertrons'],
+      a: 'B.Com from Sathye College, Mumbai University, 2019 to 2022, then a Post Graduate Certification in Marketing from Expertrons in 2022-23, plus HubSpot Academy and Simplilearn certificates. All of it is on the Experience page.' },
+    { k: ['team','manage','manager','lead','senior','one person','alone'],
+      a: 'He works as one person doing every role in house, from the ad account to the email flows, the automation and the edits.' },
+    { k: ['salary','ctc','expectation','expectations','notice period','notice','joining','start date','available from','compensation','package','pay'],
+      a: 'Salary, notice period and start dates are best answered by him directly rather than guessed at here. His CV is below for the rest, and WhatsApp or email will reach him in minutes.' },
+    { k: ['resume','cv','download','pdf'],
+      a: 'His CV is a PDF in the same look as this site, and it downloads below. Everything on it is on this site too.' },
+    { k: ['site','page','pages','where can i','find','navigate'],
+      a: 'The site is five pages plus the seven skill areas: Home, Work, Skills, Profile, Experience and Contact, with each skill area on its own page under Skills. Every page ends with a way back home.' }
   ];
 
   var HINT = ['what he does', 'his experience', 'which tools', 'is he available'];
@@ -78,17 +88,17 @@
   }
 
   function answer(q) {
-    var s = q.toLowerCase();
+    var s = ' ' + q.toLowerCase().replace(/[^a-z0-9+ ]/g, ' ').replace(/\s+/g, ' ') + ' ';
     var best = null, bestScore = 0;
     KB.forEach(function (item) {
       var score = 0;
       item.k.forEach(function (word) {
-        if (s.indexOf(word) > -1) { score += word.length; }
+        if (s.indexOf(word) > -1) { score += 2 + word.length; }
       });
       if (score > bestScore) { bestScore = score; best = item; }
     });
-    if (best && bestScore >= 3) { return best.a; }
-    return 'That detail sits in his CV, and I would rather point you at it than paraphrase it. Download it below, or send the question straight to Prathamesh on WhatsApp and he will answer you himself.';
+    if (best && bestScore >= 5) { return best.a; }
+    return 'That one is best answered by him rather than guessed at here. His CV is below and covers the rest, and WhatsApp or email will reach him in minutes.';
   }
 
   function submit(q) {

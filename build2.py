@@ -14,8 +14,8 @@ RESUME_HERO = '''
   <div class="wrap">
     <div class="resume-hero" data-reveal>
       <span class="label">The resume</span>
-      <h2>One page. The same facts as this site.</h2>
-      <p style="margin:0;font:400 15px/1.7 Inter,sans-serif;color:var(--ink-2);max-width:52ch">A PDF you can keep, open and forward. Everything on it is on this site too.</p>
+      <h2>The whole picture, on paper.</h2>
+      <p style="margin:0;font:400 15px/1.7 Inter,sans-serif;color:var(--ink-2);max-width:52ch">A PDF you can keep, open and forward. Every line on it is backed by a page on this site.</p>
       <a class="resume-btn big" href="resume.pdf" download="Prathamesh_Rankhambe_Resume.pdf">Download resume (PDF)</a>
     </div>
   </div>
