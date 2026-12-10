@@ -609,3 +609,18 @@ main{position:relative;z-index:1;}
 
 .nav-who .who-home{display:inline-block !important;margin-left:10px;font:600 11.5px/1 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);}
 @media (max-width:600px){.nav-who .who-home{display:inline-block !important;}}
+
+/* ---------- nothing on a phone is a tap target you can miss ---------- */
+@media (max-width:600px){
+  .nav-who{min-height:44px;}
+  .theme{min-height:44px;min-width:44px;justify-content:center;}
+  .foot a,.foot span a{display:inline-block;padding:9px 4px;min-height:40px;}
+  .contact-item a{display:inline-block;padding:7px 0;min-height:40px;}
+}
+/* a link that only says "Watch" still needs a real button around it */
+a.watch,.watch{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 0;font:600 10px/1 'Space Grotesk';
+  letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);text-decoration:none;border:0;background:none;}
+a.watch:hover,.watch:hover{color:var(--accent);}
+@media (max-width:600px){
+  a.watch,.watch{min-height:48px;padding:12px 0;font-size:11px;}
+}
