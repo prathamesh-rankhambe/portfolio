@@ -802,3 +802,9 @@ html,body{overflow-x:hidden;}
 #stars{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;opacity:.7;}
 body > *:not(#stars){position:relative;z-index:1;}
 @media (prefers-reduced-motion: reduce){#stars{opacity:.55;}}
+
+/* the sound chip and the hint never sit on the footer contact line */
+@media (max-width:1100px){
+  .foot{padding-bottom:calc(clamp(26px,3.6vh,34px) + 92px);}
+}
+.foot-room{padding-bottom:calc(clamp(34px,5vh,60px) + 92px);}
