@@ -359,6 +359,22 @@
     }, { passive: true });
   }
 
+  /* Failsafe: if anything stops the entrance animations finishing (a restored
+     page, a stalled ticker, a script error), the content still ends up on screen.
+     Nothing here is allowed to leave a visitor looking at an empty page. */
+  function failsafe() {
+    window.setTimeout(function () {
+      document.querySelectorAll('[data-reveal], [data-hero-fade], .hero-stage').forEach(function (el) {
+        if (parseFloat(window.getComputedStyle(el).opacity) < .9) {
+          el.style.opacity = '1';
+          el.style.transform = 'none';
+        }
+      });
+      var st = document.getElementById('sting');
+      if (st && !st.classList.contains('is-on')) st.style.display = 'none';
+    }, 1200);
+  }
+
   function boot() {
     if (gsap && ST) gsap.registerPlugin(ST);
     heroIntro();
@@ -379,6 +395,7 @@
   }
 
   /* The page sets itself up right away; the sting runs beside it, never in front of it. */
+  failsafe();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { boot(); });
   } else {
