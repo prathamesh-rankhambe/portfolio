@@ -76,7 +76,7 @@
   --accent:#C2431B;
   --accent-ink:#FBF7F0;
   --glow:#EBA96F;
-  --grad:linear-gradient(115deg,#B0360F 0%,#D8621C 46%,#E9A63C 100%);
+  --grad:linear-gradient(115deg,#9C2A06 0%,#D06A1E 48%,#B8400E 100%);
   --grad-wash:
     radial-gradient(1100px 560px at 50% -10%,rgba(216,98,28,.20),rgba(216,98,28,0) 64%),
     radial-gradient(760px 520px at 88% 10%,rgba(233,166,60,.16),rgba(233,166,60,0) 62%),
