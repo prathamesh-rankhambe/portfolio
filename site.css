@@ -750,3 +750,7 @@ html,body{overflow-x:hidden;}
   .fold-body{padding-top:4px;}
   .fold[open] .fold-body{padding-top:0;}
 }
+@media (max-width:760px){
+  /* the fold's own bar is the heading: no second label and note inside it */
+  .fold-body .sec-head{display:none;}
+}
