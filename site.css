@@ -573,7 +573,7 @@ main{position:relative;z-index:1;}
   .nav-who{min-width:0;}
 }
 @media (max-width:600px){
-  .nav-who span:last-child{display:none;}
+  .nav-who .who-name{display:none;}
   .nav-who{gap:0;}
   .theme #themeTxt{display:none;}
   .theme{padding:9px 11px;}
@@ -588,7 +588,7 @@ main{position:relative;z-index:1;}
   .nav-who{display:inline-flex !important;align-items:center;gap:0 !important;min-width:0;}
   .nav-who .dot{display:block !important;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
     background-image:var(--portrait);background-size:cover;background-position:50% 22%;background-repeat:no-repeat;}
-  .nav-who span:last-child{display:none !important;}
+  .nav-who .who-name{display:none !important;}
 }
 
 /* the way home, always visible and plainly labelled */
@@ -606,3 +606,6 @@ main{position:relative;z-index:1;}
     background-image:var(--portrait);background-size:cover;background-position:50% 22%;background-repeat:no-repeat;}
   .foot-home{width:100%;justify-content:center;padding:15px 18px;font-size:12px;}
 }
+
+.nav-who .who-home{display:inline-block !important;margin-left:10px;font:600 11.5px/1 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);}
+@media (max-width:600px){.nav-who .who-home{display:inline-block !important;}}
