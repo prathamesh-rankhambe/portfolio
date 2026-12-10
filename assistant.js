@@ -33,9 +33,9 @@
     { k: ['location', 'where', 'mumbai', 'based', 'relocate'],
       a: 'He is based in Mumbai, Maharashtra.' },
     { k: ['resume', 'cv', 'download'],
-      a: 'The resume download is on the contact page. If it is not there yet, ask him directly on WhatsApp and he will send it.' },
+      a: 'His resume is on its way onto the site. Until it is up, ask him on WhatsApp and he will send it to you within the hour.' },
     { k: ['education', 'college', 'degree', 'study'],
-      a: 'His education details are on the experience page of this site. For anything beyond that, ask him directly.' },
+      a: 'His education is on the experience page. If you need the marks or the certificates, ask him on WhatsApp and he will send them.' },
     { k: ['team', 'manage', 'manager', 'lead'],
       a: 'He works as one person doing every role in house, from the ad account to the email flows, the automation and the edits.' }
   ];
@@ -52,7 +52,7 @@
       '<div class="ask-head"><strong>Ask Prathamesh</strong><button class="ask-x" id="askClose" type="button" aria-label="Close">Close</button></div>' +
       '<div class="ask-log" id="askLog" aria-live="polite"></div>' +
       '<form class="ask-form" id="askForm"><input id="askInput" type="text" placeholder="What does he do?" autocomplete="off" aria-label="Your question"><button type="submit">Ask</button></form>' +
-      '<div class="ask-hand">Talk to him: <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a><a href="' + MAIL + '">Email</a><a href="' + LI + '" target="_blank" rel="noopener">LinkedIn</a><a href="resume.pdf" download>Resume</a></div>' +
+      '<div class="ask-hand">Talk to him: <a href="' + WA + '" target="_blank" rel="noopener">WhatsApp</a><a href="' + MAIL + '">Email</a><a href="' + LI + '" target="_blank" rel="noopener">LinkedIn</a></div>' +
     '</div>';
   document.body.appendChild(root);
 
@@ -79,7 +79,7 @@
       if (score > bestScore) { bestScore = score; best = item; }
     });
     if (best && bestScore >= 3) { return best.a; }
-    return 'I do not know that from what is on this site, and I would rather say so than guess. Ask him directly on WhatsApp or email and he will answer.';
+    return 'That one I do not have in front of me, and I would rather say so than guess. Send it straight to Prathamesh on WhatsApp or by email and he will answer you himself.';
   }
 
   function submit(q) {
