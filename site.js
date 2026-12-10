@@ -247,6 +247,55 @@
     window.addEventListener('resize', set);
   }
 
+
+  /* ---------------- obvious paths ----------------
+     Every skill area is one click from the first screen: a chip row under the
+     hero buttons, and a Skills menu in the nav. Added here so the pages stay
+     small and the list lives in one place. */
+  var AREAS = [
+    ['skill-performance.html', 'Performance'],
+    ['skill-seo.html', 'SEO &amp; Content'],
+    ['skill-social.html', 'Social'],
+    ['skill-comms.html', 'Email &amp; Comms'],
+    ['skill-ai.html', 'AI Tools'],
+    ['skill-automation.html', 'Automation'],
+    ['skill-creative.html', 'Creative &amp; Video']
+  ];
+  function areaLinks() {
+    var cta = document.querySelector('.hero-cta');
+    if (cta && !document.querySelector('.skill-chips')) {
+      var row = document.createElement('div');
+      row.className = 'skill-chips';
+      row.setAttribute('aria-label', 'Skill areas');
+      row.innerHTML = AREAS.map(function (a) {
+        return '<a href="' + a[0] + '">' + a[1] + '</a>';
+      }).join('');
+      cta.parentNode.insertBefore(row, cta.nextSibling);
+    }
+    var navSkills = document.querySelector('.nav-links a[href="skills.html"]');
+    if (navSkills && !navSkills.parentNode.classList.contains('has-menu')) {
+      var wrap = document.createElement('span');
+      wrap.className = 'has-menu';
+      navSkills.parentNode.insertBefore(wrap, navSkills);
+      wrap.appendChild(navSkills);
+      var panel = document.createElement('div');
+      panel.className = 'nav-menu';
+      panel.innerHTML = AREAS.map(function (a) {
+        return '<a href="' + a[0] + '">' + a[1] + '</a>';
+      }).join('');
+      wrap.appendChild(panel);
+    }
+    var menu = document.getElementById('menu');
+    if (menu && !menu.querySelector('.menu-areas')) {
+      var box = document.createElement('div');
+      box.className = 'menu-areas';
+      box.innerHTML = AREAS.map(function (a) {
+        return '<a href="' + a[0] + '">' + a[1] + '</a>';
+      }).join('');
+      menu.appendChild(box);
+    }
+  }
+
   function cornerPortrait() {
     if (window.matchMedia('(max-width: 900px)').matches) return;
     var el = document.createElement('a');
@@ -282,6 +331,7 @@
     heroScroll();
     parallaxMedia();
     pinnedTrack();
+    areaLinks();
     cornerPortrait();
     progressBar();
     cursorGlow();
