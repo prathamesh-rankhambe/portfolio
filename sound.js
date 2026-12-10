@@ -280,6 +280,9 @@
     tapHaptic(18);
     if (audio && on && !musicFailed) fadeMusic(MUSIC_DUCK, 300);
     window.setTimeout(function () { if (on && audio && !musicFailed) fadeMusic(MUSIC_VOL, 1100); }, 2400);
+    /* a muted bed may never have created the audio context: the click that
+       fired the intro is a gesture, so build it now and play */
+    if (!ctx) { try { ensureAudio(); } catch (e) {} }
     if (!ctx) return;
     /* its own output, not the bed's master: audible whether the bed is on or off */
     var out = ctx.createGain();
