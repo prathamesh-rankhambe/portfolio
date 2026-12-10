@@ -534,3 +534,10 @@ main{position:relative;z-index:1;}
 [data-theme="light"] .flow-h{fill:#14120F;}
 [data-theme="light"] .flow-p{fill:#4A443A;}
 [data-theme="light"] .flow-lbl{fill:#6E6657;}
+
+/* ---------- avatar video cards ---------- */
+.vid-card video{width:100%;height:100%;object-fit:cover;display:block;background:#100E0C;}
+.vid-card .vid-open{position:absolute;top:12px;right:12px;font:600 9px/1 'Space Grotesk',sans-serif;letter-spacing:.18em;
+  text-transform:uppercase;color:#F5F1EA;text-decoration:none;background:rgba(10,9,8,.72);border:1px solid var(--line);
+  border-radius:100px;padding:7px 11px;}
+.vid-card .vid-open:hover{border-color:var(--accent);}
