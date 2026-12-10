@@ -143,7 +143,7 @@
     if (!e.persisted) return;
     /* restored from the browser cache: put the entrance animations back on screen */
     document.querySelectorAll('[data-reveal]').forEach(function (el) { el.style.opacity = '1'; el.style.transform = 'none'; });
-    document.querySelectorAll('.hero-line > span').forEach(function (s) { s.style.transform = 'none'; s.style.opacity = '1'; });
+    document.querySelectorAll('.hero-line > span').forEach(function (s) { s.style.animation = 'none'; s.style.transform = 'none'; s.style.opacity = '1'; });
     document.querySelectorAll('[data-hero-fade]').forEach(function (el) { el.style.opacity = '1'; el.style.transform = 'none'; });
     if (window.ScrollTrigger) { try { ScrollTrigger.refresh(); } catch (err) {} }
   });
