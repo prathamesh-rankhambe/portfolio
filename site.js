@@ -389,21 +389,28 @@
         deck.style.height = h1 + 'px';
         cards.forEach(function (c, i) {
           var lr = last[i];
-          var dx = first[i].x - (lr.left + lr.width / 2);
-          var dy = first[i].y - (lr.top + lr.height / 2);
+          var ownX = lr.left + lr.width / 2, ownY = lr.top + lr.height / 2;
+          var dx = first[i].x - ownX, dy = first[i].y - ownY;
           var rot = parseFloat(first[i].rot) || 0;
-          /* a bow to one side or the other, so each card snakes to its slot */
           var side = (i % 2 === 0) ? 1 : -1;
-          var bowX = side * (40 + (i % 3) * 18);
-          var bowY = -side * (22 + (i % 4) * 10);
+          /* the seat it wanders to first, then a step back near another one:
+             children finding their places, not a straight slide */
+          var j1 = last[(i + 5) % cards.length];
+          var j2 = last[(i + 2) % cards.length];
+          var jx = ((i % 3) - 1) * 20, jy = ((i % 4) - 1.5) * 16;
+          var wx = (j1.left + j1.width / 2) - ownX + jx;
+          var wy = (j1.top + j1.height / 2) - ownY + jy;
+          var vx = ((j2.left + j2.width / 2) - ownX) * 0.55 - jx * 0.6;
+          var vy = ((j2.top + j2.height / 2) - ownY) * 0.55 - jy * 0.6;
+          var f0 = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg) scale(.94)';
+          var f1 = 'translate(' + wx + 'px,' + wy + 'px) rotate(' + (rot * 0.5 + side * 7) + 'deg) scale(.97)';
+          var f2 = 'translate(' + vx + 'px,' + vy + 'px) rotate(' + (side * -3) + 'deg) scale(1)';
           c.style.transformOrigin = '50% 50%';
-          var from = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg) scale(.94)';
-          c.style.transform = from;
-          var mid = 'translate(' + (dx * 0.52 + bowX) + 'px,' + (dy * 0.52 + bowY) + 'px) rotate(' +
-                    (rot * 0.45) + 'deg) scale(.98)';
+          c.style.transform = f0;
           var anim = c.animate([
-            { transform: from },
-            { transform: mid, offset: 0.5 },
+            { transform: f0 },
+            { transform: f1, offset: 0.34 },
+            { transform: f2, offset: 0.68 },
             { transform: 'none' }
           ], { duration: DUR, delay: i * STEP, easing: EASE, fill: 'both' });
           anim.finished.then(function () {
