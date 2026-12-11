@@ -359,15 +359,17 @@
   for (var k = 0; k < decks.length; k++) {
     (function (deck) {
       var cards = [].slice.call(deck.querySelectorAll('.deck-card'));
-      /* one card moves at a time, so two cards are never travelling at once.
-         Two of them park in a slot that is not theirs, then get up when the
-         owner comes for it. Everything ends on its own cell. */
-      var DUR = 560, GAP = 140;
-      var MOVES = [[0, 0], [1, 1], [2, 2], [3, 3],
+      /* One card moves at a time, so two cards are never travelling at once.
+         The deck fills from the bottom row up, so a card on its way down only
+         crosses cells that are still empty. Two of them park in a seat that is
+         not theirs and get up when the owner comes for it. Every card ends on
+         its own cell. */
+      var GAP = 70;
+      var MOVES = [[8, 9], [8, 8], [9, 9],
+                   [6, 6], [7, 7],
                    [4, 5], [4, 4], [5, 5],
-                   [6, 6],
-                   [7, 8], [7, 7], [8, 8],
-                   [9, 9]];
+                   [2, 2], [3, 3],
+                   [0, 0], [1, 1]];
       function centre(el) {
         var r = el.getBoundingClientRect();
         return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -375,6 +377,7 @@
       function spread() {
         if (deck.getAttribute('data-open')) return;
         deck.setAttribute('data-open', '1');
+        deck.classList.add('is-spreading');
         var hint = deck.parentNode.querySelector('[data-deck-hint]');
         var hintText = deck.parentNode.querySelector('[data-deck-hint-text]');
         if (hint && hintText) {
@@ -399,30 +402,36 @@
           c.style.transformOrigin = '50% 50%';
           c.style.transform = 'translate(' + at[i].x + 'px,' + at[i].y + 'px) rotate(' + rot + 'deg)';
         });
-        deck.style.height = h0 + 'px';
-        void deck.offsetWidth;
-        deck.style.transition = 'height ' + (MOVES.length * (DUR + GAP)) + 'ms cubic-bezier(.3,.7,.25,1)';
-        deck.style.height = h1 + 'px';
-        var t = 0;
+        /* a longer journey takes a little longer, so the far cards do not blur */
+        var plan = [], total = 0;
         MOVES.forEach(function (mv) {
           var i = mv[0], slot = mv[1];
           var from = { x: at[i].x, y: at[i].y, rot: at[i].rot };
           var to = { x: cells[slot].x - cells[i].x, y: cells[slot].y - cells[i].y, rot: 0 };
           at[i] = to;
+          var dist = Math.sqrt(Math.pow(to.x - from.x, 2) + Math.pow(to.y - from.y, 2));
+          var dur = Math.round(520 + Math.min(340, dist * 0.42));
+          plan.push({ i: i, from: from, to: to, dur: dur, start: total });
+          total += dur + GAP;
+        });
+        deck.style.height = h0 + 'px';
+        void deck.offsetWidth;
+        deck.style.transition = 'height ' + total + 'ms cubic-bezier(.3,.7,.25,1)';
+        deck.style.height = h1 + 'px';
+        plan.forEach(function (mv) {
           window.setTimeout(function () {
-            var c = cards[i];
+            var c = cards[mv.i];
             c.style.zIndex = '40';
             var a = c.animate([
-              { transform: 'translate(' + from.x + 'px,' + from.y + 'px) rotate(' + from.rot + 'deg)' },
-              { transform: 'translate(' + to.x + 'px,' + to.y + 'px) rotate(0deg)' }
-            ], { duration: DUR, easing: 'cubic-bezier(.3,.7,.25,1)', fill: 'both' });
+              { transform: 'translate(' + mv.from.x + 'px,' + mv.from.y + 'px) rotate(' + mv.from.rot + 'deg)' },
+              { transform: 'translate(' + mv.to.x + 'px,' + mv.to.y + 'px) rotate(0deg)' }
+            ], { duration: mv.dur, easing: 'cubic-bezier(.3,.7,.25,1)', fill: 'both' });
             a.finished.then(function () {
-              c.style.transform = 'translate(' + to.x + 'px,' + to.y + 'px) rotate(0deg)';
+              c.style.transform = 'translate(' + mv.to.x + 'px,' + mv.to.y + 'px) rotate(0deg)';
               a.cancel();
               c.style.zIndex = '';
             }).catch(function () {});
-          }, t);
-          t += DUR + GAP;
+          }, mv.start);
         });
         window.setTimeout(function () {
           deck.style.transition = '';
@@ -430,7 +439,8 @@
           cards.forEach(function (c) {
             c.style.transform = ''; c.style.transformOrigin = ''; c.style.zIndex = '';
           });
-        }, t + 120);
+          deck.classList.remove('is-spreading');
+        }, total + 120);
       }
       deck.addEventListener('click', function (e) {
         if (deck.getAttribute('data-open')) return;
