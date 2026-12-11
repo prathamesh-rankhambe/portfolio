@@ -373,7 +373,7 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
   transform:translateZ(0);border-radius:15px 15px 0 0;}
 .deck-card .deck-media svg{width:100%;height:100%;display:block;}
 .deck-card .deck-row{display:flex;align-items:baseline;gap:9px;padding:0 14px;}
-.deck-card .deck-idx{font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.2em;color:var(--ink-4);}
+.deck-card .deck-idx{font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.2em;color:var(--ink-4);font-variant-numeric:tabular-nums;font-synthesis:none;font-variation-settings:'wght' 600;}
 .deck-card .deck-name{font:600 clamp(13px,3.2vw,17px)/1.2 'Space Grotesk',sans-serif;color:var(--ink);}
 .deck-card .deck-line{padding:0 14px;font:400 11.5px/1.45 'Inter',sans-serif;color:var(--ink-3);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
@@ -1499,3 +1499,8 @@ main > .sec:has(> .wrap > .film-row){padding-bottom:clamp(18px,2.4vh,36px);}
      drag toggle still sits on the same row instead of being pushed down */
   #creatives .sec-head .sec-note{max-width:min(84ch,calc(100% - 200px));flex:0 1 auto;}
 }
+
+
+/* deck numbers: pin the weight axis (no synthesised instance) and use tabular
+   figures so "01" and "10" take the same width as every other index */
+.deck-card .deck-idx{font-variant-numeric:tabular-nums;font-synthesis:none;font-variation-settings:'wght' 600;}
