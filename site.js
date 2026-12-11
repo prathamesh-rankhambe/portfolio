@@ -642,18 +642,19 @@
       }
       raf = window.requestAnimationFrame(frame);
     }
+    /* no card snapping on a row that drifts: a snap on release would yank it
+       back to a card boundary every time a hand left it */
+    row.style.scrollSnapType = 'none';
     function start() {
       if (raf || off || reduce.matches) return;
       measure();
       if (dir < 0 && setW > 0 && row.scrollLeft < 1) row.scrollLeft = setW;
-      row.style.scrollSnapType = 'none';
       last = 0;
       raf = window.requestAnimationFrame(frame);
     }
     function stop() {
       if (raf) { window.cancelAnimationFrame(raf); raf = null; }
       last = 0;
-      row.style.scrollSnapType = '';
     }
     function hold() { stop(); window.clearTimeout(idle); }
     function release() { window.clearTimeout(idle); idle = window.setTimeout(start, IDLE_MS); }
@@ -661,9 +662,10 @@
     ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
       row.addEventListener(ev, hold, { passive: true });
     });
-    ['pointerup', 'pointercancel', 'touchend', 'mouseleave', 'blur'].forEach(function (ev) {
-      row.addEventListener(ev, release, { passive: true });
+    ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach(function (ev) {
+      window.addEventListener(ev, release, { passive: true });
     });
+    row.addEventListener('mouseleave', release);
     row.addEventListener('mouseenter', hold);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hold(); } else if (!off) { release(); }
