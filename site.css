@@ -321,14 +321,14 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
   box-shadow:0 14px 30px -22px rgba(0,0,0,.95);
   transform:translateX(calc(-50% + var(--dx))) rotate(var(--rot));transform-origin:50% 118%;
   transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s,border-color .3s;}
-.deck-card .deck-arc{position:absolute;top:12px;left:12px;width:30%;height:26%;color:var(--accent);opacity:.45;}
+.deck-card .deck-arc{position:absolute;top:12px;right:12px;width:30%;height:26%;color:var(--accent);opacity:.45;}
 /* the exposed right edge of every card carries its name, so the fan hides nothing */
-.deck-card .deck-idx{position:absolute;top:12px;right:11px;font:600 10px/1 'Space Grotesk',sans-serif;
+.deck-card .deck-idx{position:absolute;top:12px;left:11px;font:600 10px/1 'Space Grotesk',sans-serif;
   letter-spacing:.18em;color:var(--ink-4);}
-.deck-card .deck-vert{position:absolute;top:34px;right:9px;bottom:14px;writing-mode:vertical-rl;
+.deck-card .deck-vert{position:absolute;top:34px;left:9px;bottom:14px;writing-mode:vertical-rl;
   font:600 11px/1 'Space Grotesk',sans-serif;letter-spacing:.1em;color:var(--ink-2);white-space:nowrap;overflow:hidden;
   transition:opacity .25s;}
-.deck-card .deck-open{position:absolute;left:13px;right:40px;bottom:13px;display:grid;gap:6px;
+.deck-card .deck-open{position:absolute;left:38px;right:13px;bottom:13px;display:grid;gap:6px;
   opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;}
 .deck-card .deck-name{font:600 clamp(13px,3.4vw,17px)/1.18 'Space Grotesk',sans-serif;color:var(--ink);}
 .deck-card .deck-line{font:400 10.5px/1.42 'Inter',sans-serif;color:var(--ink-3);
