@@ -13,6 +13,19 @@
   var gsap = window.gsap, ST = window.ScrollTrigger, Lenis = window.Lenis;
   var canAnim = !!gsap && !reduce;
 
+  /* The tap gate holds the page at its top, so Lenis has to know whether this
+     page opens on the gate before it is created. Reading the same marks the gate
+     reads keeps the two from disagreeing. */
+  var gateWillShow = (function () {
+    if (STATIC) return false;
+    try {
+      if (sessionStorage.getItem('pr-intro') === '1' || sessionStorage.getItem('pr-gate') === '1') return false;
+    } catch (e) { return false; }
+    if (root.classList.contains('pr-arrive') || root.classList.contains('pr-resolve') ||
+        root.classList.contains('pr-cover-on')) return false;
+    return !!document.getElementById('sting');
+  })();
+
   /* ---------------- theme ---------------- */
   var themeBtn = document.getElementById('themeBtn');
   var themeTxt = document.getElementById('themeTxt');
@@ -105,7 +118,7 @@
     lenis = new Lenis({ duration: 1.05, smoothWheel: true, touchMultiplier: 1.4 });
     window.__lenis = lenis;
     /* nothing scrolls behind the tap gate: the intro uncovers the page at its top */
-    if (gateOn) { try { lenis.stop(); } catch (e) {} }
+    if (gateWillShow) { try { lenis.stop(); } catch (e) {} }
     if (gsap && ST) {
       gsap.registerPlugin(ST);
       lenis.on('scroll', ST.update);
@@ -341,16 +354,10 @@
   var gateOn = false, gateEl = null;
   (function tapGate() {
     if (STATIC) return;
-    var spent = false;
-    try {
-      spent = sessionStorage.getItem('pr-intro') === '1' || sessionStorage.getItem('pr-gate') === '1';
-    } catch (e) { return; }
-    if (spent) return;
-    /* a page that was arrived at from inside the site is not the first page of
-       the session: the cover it was handed means the visitor is already in */
-    if (root.classList.contains('pr-arrive') || root.classList.contains('pr-resolve') ||
-        root.classList.contains('pr-cover-on')) return;
-    if (!sting) return;
+    if (!gateWillShow) return;
+    /* the gate is the top of the page: a restored offset or a stray scroll is put
+       back before the first frame, so the tap uncovers the top of the page */
+    try { window.scrollTo(0, 0); } catch (e) {}
     gateOn = true;
     var g = document.createElement('div');
     g.className = 'gate';
@@ -375,6 +382,10 @@
       root.classList.remove('pr-gate');
       gateOn = false;
       g.classList.add('is-going');
+      /* nothing was allowed to scroll behind the gate, and the page is uncovered
+         from its top: put the scroll back before anything is revealed */
+      try { window.scrollTo(0, 0); } catch (e) {}
+      if (lenis && lenis.scrollTo) { try { lenis.scrollTo(0, { immediate: true }); } catch (e) {} }
       if (lenis && lenis.start) { try { lenis.start(); } catch (e) {} }
       window.setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); gateEl = null; }, reduce ? 240 : 460);
       if (reduce) {
@@ -855,6 +866,27 @@
     }
   }
 
+  /* The hover zoom is a transform, and the parallax already writes an inline
+     transform on the same images, so the CSS :hover rule could never win. The
+     zoom is driven here on the same element: one transform, both effects. */
+  function filmZoom() {
+    if (!canAnim || filmZoom.done) return;
+    filmZoom.done = true;
+    var cards = document.querySelectorAll('.card');
+    for (var i = 0; i < cards.length; i++) {
+      (function (card) {
+        var img = card.querySelector('.piece-media img');
+        if (!img) return;
+        card.addEventListener('pointerenter', function () {
+          gsap.to(img, { scale: 1.06, duration: .9, ease: 'power2.out', overwrite: 'auto' });
+        });
+        card.addEventListener('pointerleave', function () {
+          gsap.to(img, { scale: 1, duration: .9, ease: 'power2.out', overwrite: 'auto' });
+        });
+      })(cards[i]);
+    }
+  }
+
   function parallaxMedia() {
     if (!canAnim || !ST) return;
     document.querySelectorAll('[data-parallax] img').forEach(function (img) {
@@ -1245,6 +1277,12 @@
   blob.setAttribute('aria-hidden', 'true');
   row.insertBefore(blob, row.firstChild);
 
+  /* A press that starts on a link is still the start of a drag. Left alone, the
+     browser begins its own link drag, which cancels the pointer stream and eats
+     the release, so nothing ever navigated. */
+  row.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  [].forEach.call(row.querySelectorAll('a'), function (a) { a.setAttribute('draggable', 'false'); });
+
   var hovered = null, shown = false, ready = false, tween = null;
   var PILL = .4;          /* the pill's own travel time */
   var TURN = 380;         /* the page turns just after it, never later */
@@ -1359,6 +1397,8 @@
   row.addEventListener('pointerdown', function (e) {
     if (reduce.matches || !row.offsetWidth) return;
     if (e.button !== undefined && e.button !== 0) return;
+    /* a mouse press on a link must not become the browser's own link drag */
+    if (e.pointerType === 'mouse' && e.preventDefault) e.preventDefault();
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, geo: null };
   });
   window.addEventListener('pointermove', function (e) {
@@ -1511,7 +1551,8 @@
      Every image that is a piece of work opens larger. An image inside a link
      is left alone: that click already means something.
      ========================================================================== */
-  var lb, lbImg, lbCap, lbClose, lastFocus = null, lbOpen = false;
+  var lb, lbImg, lbCap, lbClose, lbPrev, lbNext, lastFocus = null, lbOpen = false;
+  var lbList = [], lbIndex = 0, lbSwiped = false;
 
   function build() {
     if (lb) return;
@@ -1525,21 +1566,47 @@
         '<img class="lb-img" alt="">' +
         '<figcaption class="lb-cap"></figcaption>' +
       '</figure>' +
+      '<button class="lb-nav lb-prev" type="button" aria-label="Previous image">&#8249;</button>' +
+      '<button class="lb-nav lb-next" type="button" aria-label="Next image">&#8250;</button>' +
       '<button class="lb-x" type="button" aria-label="Close the larger image">&#215;</button>' +
-      '<span class="lb-hint">Esc or click outside to close</span>';
+      '<span class="lb-hint">Esc closes &middot; arrows or a swipe for the next one</span>';
     document.body.appendChild(lb);
     lbImg = lb.querySelector('.lb-img');
     lbCap = lb.querySelector('.lb-cap');
     lbClose = lb.querySelector('.lb-x');
+    lbPrev = lb.querySelector('.lb-prev');
+    lbNext = lb.querySelector('.lb-next');
 
     lbClose.addEventListener('click', close);
+    lbPrev.addEventListener('click', function () { step(-1); });
+    lbNext.addEventListener('click', function () { step(1); });
     lb.addEventListener('click', function (e) {
-      /* a click on the scrim closes; a click on the picture never does */
+      /* a click on the scrim closes; a click on the picture never does, and the
+         click a swipe leaves behind is the swipe's, not a request to close */
+      if (lbSwiped) { e.preventDefault(); e.stopPropagation(); return; }
       if (e.target === lb) close();
     });
+    /* a swipe moves through the set: a finger on a phone, a mouse drag on a desk */
+    var sx = 0, sy = 0, tracking = false;
+    lb.addEventListener('pointerdown', function (e) {
+      if (e.target === lbPrev || e.target === lbNext || e.target === lbClose) return;
+      tracking = true; sx = e.clientX; sy = e.clientY;
+    });
+    lb.addEventListener('pointerup', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+      lbSwiped = true;
+      window.setTimeout(function () { lbSwiped = false; }, 420);
+      step(dx < 0 ? 1 : -1);
+    });
+    lb.addEventListener('pointercancel', function () { tracking = false; });
     document.addEventListener('keydown', function (e) {
       if (!lbOpen) return;
-      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(); }
+      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(); return; }
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); return; }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); return; }
       if (e.key === 'Tab') {
         /* one control in here: keep focus on it */
         e.preventDefault(); lbClose.focus();
@@ -1563,14 +1630,36 @@
     return text;
   }
 
+  /* every picture the lightbox will open, in the order they sit on the page, so
+     next and previous walk the set the reader can already see */
+  function gallery() {
+    var out = [], imgs = document.images;
+    for (var i = 0; i < imgs.length; i++) { if (eligible(imgs[i])) out.push(imgs[i]); }
+    return out;
+  }
+  function showImage(img) {
+    var src = img.currentSrc || img.src;
+    if (!src) return;
+    lbImg.src = src;
+    lbImg.alt = img.getAttribute('alt') || '';
+    lbCap.textContent = captionFor(img);
+  }
+  function step(n) {
+    if (!lbOpen || !lbList.length) return;
+    lbIndex = (lbIndex + n + lbList.length) % lbList.length;
+    showImage(lbList[lbIndex]);
+    if (canAnim) gsap.fromTo(lbImg, { opacity: .3, scale: .985 }, { opacity: 1, scale: 1, duration: .3, ease: 'power2.out' });
+  }
+
   function open(img) {
     build();
     var src = img.currentSrc || img.src;
     if (!src) return;
     lastFocus = img;
-    lbImg.src = src;
-    lbImg.alt = img.getAttribute('alt') || '';
-    lbCap.textContent = captionFor(img);
+    lbList = gallery();
+    lbIndex = lbList.indexOf(img);
+    if (lbIndex < 0) { lbList = [img]; lbIndex = 0; }
+    showImage(img);
     lb.classList.add('is-on');
     lbOpen = true;
     document.body.classList.add('lb-lock');
@@ -1761,8 +1850,17 @@
     if (!row) return;
     var links = [].slice.call(row.querySelectorAll('a'));
     if (!links.length) return;
-    var setters = links.map(function (a) {
-      return gsap.quickTo(a, 'scale', { duration: .3, ease: 'power2.out' });
+    /* quickTo on 'scale' never settled into a tween of its own, and GSAP logged a
+       reset warning for every link it was made for. The grow is a plain tween,
+       fired only when the number actually changes. */
+    var held = links.map(function () { return 1; });
+    var setters = links.map(function (a, i) {
+      return function (v) {
+        var s2 = Math.round(v * 1000) / 1000;
+        if (s2 === held[i]) return;
+        held[i] = s2;
+        gsap.to(a, { scale: s2, duration: .3, ease: 'power2.out', overwrite: 'auto' });
+      };
     });
     links.forEach(function (a) { a.style.transformOrigin = '50% 100%'; });
     row.addEventListener('pointermove', function (e) {
@@ -1801,6 +1899,7 @@
     ambient();
     magnetic();
     dock();
+    filmZoom();
     scrubGallery();
     if (ST) ST.refresh();
   }
@@ -1814,4 +1913,48 @@
     clearTimeout(rt);
     rt = setTimeout(function () { if (ST) ST.refresh(); }, 220);
   });
+})();
+
+/* ---- rows a mouse can drag ------------------------------------------------
+   A finger already scrolls these rows. A mouse does not: pressing on a card
+   starts the browser's own image drag, which cancels the pointer stream and
+   leaves the row exactly where it was. The press is claimed here, the row
+   follows the pointer, and a release that never moved is left to the click
+   underneath. Touch is not touched: the row scrolls itself there. */
+(function () {
+  'use strict';
+  var rows = document.querySelectorAll('.film-row, .gal');
+  function wire(row) {
+    row.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    var imgs = row.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) imgs[i].setAttribute('draggable', 'false');
+    var down = false, id = null, startX = 0, startLeft = 0, moved = 0;
+    row.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || (e.button !== undefined && e.button !== 0)) return;
+      down = true; id = e.pointerId; startX = e.clientX; startLeft = row.scrollLeft; moved = 0;
+      if (e.preventDefault) e.preventDefault();
+      try { row.setPointerCapture(e.pointerId); } catch (err) {}
+      row.classList.add('is-dragging');
+    });
+    row.addEventListener('pointermove', function (e) {
+      if (!down || e.pointerId !== id) return;
+      var dx = e.clientX - startX;
+      if (Math.abs(dx) > moved) moved = Math.abs(dx);
+      row.scrollLeft = startLeft - dx;
+    });
+    function up(e) {
+      if (!down || (e && e.pointerId !== id)) return;
+      down = false;
+      row.classList.remove('is-dragging');
+      try { row.releasePointerCapture(id); } catch (err) {}
+      if (moved > 6) {
+        var kill = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
+        row.addEventListener('click', kill, true);
+        window.setTimeout(function () { row.removeEventListener('click', kill, true); }, 0);
+      }
+    }
+    row.addEventListener('pointerup', up);
+    row.addEventListener('pointercancel', up);
+  }
+  for (var i = 0; i < rows.length; i++) wire(rows[i]);
 })();

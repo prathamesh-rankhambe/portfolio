@@ -1504,3 +1504,23 @@ main > .sec:has(> .wrap > .film-row){padding-bottom:clamp(18px,2.4vh,36px);}
 /* deck numbers: pin the weight axis (no synthesised instance) and use tabular
    figures so "01" and "10" take the same width as every other index */
 .deck-card .deck-idx{font-variant-numeric:tabular-nums;font-synthesis:none;font-variation-settings:'wght' 600;}
+
+/* ---- interaction pass: the gate holds the top, the lightbox walks the set,
+        and a row answers a mouse the way it already answers a finger ---- */
+html.pr-gate,html.pr-gate body{overflow:hidden;}
+.nav-links{user-select:none;-webkit-user-select:none;}
+.film-row.is-dragging,.gal.is-dragging{cursor:grabbing;}
+.film-row.is-dragging img,.gal.is-dragging img{pointer-events:none;}
+.lb-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(245,241,234,.34);background:rgba(10,9,8,.6);color:#F5F1EA;
+  font:400 24px/1 'Inter',sans-serif;cursor:pointer;padding:0;
+  transition:background .25s,border-color .25s,color .25s;
+}
+.lb-prev{left:clamp(8px,1.4vw,22px);}
+.lb-next{right:clamp(8px,1.4vw,22px);}
+.lb-nav:hover{background:rgba(255,107,53,.9);border-color:transparent;color:#160A05;}
+.lb-nav:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+@media (max-width:560px){.lb-nav{width:40px;height:40px;font-size:20px;}}
+@media (prefers-reduced-motion:reduce){.lb-nav{transition:none;}}
