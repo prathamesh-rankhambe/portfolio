@@ -303,7 +303,12 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 .skill-row .hover-img img{width:100%;height:100%;object-fit:cover;}
 
 /* ---------- skill page ---------- */
-.page-top{padding:clamp(120px,18vh,200px) 0 clamp(40px,7vh,90px);position:relative;overflow:hidden;}
+.page-top{padding:clamp(120px,18vh,200px) 0 clamp(40px,7vh,90px);position:relative;overflow:hidden;
+  background-image:radial-gradient(62% 58% at 16% 16%,color-mix(in srgb,var(--glow) 26%,transparent),transparent 70%),
+    radial-gradient(58% 52% at 86% 34%,color-mix(in srgb,var(--glow) 18%,transparent),transparent 74%);
+  background-repeat:no-repeat;}
+/* the glow lives in the page background now, never as a shape over the content */
+[data-theme="light"] .page-top{background-image:radial-gradient(62% 58% at 16% 16%,rgba(224,116,44,.22),transparent 70%),radial-gradient(58% 52% at 86% 34%,rgba(233,166,60,.18),transparent 74%);}
 .page-top h1{font-size:clamp(40px,7.6vw,104px);max-width:18ch;}
 .crumb{display:flex;gap:10px;align-items:center;font:600 10px/1 'Space Grotesk';letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);margin-bottom:clamp(20px,3vh,34px);}
 .crumb a:hover{color:var(--accent);}
