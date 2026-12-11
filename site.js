@@ -387,7 +387,9 @@
           var r = c.getBoundingClientRect();
           return { x: r.left - dr0.left, y: r.top - dr0.top, w: r.width, h: r.height };
         });
-        var cells = cellRects.map(function (r) { return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; });
+        /* page coordinates for the journeys: the stack was measured in page
+           coordinates too, so the two have to agree */
+        var cells = cards.map(function (c) { return centre(c.getBoundingClientRect()); });
         var h1 = deck.getBoundingClientRect().height;
         /* the empty seats, so the grid is visible while it fills */
         var old = deck.querySelector('.deck-ghosts');
