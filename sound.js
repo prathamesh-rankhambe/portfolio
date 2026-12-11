@@ -23,6 +23,7 @@
     "@keyframes sndbar{0%,100%{transform:scaleY(.45);}50%{transform:scaleY(1);}}",
     ".snd-hint{position:fixed;left:74px;bottom:26px;z-index:61;padding:8px 12px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:999px;background:var(--bg-card);color:var(--ink-2);font:500 11px/1 'Inter',sans-serif;letter-spacing:.02em;opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease;pointer-events:none;box-shadow:0 10px 26px -16px rgba(0,0,0,.8);}",
     ".snd-hint.show{opacity:1;transform:none;}",
+    "@media (min-width:900px){.snd.snd-fixed{left:clamp(22px,2.2vw,36px);bottom:clamp(30px,4.2vh,52px);}.snd-hint{left:calc(clamp(22px,2.2vw,36px) + 56px);bottom:calc(clamp(30px,4.2vh,52px) + 8px);}}",
     "@media (max-width:560px){.snd.snd-fixed{width:46px;height:46px;left:14px;bottom:14px;}.snd-hint{left:70px;bottom:22px;}}",
     "@media (prefers-reduced-motion: reduce){.snd.is-on .snd-bars i{animation:none;}}"
   ].join('\n');
