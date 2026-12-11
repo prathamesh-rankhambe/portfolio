@@ -569,48 +569,55 @@
   }
 })();
 
-/* draggable rows: any .gal becomes a card row you can drag or swipe, with a little
-   momentum after release. Keyboard and plain scrolling still work. */
+/* the campaign row: a native scroller that also walks itself, slowly, and loops
+   back to the first card. A touch, a wheel or a key stops it, and a few seconds
+   without a hand on it starts it again. It never moves while the tab is hidden
+   and never at all when the reader asked for less motion. */
 (function () {
-  var rows = document.querySelectorAll('.gal');
-  if (!rows.length) return;
-  Array.prototype.forEach.call(rows, function (row) {
-    var down = false, startX = 0, startLeft = 0, lastX = 0, lastT = 0, vel = 0, raf = null;
-    function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
-    function glide() {
-      if (Math.abs(vel) < 0.2) { raf = null; return; }
-      row.scrollLeft -= vel;
-      vel *= 0.94;
-      raf = requestAnimationFrame(glide);
-    }
-    row.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      down = true; stop();
-      startX = lastX = e.clientX; startLeft = row.scrollLeft; lastT = Date.now(); vel = 0;
-      row.classList.add('is-drag');
-      if (row.setPointerCapture) { try { row.setPointerCapture(e.pointerId); } catch (err) {} }
-    });
-    row.addEventListener('pointermove', function (e) {
-      if (!down) return;
-      var dx = e.clientX - startX;
-      if (Math.abs(dx) > 4) { row.dataset.dragged = '1'; }
-      row.scrollLeft = startLeft - dx;
-      var now = Date.now(), dt = now - lastT;
-      if (dt > 0) { vel = (e.clientX - lastX) / dt * 16; lastX = e.clientX; lastT = now; }
-    });
-    function end() {
-      if (!down) return;
-      down = false;
-      row.classList.remove('is-drag');
-      if (Math.abs(vel) > 0.5) { raf = requestAnimationFrame(glide); }
-      setTimeout(function () { delete row.dataset.dragged; }, 60);
-    }
-    row.addEventListener('pointerup', end);
-    row.addEventListener('pointercancel', end);
-    row.addEventListener('pointerleave', end);
-    row.addEventListener('click', function (e) {
-      if (row.dataset.dragged) { e.preventDefault(); e.stopPropagation(); }
-    }, true);
-    row.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  var row = document.getElementById('galGrid');
+  if (!row) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var btn = document.getElementById('galToggle');
+  var STEP_MS = 4600, IDLE_MS = 6000;
+  var timer = null, idle = null, off = false;
+
+  function gap() {
+    var g = parseFloat(window.getComputedStyle(row).columnGap || '0');
+    return isNaN(g) ? 14 : g;
+  }
+  function stepWidth() {
+    var card = row.querySelector('.gal-item');
+    return card ? card.getBoundingClientRect().width + gap() : row.clientWidth;
+  }
+  function atEnd() { return row.scrollLeft >= row.scrollWidth - row.clientWidth - 12; }
+  function advance() {
+    if (off || document.hidden || reduce.matches) return;
+    var next = atEnd() ? 0 : row.scrollLeft + stepWidth();
+    try { row.scrollTo({ left: next, behavior: 'smooth' }); } catch (e) { row.scrollLeft = next; }
+  }
+  function stop() { if (timer) { window.clearInterval(timer); timer = null; } }
+  function run() { stop(); if (off || reduce.matches) return; timer = window.setInterval(advance, STEP_MS); }
+  function taken() { stop(); window.clearTimeout(idle); idle = window.setTimeout(run, IDLE_MS); }
+
+  ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
+    row.addEventListener(ev, taken, { passive: true });
   });
+  row.addEventListener('mouseenter', stop);
+  row.addEventListener('mouseleave', function () { if (!off) run(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { stop(); } else if (!off) { run(); }
+  });
+  if (reduce.addEventListener) {
+    reduce.addEventListener('change', function () { if (reduce.matches) { stop(); } else { run(); } });
+  }
+  if (btn) {
+    btn.addEventListener('click', function () {
+      off = !off;
+      btn.setAttribute('aria-pressed', off ? 'true' : 'false');
+      btn.textContent = off ? 'Play' : 'Pause';
+      btn.setAttribute('aria-label', off ? 'Play the campaign row' : 'Pause the campaign row');
+      if (off) { stop(); window.clearTimeout(idle); } else { taken(); }
+    });
+  }
+  if (!reduce.matches) window.setTimeout(run, 2200);
 })();
