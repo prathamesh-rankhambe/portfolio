@@ -1558,6 +1558,10 @@
 
     lbClose.addEventListener('click', close);
     lbPrev.addEventListener('click', function () { step(-1); });
+    /* a swipe must not start the browser's own image drag: that cancels the
+       pointer stream and the swipe is lost */
+    lbImg.setAttribute('draggable', 'false');
+    lbImg.addEventListener('dragstart', function (e) { e.preventDefault(); });
     lbNext.addEventListener('click', function () { step(1); });
     lb.addEventListener('click', function (e) {
       /* a click on the scrim closes; a click on the picture never does, and the
