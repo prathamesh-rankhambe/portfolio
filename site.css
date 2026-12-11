@@ -1469,3 +1469,31 @@ body.lb-lock{overflow:hidden;}
 }
 .sec-amb.alt{top:auto;bottom:6%;left:-6%;right:auto;}
 @media (max-width:999px){.sec-amb{display:none;}}
+
+
+/* ============================================================================
+   WORK PAGE  -  the films row and the campaigns row are two halves of one
+   sequence, not two pages stacked. They were separated by about 250px of
+   nothing: a section's bottom padding, a section's top padding, and a head
+   block in between. The campaigns now start under the films with a rule and
+   their label between them, and the group reads as one block of work. The
+   sections after it keep the page's normal rhythm, so this reads as a pairing
+   rather than as a page that has been squeezed.
+   ========================================================================= */
+/* scoped to the section that holds the films, not to whatever follows a page
+   top: every page has one of those */
+main > .sec:has(> .wrap > .film-row){padding-bottom:clamp(18px,2.4vh,36px);}
+#creatives{padding-top:clamp(10px,1.6vh,18px);}
+#creatives > .wrap > .sec-head{
+  border-top:1px solid var(--line);
+  padding-top:clamp(12px,1.8vh,16px);
+  margin-bottom:clamp(12px,1.8vh,18px);
+}
+/* the note was pinned to 46ch and took four lines above the row, which put the
+   pictures further down than the gap it was meant to close. On a desk it uses
+   the width it has, so it takes two lines and the row starts sooner. */
+@media (min-width:1000px){
+  /* wide enough to take two lines beside the label, narrow enough that the
+     drag toggle still sits on the same row instead of being pushed down */
+  #creatives .sec-head .sec-note{max-width:min(84ch,calc(100% - 200px));flex:0 1 auto;}
+}
