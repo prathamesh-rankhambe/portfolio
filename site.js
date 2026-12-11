@@ -395,6 +395,9 @@
         deck.classList.remove('is-stacked');
         var cells = cards.map(centre);
         var h1 = deck.getBoundingClientRect().height;
+        /* pin the row heights: while the box grows, auto rows would otherwise be
+           squeezed to fit it and drag every card up with them */
+        var rows = window.getComputedStyle(deck).gridTemplateRows;
         var at = [];
         cards.forEach(function (c, i) {
           var rot = parseFloat(window.getComputedStyle(c).getPropertyValue('--sr')) || 0;
@@ -414,6 +417,7 @@
           plan.push({ i: i, from: from, to: to, dur: dur, start: total });
           total += dur + GAP;
         });
+        deck.style.gridTemplateRows = rows;
         deck.style.height = h0 + 'px';
         void deck.offsetWidth;
         deck.style.transition = 'height ' + total + 'ms cubic-bezier(.3,.7,.25,1)';
@@ -436,6 +440,7 @@
         window.setTimeout(function () {
           deck.style.transition = '';
           deck.style.height = '';
+          deck.style.gridTemplateRows = '';
           cards.forEach(function (c) {
             c.style.transform = ''; c.style.transformOrigin = ''; c.style.zIndex = '';
           });
