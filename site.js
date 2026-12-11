@@ -1027,9 +1027,13 @@
   }
 
   /* the pill is a little wider and a little taller than the word it sits under */
+  /* measured against the row's own box rather than offsetLeft, because the
+     Skills item sits inside a wrapper of its own and reports its offsets against
+     that wrapper, not against the row */
   function geo(link) {
-    return { x: link.offsetLeft - 8, y: link.offsetTop - 4,
-             w: link.offsetWidth + 16, h: link.offsetHeight + 8 };
+    var r = row.getBoundingClientRect(), l = link.getBoundingClientRect();
+    return { x: l.left - r.left - 8, y: l.top - r.top - 4,
+             w: l.width + 16, h: l.height + 8 };
   }
   function apply(g) {
     if (window.gsap) { window.gsap.set(blob, { x: g.x, y: g.y, width: g.w, height: g.h }); return; }
