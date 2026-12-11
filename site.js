@@ -636,10 +636,12 @@
     }
     var count = parseInt(row.getAttribute('data-doubled'), 10) || 0;
 
+    var pad = 0;
     function measure() {
       if (!count || row.children.length < count + 1) return;
       var d = row.children[count].offsetLeft - row.children[0].offsetLeft;
       if (d > 0) setW = d;
+      pad = step() * 0.5;
     }
     function step() {
       var s2 = row.children.length > 1 ? row.children[1].offsetLeft - row.children[0].offsetLeft : 0;
@@ -662,7 +664,10 @@
       if (setW > 0) {
         var x = row.scrollLeft + dir * SPEED * dt;
         if (dir > 0 && x >= setW) x -= setW;
-        if (dir < 0 && x <= 0) x += setW;
+        /* a row drifting rightwards turns round half a card early, so the card
+           before the first one is always partly in view: the edge of the row is
+           never a card's own edge, which is what makes a loop look like a loop */
+        if (dir < 0 && x <= pad) x += setW;
         row.scrollLeft = x;
       }
       raf = window.requestAnimationFrame(frame);
