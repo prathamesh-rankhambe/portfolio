@@ -370,6 +370,44 @@
         var dx = ref ? ref.left : 0, dy = ref ? ref.top : 0;
         return { x: r.left + r.width / 2 - dx, y: r.top + r.height / 2 - dy };
       }
+      /* the ten grid seats are measured once, at load, while no card carries the
+         stacked centring transform. a transitioned transform makes the rect read
+         its own start value, so a rect read just after is-stacked comes off still
+         reports the card sitting at the pile, and every seat collapses onto the
+         deck centre. cached, a spread never depends on when a rect is read. */
+      var seats = null;
+      function measureSeats() {
+        if (!cards.length) return null;
+        var wasStacked = deck.classList.contains('is-stacked');
+        var prevVis = deck.style.visibility;
+        var prev = cards.map(function (c) { return c.style.transition; });
+        deck.style.visibility = 'hidden';
+        cards.forEach(function (c) { c.style.transition = 'none'; });
+        if (wasStacked) deck.classList.remove('is-stacked');
+        void deck.offsetWidth;
+        var d = deck.getBoundingClientRect();
+        var out = cards.map(function (c) {
+          var r = c.getBoundingClientRect();
+          return { x: r.left + r.width / 2 - d.left, y: r.top + r.height / 2 - d.top,
+                   left: r.left - d.left, top: r.top - d.top, w: r.width, h: r.height };
+        });
+        if (wasStacked) deck.classList.add('is-stacked');
+        cards.forEach(function (c, i) { c.style.transition = prev[i]; });
+        deck.style.visibility = prevVis;
+        void deck.offsetWidth;
+        return out;
+      }
+      seats = measureSeats();
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(function () {
+          if (!deck.getAttribute('data-open')) seats = measureSeats();
+        });
+      }
+      function remeasure() {
+        if (!deck.getAttribute('data-open')) seats = measureSeats();
+      }
+      window.addEventListener('resize', remeasure);
+      window.addEventListener('orientationchange', remeasure);
       function spread() {
         if (deck.getAttribute('data-open')) return;
         deck.setAttribute('data-open', '1');
@@ -397,13 +435,11 @@
           var r = c.getBoundingClientRect();
           return { x: dr0.width / 2 + sx, y: 8 + r.height / 2 + sy };
         });
+        if (!seats) seats = measureSeats();
         deck.classList.remove('is-stacked');
         var dr1 = deck.getBoundingClientRect();
-        var cellRects = cards.map(function (c) {
-          var r = c.getBoundingClientRect();
-          return { x: r.left - dr1.left, y: r.top - dr1.top, w: r.width, h: r.height };
-        });
-        var cells = cards.map(function (c) { return centre(c.getBoundingClientRect(), dr1); });
+        var cellRects = seats.map(function (s) { return { x: s.left, y: s.top, w: s.w, h: s.h }; });
+        var cells = seats.map(function (s) { return { x: s.x, y: s.y }; });
         var h1 = dr1.height;
         /* the empty seats, so the grid is visible while it fills */
         var old = deck.querySelector('.deck-ghosts');
