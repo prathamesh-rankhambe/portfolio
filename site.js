@@ -1686,6 +1686,23 @@
     return true;
   }
 
+  /* The drifting rows carry a hidden copy of every card so the strip can loop,
+     and those copies are on screen about as often as the real cards. A copy is
+     not a separate picture: a press on one opens the real picture it stands for,
+     with that picture's caption and the same walk, so no card on the page looks
+     alive and does nothing. */
+  function realFor(img) {
+    if (!img) return null;
+    if (!img.closest('[aria-hidden="true"]')) return eligible(img) ? img : null;
+    var src = img.currentSrc || img.src;
+    if (!src) return null;
+    var list = gallery();
+    for (var i = 0; i < list.length; i++) {
+      if ((list[i].currentSrc || list[i].src) === src) return list[i];
+    }
+    return null;
+  }
+
   function markAll() {
     var imgs = document.images;
     for (var i = 0; i < imgs.length; i++) {
@@ -1703,19 +1720,23 @@
 
   document.addEventListener('click', function (e) {
     var img = e.target.closest ? e.target.closest('img') : null;
-    if (!img || !eligible(img)) return;
+    if (!img) return;
+    var real = realFor(img);
+    if (!real) return;
     e.preventDefault();
     e.stopPropagation();
-    open(img);
+    open(real);
   }, true);
 
   document.addEventListener('keydown', function (e) {
     if (lbOpen) return;
     if (e.key !== 'Enter' && e.key !== ' ') return;
     var img = document.activeElement;
-    if (!img || img.tagName !== 'IMG' || !eligible(img)) return;
+    if (!img || img.tagName !== 'IMG') return;
+    var real = realFor(img);
+    if (!real) return;
     e.preventDefault();
-    open(img);
+    open(real);
   });
 
   if (document.readyState === 'complete') markAll();
