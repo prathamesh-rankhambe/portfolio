@@ -352,6 +352,20 @@
     }
   }, 2400);
 
+
+  /* the deck: a card lifts as it is touched, since a phone has no hover */
+  var deckCards = document.querySelectorAll('.deck-card');
+  for (var d = 0; d < deckCards.length; d++) {
+    (function (card) {
+      card.addEventListener('touchstart', function () { card.classList.add('is-up'); }, { passive: true });
+      card.addEventListener('touchend', function () {
+        window.setTimeout(function () { card.classList.remove('is-up'); }, 500);
+      }, { passive: true });
+      card.addEventListener('focus', function () { card.classList.add('is-up'); });
+      card.addEventListener('blur', function () { card.classList.remove('is-up'); });
+    })(deckCards[d]);
+  }
+
   function reveals() {
     var items = document.querySelectorAll('[data-reveal]');
     if (!items.length) return;
