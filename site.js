@@ -866,27 +866,6 @@
     }
   }
 
-  /* The hover zoom is a transform, and the parallax already writes an inline
-     transform on the same images, so the CSS :hover rule could never win. The
-     zoom is driven here on the same element: one transform, both effects. */
-  function filmZoom() {
-    if (!canAnim || filmZoom.done) return;
-    filmZoom.done = true;
-    var cards = document.querySelectorAll('.card');
-    for (var i = 0; i < cards.length; i++) {
-      (function (card) {
-        var img = card.querySelector('.piece-media img');
-        if (!img) return;
-        card.addEventListener('pointerenter', function () {
-          gsap.to(img, { scale: 1.06, duration: .9, ease: 'power2.out', overwrite: 'auto' });
-        });
-        card.addEventListener('pointerleave', function () {
-          gsap.to(img, { scale: 1, duration: .9, ease: 'power2.out', overwrite: 'auto' });
-        });
-      })(cards[i]);
-    }
-  }
-
   function parallaxMedia() {
     if (!canAnim || !ST) return;
     document.querySelectorAll('[data-parallax] img').forEach(function (img) {
@@ -1844,6 +1823,37 @@
      The nav links grow a touch as the pointer passes over them, the way a
      dock does, and settle back when it leaves the row.
      ========================================================================== */
+  /* The hover zoom is a transform, and the parallax already writes an inline
+     transform on the same images, so the CSS :hover rule could never win. The
+     zoom is driven here on the same element: one transform, both effects. */
+  function filmZoom() {
+    if (!canAnim || filmZoom.done) return;
+    filmZoom.done = true;
+    /* listened for on the document, not per card: the drifting rows carry copies
+       of every card, and a copy made after this runs has no listener of its own */
+    var over = null;
+    function zoom(el, v) {
+      var img = el && el.querySelector ? el.querySelector('.piece-media img') : null;
+      if (!img) return;
+      gsap.to(img, { scale: v, duration: .9, ease: 'power2.out', overwrite: 'auto' });
+    }
+    document.addEventListener('pointerover', function (e) {
+      var card = e.target.closest ? e.target.closest('.card') : null;
+      if (!card || card === over) return;
+      if (over) zoom(over, 1);
+      over = card;
+      zoom(card, 1.06);
+    }, { passive: true });
+    document.addEventListener('pointerout', function (e) {
+      var card = e.target.closest ? e.target.closest('.card') : null;
+      if (!card || card !== over) return;
+      var to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.card') : null;
+      if (to === card) return;
+      zoom(card, 1);
+      over = null;
+    }, { passive: true });
+  }
+
   function dock() {
     if (!canAnim || !fine) return;
     var row = document.querySelector('.nav-links');
@@ -1933,20 +1943,21 @@
       if (e.pointerType !== 'mouse' || (e.button !== undefined && e.button !== 0)) return;
       down = true; id = e.pointerId; startX = e.clientX; startLeft = row.scrollLeft; moved = 0;
       if (e.preventDefault) e.preventDefault();
-      try { row.setPointerCapture(e.pointerId); } catch (err) {}
       row.classList.add('is-dragging');
     });
-    row.addEventListener('pointermove', function (e) {
+    /* the pointer is followed on the window, never captured by the row: a capture
+       retargets the click that follows to the row, and the picture under it stops
+       opening in the lightbox */
+    window.addEventListener('pointermove', function (e) {
       if (!down || e.pointerId !== id) return;
       var dx = e.clientX - startX;
       if (Math.abs(dx) > moved) moved = Math.abs(dx);
       row.scrollLeft = startLeft - dx;
-    });
+    }, { passive: true });
     function up(e) {
       if (!down || (e && e.pointerId !== id)) return;
       down = false;
       row.classList.remove('is-dragging');
-      try { row.releasePointerCapture(id); } catch (err) {}
       if (moved > 6) {
         var kill = function (ev) { ev.preventDefault(); ev.stopPropagation(); };
         row.addEventListener('click', kill, true);
