@@ -947,7 +947,7 @@ html,body{overflow-x:hidden;}
    a plain tiled background so a phone captures it like any other fill. No canvas,
    no composited layer of its own. The life in it is one opacity twinkle, which
    the compositor handles without repainting the page. */
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;opacity:.7;
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;opacity:.7;animation:starBreathe 9s ease-in-out infinite alternate;
   background-image:
     radial-gradient(circle at 24px 38px,rgba(255,181,107,.55) 0 1.6px,transparent 2.4px),
     radial-gradient(circle at 186px 122px,rgba(247,233,220,.44) 0 1.3px,transparent 2px),
@@ -956,6 +956,15 @@ html,body{overflow-x:hidden;}
     radial-gradient(circle at 268px 300px,rgba(247,233,220,.5) 0 1.5px,transparent 2.2px),
     radial-gradient(circle at 402px 196px,rgba(255,138,76,.42) 0 1.7px,transparent 2.5px);
   background-size:440px 440px,380px 380px,520px 520px,300px 300px,560px 560px,480px 480px;}
+#stars::before{content:"";position:absolute;inset:0;
+  background-image:
+    radial-gradient(circle at 72px 150px,rgba(255,181,107,.6) 0 1.7px,transparent 2.5px),
+    radial-gradient(circle at 214px 308px,rgba(247,233,220,.55) 0 1.4px,transparent 2.1px),
+    radial-gradient(circle at 380px 42px,rgba(255,138,76,.55) 0 1.9px,transparent 2.7px),
+    radial-gradient(circle at 132px 392px,rgba(255,181,107,.45) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 296px 176px,rgba(247,233,220,.5) 0 1.5px,transparent 2.2px);
+  background-size:520px 520px,400px 400px,620px 620px,460px 460px,540px 540px;
+  animation:starTwinkle 6.5s ease-in-out infinite alternate;animation-delay:-2.6s;}
 #stars::after{content:"";position:absolute;inset:0;
   background-image:
     radial-gradient(circle at 148px 96px,rgba(255,181,107,.6) 0 1.7px,transparent 2.5px),
@@ -963,13 +972,14 @@ html,body{overflow-x:hidden;}
     radial-gradient(circle at 356px 218px,rgba(255,138,76,.55) 0 1.9px,transparent 2.7px),
     radial-gradient(circle at 244px 42px,rgba(255,181,107,.45) 0 1.2px,transparent 1.9px);
   background-size:480px 480px,340px 340px,600px 600px,420px 420px;
-  animation:starTwinkle 11s ease-in-out infinite alternate;}
-@keyframes starTwinkle{from{opacity:.15;}to{opacity:.85;}}
+  animation:starTwinkle 5s ease-in-out infinite alternate;animation-delay:-1.2s;}
+@keyframes starTwinkle{from{opacity:.12;}to{opacity:.92;}}
+@keyframes starBreathe{from{opacity:.52;}to{opacity:.86;}}
 /* only the page content is lifted above the star layer. Everything that floats
    (header, menu, intro, sound chip, AI button, progress bar) already carries its
    own stacking and must be left exactly as it was. */
 main,footer{position:relative;z-index:1;}
-@media (prefers-reduced-motion: reduce){#stars{opacity:.55;}#stars::after{animation:none;opacity:.5;}}
+@media (prefers-reduced-motion: reduce){#stars{opacity:.6;animation-duration:18s;}#stars::before,#stars::after{animation-duration:18s;}}
 
 /* the sound chip and the hint never sit on the footer contact line */
 @media (max-width:1100px){
