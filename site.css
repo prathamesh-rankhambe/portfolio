@@ -419,6 +419,13 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 
 .nav-who .dot{display:none;}
 .portrait-sm{display:none;}
+/* the heading portrait: the same face as the header, big enough for a page title */
+.profile-head{display:flex;align-items:center;gap:clamp(18px,3.2vw,40px);flex-wrap:wrap;}
+.profile-name{display:block;min-width:0;}
+.portrait-ring{width:clamp(88px,13vw,136px);height:clamp(88px,13vw,136px);flex:0 0 auto;border-radius:50%;
+  background-image:var(--portrait);background-size:cover;background-position:50% 22%;
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));
+  box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 9%,transparent);}
 
 /* ---------- corner portrait: small, animated, laptop only ---------- */
 .corner-portrait{
