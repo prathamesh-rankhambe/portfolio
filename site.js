@@ -362,6 +362,11 @@
       function spread() {
         if (deck.getAttribute('data-open')) return;
         deck.setAttribute('data-open', '1');
+        var hint = deck.parentNode.querySelector('[data-deck-hint]');
+        if (hint) {
+          hint.classList.add('is-gone');
+          window.setTimeout(function () { hint.style.display = 'none'; }, 420);
+        }
         var first = cards.map(function (c) { return c.getBoundingClientRect(); });
         deck.classList.remove('is-stacked');
         deck.style.height = '';
@@ -394,6 +399,21 @@
         spread();
       }, true);
       deck.addEventListener('focusin', function () { spread(); });
+      /* one gentle nudge of the top card, the first time the deck is on screen */
+      if ('IntersectionObserver' in window && cards.length) {
+        var seen = false;
+        var io = new window.IntersectionObserver(function (entries) {
+          for (var e = 0; e < entries.length; e++) {
+            if (entries[e].isIntersecting && !seen) {
+              seen = true;
+              io.disconnect();
+              window.setTimeout(function () { cards[0].classList.add('is-nudge'); }, 400);
+              window.setTimeout(function () { cards[0].classList.remove('is-nudge'); }, 1900);
+            }
+          }
+        }, { threshold: 0.5 });
+        io.observe(deck);
+      }
     })(decks[k]);
   }
 
