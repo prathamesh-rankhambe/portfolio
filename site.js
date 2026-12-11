@@ -1597,20 +1597,30 @@
     });
   }
 
+  /* The caption belongs to the picture being shown, and to nothing else. A
+     figure's own caption is used only when that figure holds one picture; a piece
+     image has no caption of its own, so the card it sits in names it; the alt is
+     the last resort. */
   function captionFor(img) {
+    function clean(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
     var fig = img.closest('figure');
     var cap = fig && fig.querySelector('figcaption');
-    var text = '';
-    if (cap) {
+    if (cap && fig.querySelectorAll('img').length === 1) {
       /* the caption is two lines - the piece, then where it ran - so read the
          lines separately and join them, instead of running them together */
-      var bits = [].slice.call(cap.children).map(function (c) {
-        return c.textContent.replace(/\s+/g, ' ').trim();
-      }).filter(Boolean);
-      text = bits.length ? bits.join('  ·  ') : cap.textContent.replace(/\s+/g, ' ').trim();
+      var bits = [].slice.call(cap.children).map(clean).filter(Boolean);
+      var own = bits.length ? bits.join('  ·  ') : clean(cap);
+      if (own) return own;
     }
-    if (!text) text = img.getAttribute('alt') || '';
-    return text;
+    var card = img.closest('.card, .piece, .gal-item');
+    var cardCap = card && card.querySelector('.piece-cap');
+    if (cardCap) {
+      var parts = [clean(cardCap.querySelector('.piece-brand')),
+                   clean(cardCap.querySelector('h3')),
+                   clean(cardCap.querySelector('p'))].filter(Boolean);
+      if (parts.length) return parts.join('  ·  ');
+    }
+    return img.getAttribute('alt') || '';
   }
 
   /* every picture the lightbox will open, in the order they sit on the page, so
@@ -1666,10 +1676,12 @@
 
   function eligible(img) {
     if (!img || !img.tagName || img.tagName !== 'IMG') return false;
-    if (img.closest('.lb, .nav, .menu, .deck, .sting, .corner-portrait, .portrait-ring')) return false;
+    if (img.closest('.lb, header, .nav, .nav-who, .menu, .deck, .sting, .foot, .corner-portrait, .portrait-ring')) return false;
     if (img.closest('a')) return false;                 /* an existing link stays a link */
     if (img.closest('.foot, .skill-row, .resume-hero')) return false;
-    if (img.getAttribute('aria-hidden') === 'true') return false;
+    /* the drifting rows carry a hidden copy of every card for the loop: those
+       copies are not separate pictures and must not appear twice in the walk */
+    if (img.closest('[aria-hidden="true"]')) return false;
     if (img.naturalWidth && img.naturalWidth < 160) return false;
     return true;
   }
