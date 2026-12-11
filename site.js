@@ -366,7 +366,10 @@
       var ORDER = [8, 9, 7, 6, 5, 4, 3, 2, 0, 1];   /* bottom row first */
       var SQUAT = { 8: 9, 7: 6, 5: 4, 3: 2 };       /* card -> the seat it tries first */
       var DUR = 620, LONG = 1100, GAP = 60;
-      function centre(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+      function centre(r, ref) {
+        var dx = ref ? ref.left : 0, dy = ref ? ref.top : 0;
+        return { x: r.left + r.width / 2 - dx, y: r.top + r.height / 2 - dy };
+      }
       function spread() {
         if (deck.getAttribute('data-open')) return;
         deck.setAttribute('data-open', '1');
@@ -379,18 +382,20 @@
             hint.classList.remove('is-swap');
           }, 200);
         }
-        var pile = cards.map(function (c) { return centre(c.getBoundingClientRect()); });
-        var h0 = deck.getBoundingClientRect().height;
+        /* both measurements are taken against the deck's own box: the page can
+           scroll between them (the box grows as the stack is removed), and a
+           scroll would otherwise shift one of the two and throw the journeys off */
         var dr0 = deck.getBoundingClientRect();
+        var h0 = dr0.height;
+        var pile = cards.map(function (c) { return centre(c.getBoundingClientRect(), dr0); });
         deck.classList.remove('is-stacked');
+        var dr1 = deck.getBoundingClientRect();
         var cellRects = cards.map(function (c) {
           var r = c.getBoundingClientRect();
-          return { x: r.left - dr0.left, y: r.top - dr0.top, w: r.width, h: r.height };
+          return { x: r.left - dr1.left, y: r.top - dr1.top, w: r.width, h: r.height };
         });
-        /* page coordinates for the journeys: the stack was measured in page
-           coordinates too, so the two have to agree */
-        var cells = cards.map(function (c) { return centre(c.getBoundingClientRect()); });
-        var h1 = deck.getBoundingClientRect().height;
+        var cells = cards.map(function (c) { return centre(c.getBoundingClientRect(), dr1); });
+        var h1 = dr1.height;
         /* the empty seats, so the grid is visible while it fills */
         var old = deck.querySelector('.deck-ghosts');
         if (old) old.parentNode.removeChild(old);
