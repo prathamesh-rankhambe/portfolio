@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta http-equiv="Cache-Control" content="no-store">
-<script>(function(){try{var B='0485d0f4c6';fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build||j.build===B)return;var k='pr-build-try';try{if(sessionStorage.getItem(k)===j.build)return;sessionStorage.setItem(k,j.build)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}).catch(function(){})}catch(e){}})();</script>
+<script>(function(){try{var B='db3e77513a';fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build||j.build===B)return;var k='pr-build-try';try{if(sessionStorage.getItem(k)===j.build)return;sessionStorage.setItem(k,j.build)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
@@ -30,10 +30,10 @@
 "knowsAbout":["Performance Marketing","SEO","Social Media Marketing","Email Marketing","Marketing Automation","Video Editing"]}
 </script>
 
-<link rel="preload" as="style" href="site.css?v=a9b64573">
+<link rel="preload" as="style" href="site.css?v=ce7ccabf">
 <link rel="preload" href="fonts/SpaceGrotesk-300700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=a9b64573">
+<link rel="stylesheet" href="site.css?v=ce7ccabf">
 <style id="crit">
 /* The rules he has reported twice, inline in every page so a stale stylesheet
    can never win again. Specificity is deliberately high: the menu and its chips
@@ -141,56 +141,77 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
       <a class="deck-card" href="skill-performance.html" style="--dx:calc(var(--spread) * -4.50);--rot:-13.95deg;z-index:20">
         <svg class="deck-arc" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 98A96 96 0 0 1 98 2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
         <span class="deck-idx">01</span>
-        <span class="deck-name">Performance Marketing</span>
-        <span class="deck-line">The ad account, the budget and the report.</span>
+        <span class="deck-vert" aria-hidden="true">Performance Marketing</span>
+        <span class="deck-open">
+          <span class="deck-name">Performance Marketing</span>
+          <span class="deck-line">The ad account, the budget and the report.</span>
+        </span>
       </a>
       <a class="deck-card" href="skill-seo.html" style="--dx:calc(var(--spread) * -3.50);--rot:-10.85deg;z-index:21">
         <svg class="deck-arc" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 98A96 96 0 0 1 98 2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
         <span class="deck-idx">02</span>
-        <span class="deck-name">SEO &amp; Content</span>
-        <span class="deck-line">Listings and blog content that rank.</span>
+        <span class="deck-vert" aria-hidden="true">SEO &amp; Content</span>
+        <span class="deck-open">
+          <span class="deck-name">SEO &amp; Content</span>
+          <span class="deck-line">Listings and blog content that rank.</span>
+        </span>
       </a>
       <a class="deck-card" href="skill-social.html" style="--dx:calc(var(--spread) * -2.50);--rot:-7.75deg;z-index:22">
         <svg class="deck-arc" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 98A96 96 0 0 1 98 2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
         <span class="deck-idx">03</span>
-        <span class="deck-name">Social Media Marketing</span>
-        <span class="deck-line">10+ social channels, day to day.</span>
+        <span class="deck-vert" aria-hidden="true">Social Media Marketing</span>
+        <span class="deck-open">
+          <span class="deck-name">Social Media Marketing</span>
+          <span class="deck-line">10+ social channels, day to day.</span>
+        </span>
       </a>
       <a class="deck-card" href="skill-comms.html" style="--dx:calc(var(--spread) * -1.50);--rot:-4.65deg;z-index:23">
         <svg class="deck-arc" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 98A96 96 0 0 1 98 2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
         <span class="deck-idx">04</span>
-        <span class="deck-name">Communication Marketing</span>
-        <span class="deck-line">Email, flows and the words that go out.</span>
+        <span class="deck-vert" aria-hidden="true">Communication Marketing</span>
+        <span class="deck-open">
+          <span class="deck-name">Communication Marketing</span>
+          <span class="deck-line">Email, flows and the words that go out.</span>
+        </span>
       </a>
       <a class="deck-card" href="skill-ai.html" style="--dx:calc(var(--spread) * -0.50);--rot:-1.55deg;z-index:24">
         <svg class="deck-arc" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 98A96 96 0 0 1 98 2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
         <span class="deck-idx">05</span>
-        <span class="deck-name">AI Tools</span>
-        <span class="deck-line">Where AI saves the hours.</span>
+        <span class="deck-vert" aria-hidden="true">AI Tools</span>
+        <span class="deck-open">
+          <span class="deck-name">AI Tools</span>
+          <span class="deck-line">Where AI saves the hours.</span>
+        </span>
       </a>
       <a class="deck-card" href="skill-automation.html" style="--dx:calc(var(--spread) * 0.50);--rot:1.55deg;z-index:25">
         <svg class="deck-arc" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 98A96 96 0 0 1 98 2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
         <span class="deck-idx">06</span>
-        <span class="deck-name">Automation</span>
-        <span class="deck-line">Twenty-plus workflows holding it together.</span>
+        <span class="deck-vert" aria-hidden="true">Automation</span>
+        <span class="deck-open">
+          <span class="deck-name">Automation</span>
+          <span class="deck-line">Twenty-plus workflows holding it together.</span>
+        </span>
       </a>
       <a class="deck-card" href="skill-creative.html" style="--dx:calc(var(--spread) * 1.50);--rot:4.65deg;z-index:26">
         <svg class="deck-arc" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M2 98A96 96 0 0 1 98 2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
         <span class="deck-idx">07</span>
-        <span class="deck-name">Creative &amp; Video</span>
-        <span class="deck-line">The edits, the thumbnails, the packaging.</span>
+        <span class="deck-vert" aria-hidden="true">Creative &amp; Video</span>
+        <span class="deck-open">
+          <span class="deck-name">Creative &amp; Video</span>
+          <span class="deck-line">The edits, the thumbnails, the packaging.</span>
+        </span>
       </a>
       <div class="deck-card slot" style="--dx:calc(var(--spread) * 2.50);--rot:7.75deg;z-index:11" aria-hidden="true">
         <span class="deck-idx">08</span>
-        <span class="deck-name">To come</span>
+        <span class="deck-vert" aria-hidden="true">To come</span>
       </div>
       <div class="deck-card slot" style="--dx:calc(var(--spread) * 3.50);--rot:10.85deg;z-index:12" aria-hidden="true">
         <span class="deck-idx">09</span>
-        <span class="deck-name">To come</span>
+        <span class="deck-vert" aria-hidden="true">To come</span>
       </div>
       <div class="deck-card slot" style="--dx:calc(var(--spread) * 4.50);--rot:13.95deg;z-index:13" aria-hidden="true">
         <span class="deck-idx">10</span>
-        <span class="deck-name">To come</span>
+        <span class="deck-vert" aria-hidden="true">To come</span>
       </div>
     </div>
     <p class="deck-note" data-reveal><a class="btn" href="resume.pdf" download="Prathamesh_Rankhambe_Digital_Marketing_Mumbai.pdf">Download resume (PDF)</a></p>
