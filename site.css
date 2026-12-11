@@ -501,10 +501,14 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 .js [data-reveal]{opacity:0;transform:translateY(22px);}
 .js .hero-line > span{display:block;}
 /* hero text is painted immediately and drifts in from CSS, so no script has to run first */
-@keyframes heroIn{from{opacity:.62;transform:translateY(10px);}to{opacity:1;transform:none;}}
+@keyframes heroIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+/* the entrance that carries no movement at all: the same moment, opacity only,
+   so the page reads as an entrance on a phone that has Reduce Motion switched on */
+@keyframes heroFade{from{opacity:0;}to{opacity:1;}}
 .hero-line > span{animation:heroIn .58s cubic-bezier(.16,1,.3,1) both;}
 .hero-line:nth-child(2) > span{animation-delay:.05s;}
-@media (prefers-reduced-motion: reduce){.hero-line > span{animation:none;}}
+.hero-sub{animation:heroFade .42s ease-out both;}
+@media (prefers-reduced-motion: reduce){.hero-line > span{animation:heroFade .42s ease-out both;}}
 
 /* ---------- responsive ---------- */
 @media (max-width:980px){
