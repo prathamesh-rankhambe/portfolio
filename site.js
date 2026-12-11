@@ -359,10 +359,10 @@
   for (var k = 0; k < decks.length; k++) {
     (function (deck) {
       var cards = [].slice.call(deck.querySelectorAll('.deck-card'));
+      var DUR = 780, STEP = 14, EASE = 'cubic-bezier(.16,.84,.24,1)';
       function spread() {
         if (deck.getAttribute('data-open')) return;
         deck.setAttribute('data-open', '1');
-        /* the hint changes job instead of leaving: spread now means open a card */
         var hint = deck.parentNode.querySelector('[data-deck-hint]');
         var hintText = deck.parentNode.querySelector('[data-deck-hint-text]');
         if (hint && hintText) {
@@ -373,9 +373,15 @@
           }, 200);
         }
         var first = cards.map(function (c) { return c.getBoundingClientRect(); });
+        var h0 = deck.getBoundingClientRect().height;
         deck.classList.remove('is-stacked');
-        deck.style.height = '';
         var last = cards.map(function (c) { return c.getBoundingClientRect(); });
+        var h1 = deck.getBoundingClientRect().height;
+        /* the box grows at the same pace the cards travel, so nothing jumps */
+        deck.style.height = h0 + 'px';
+        void deck.offsetWidth;
+        deck.style.transition = 'height ' + DUR + 'ms ' + EASE;
+        deck.style.height = h1 + 'px';
         cards.forEach(function (c, i) {
           var dx = first[i].left - last[i].left;
           var dy = first[i].top - last[i].top;
@@ -384,19 +390,19 @@
           c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
           c.style.zIndex = '';
         });
-        window.requestAnimationFrame(function () {
-          window.requestAnimationFrame(function () {
-            cards.forEach(function (c) {
-              c.style.transition = 'transform .5s cubic-bezier(.2,.75,.2,1)';
-              c.style.transform = 'none';
-            });
-            window.setTimeout(function () {
-              cards.forEach(function (c) {
-                c.style.transition = ''; c.style.transform = ''; c.style.transformOrigin = '';
-              });
-            }, 560);
-          });
+        void deck.offsetWidth;
+        cards.forEach(function (c, i) {
+          c.style.transition = 'transform ' + DUR + 'ms ' + EASE;
+          c.style.transitionDelay = (i * STEP) + 'ms';
+          c.style.transform = 'none';
         });
+        window.setTimeout(function () {
+          deck.style.transition = '';
+          deck.style.height = '';
+          cards.forEach(function (c) {
+            c.style.transition = ''; c.style.transitionDelay = ''; c.style.transform = ''; c.style.transformOrigin = '';
+          });
+        }, DUR + cards.length * STEP + 90);
       }
       deck.addEventListener('click', function (e) {
         if (deck.getAttribute('data-open')) return;
