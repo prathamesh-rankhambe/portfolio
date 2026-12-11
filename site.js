@@ -359,25 +359,17 @@
   for (var k = 0; k < decks.length; k++) {
     (function (deck) {
       var cards = [].slice.call(deck.querySelectorAll('.deck-card'));
-      /* One card moves at a time, so two cards are never travelling at once.
-         The deck fills from the bottom row up, so a card on its way down only
-         crosses cells that are still empty. Two of them park in a seat that is
-         not theirs and get up when the owner comes for it. Every card ends on
-         its own cell. */
-      var GAP = 70;
-      var MOVES = [[8, 9], [8, 8], [9, 9],
-                   [6, 6], [7, 7],
-                   [4, 5], [4, 4], [5, 5],
-                   [2, 2], [3, 3],
-                   [0, 0], [1, 1]];
-      function centre(el) {
-        var r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      }
+      /* One card moves at a time. The deal is a CSS animation per card: the
+         card sits in the stack until its turn, travels to its own cell, and
+         then has no transform at all. Nothing has to be cleaned up afterwards,
+         so a second tap, a scroll or a frozen tab cannot leave it half done. */
+      var ORDER = [8, 9, 7, 6, 5, 4, 2, 3, 0, 1];   /* bottom row first */
+      var SQUAT = { 7: 6, 5: 4 };                   /* card -> the seat it tries first */
+      var DUR = 680, LONG = 1200, GAP = 80;
+      function centre(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
       function spread() {
         if (deck.getAttribute('data-open')) return;
         deck.setAttribute('data-open', '1');
-        deck.classList.add('is-spreading');
         var hint = deck.parentNode.querySelector('[data-deck-hint]');
         var hintText = deck.parentNode.querySelector('[data-deck-hint-text]');
         if (hint && hintText) {
@@ -387,80 +379,44 @@
             hint.classList.remove('is-swap');
           }, 200);
         }
-        var pile = cards.map(function (c) {
-          var r = c.getBoundingClientRect();
-          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        });
+        var pile = cards.map(function (c) { return centre(c.getBoundingClientRect()); });
         var h0 = deck.getBoundingClientRect().height;
         deck.classList.remove('is-stacked');
-        var cells = cards.map(centre);
+        var cells = cards.map(function (c) { return centre(c.getBoundingClientRect()); });
         var h1 = deck.getBoundingClientRect().height;
-        /* pin the row heights: while the box grows, auto rows would otherwise be
-           squeezed to fit it and drag every card up with them */
         var rows = window.getComputedStyle(deck).gridTemplateRows;
-        var at = [];
-        cards.forEach(function (c, i) {
-          var rot = parseFloat(window.getComputedStyle(c).getPropertyValue('--sr')) || 0;
-          at[i] = { x: pile[i].x - cells[i].x, y: pile[i].y - cells[i].y, rot: rot };
-          c.style.transformOrigin = '50% 50%';
-          c.style.transform = 'translate(' + at[i].x + 'px,' + at[i].y + 'px) rotate(' + rot + 'deg)';
+        var t = 0;
+        cards.forEach(function (c) { c.classList.remove('is-nudge'); });
+        ORDER.forEach(function (i) {
+          var c = cards[i], to = cells[i];
+          var squat = SQUAT[i];
+          var dur = (squat === undefined) ? DUR : LONG;
+          c.style.setProperty('--fx', Math.round(pile[i].x - to.x) + 'px');
+          c.style.setProperty('--fy', Math.round(pile[i].y - to.y) + 'px');
+          c.style.setProperty('--d', t + 'ms');
+          c.style.animationDuration = dur + 'ms';
+          if (squat !== undefined) {
+            c.style.setProperty('--wx', Math.round(cells[squat].x - to.x) + 'px');
+            c.style.setProperty('--wy', Math.round(cells[squat].y - to.y) + 'px');
+            c.classList.add('deck-squat');
+          }
+          t += dur + GAP;
         });
-        /* a longer journey takes a little longer, so the far cards do not blur */
-        var plan = [], total = 0;
-        MOVES.forEach(function (mv) {
-          var i = mv[0], slot = mv[1];
-          var from = { x: at[i].x, y: at[i].y, rot: at[i].rot };
-          var to = { x: cells[slot].x - cells[i].x, y: cells[slot].y - cells[i].y, rot: 0 };
-          at[i] = to;
-          var dist = Math.sqrt(Math.pow(to.x - from.x, 2) + Math.pow(to.y - from.y, 2));
-          var dur = Math.round(520 + Math.min(340, dist * 0.42));
-          plan.push({ i: i, from: from, to: to, dur: dur, start: total });
-          total += dur + GAP;
-        });
+        /* pin the rows for the moment the box grows, so the cards already in
+           place do not get dragged by a squeezed grid */
         deck.style.gridTemplateRows = rows;
         deck.style.height = h0 + 'px';
         void deck.offsetWidth;
-        /* the box grows once, quickly. a height animation running for the whole
-           spread re-lays out the page every frame, which is what makes a phone
-           repaint the card art in the wrong place. */
         deck.style.transition = 'height 420ms cubic-bezier(.3,.7,.25,1)';
         deck.style.height = h1 + 'px';
-        plan.forEach(function (mv) {
-          window.setTimeout(function () {
-            var c = cards[mv.i];
-            c.style.zIndex = '40';
-            c.style.willChange = 'transform';
-            var a = c.animate([
-              { transform: 'translate(' + mv.from.x + 'px,' + mv.from.y + 'px) rotate(' + mv.from.rot + 'deg)' },
-              { transform: 'translate(' + mv.to.x + 'px,' + mv.to.y + 'px) rotate(0deg)' }
-            ], { duration: mv.dur, easing: 'cubic-bezier(.3,.7,.25,1)', fill: 'both' });
-            a.finished.then(function () {
-              c.style.transform = 'translate(' + mv.to.x + 'px,' + mv.to.y + 'px) rotate(0deg)';
-              a.cancel();
-              c.style.zIndex = '';
-              c.style.willChange = '';
-            }).catch(function () {});
-          }, mv.start);
-        });
-        function settle() {
+        deck.classList.add('is-open');
+        /* the inline box height is only needed while it grows; if this timer
+           never fires the value it leaves behind is still the correct one */
+        window.setTimeout(function () {
           deck.style.transition = '';
           deck.style.height = '';
           deck.style.gridTemplateRows = '';
-          cards.forEach(function (c) {
-            c.style.transform = ''; c.style.transformOrigin = '';
-            c.style.zIndex = ''; c.style.willChange = '';
-          });
-          deck.classList.remove('is-spreading');
-          void deck.offsetHeight;
-        }
-        window.setTimeout(settle, total + 120);
-        /* watchdog: if a phone froze a timer mid-spread, the deck still ends up
-           as a plain static grid, with no card holding a transform */
-        window.setTimeout(function () {
-          var dirty = false;
-          cards.forEach(function (c) { if (c.style.transform || c.style.willChange) dirty = true; });
-          if (dirty || deck.style.height || deck.style.gridTemplateRows) settle();
-        }, total + 1600);
+        }, 900);
       }
       deck.addEventListener('click', function (e) {
         if (deck.getAttribute('data-open')) return;
@@ -468,6 +424,12 @@
         spread();
       }, true);
       deck.addEventListener('focusin', function () { spread(); });
+      window.addEventListener('resize', function () {
+        if (!deck.getAttribute('data-open')) return;
+        deck.style.transition = '';
+        deck.style.height = '';
+        deck.style.gridTemplateRows = '';
+      });
       /* one gentle nudge of the top card, the first time the deck is on screen */
       if ('IntersectionObserver' in window && cards.length) {
         var seen = false;

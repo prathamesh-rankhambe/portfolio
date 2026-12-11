@@ -314,9 +314,36 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 .deck{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,22px);
   align-content:start;
   --gap:clamp(12px,2.4vw,22px);margin-top:clamp(20px,3.4vh,34px);}
-/* while the deck is spreading, the card transition must not fight the move */
-.deck.is-spreading .deck-card{transition:none;}
-.deck-card{-webkit-tap-highlight-color:rgba(255,122,66,.16);display:grid;position:relative;z-index:1;gap:10px;align-content:start;padding:0 0 14px;border:1px solid var(--card-edge);
+/* open: the cards are ordinary grid items again, and each one plays its own
+   short journey from the stack to its own cell. No timers, no inline transforms:
+   when an animation ends the card simply rests on its cell, so an interrupted
+   deal can never leave a card stranded. */
+.deck.is-open .deck-card{
+  animation-name:deckSeat;
+  animation-duration:680ms;
+  animation-timing-function:cubic-bezier(.3,.7,.25,1);
+  animation-delay:var(--d,0s);
+  animation-fill-mode:backwards;
+  animation-iteration-count:1;
+  transition:none;
+}
+.deck.is-open .deck-card.deck-squat{
+  animation-name:deckSquat;
+  animation-duration:1200ms;
+}
+@keyframes deckSeat{
+  from{transform:translate(var(--fx,0px),var(--fy,0px)) rotate(var(--sr,0deg));}
+  to{transform:none;}
+}
+@keyframes deckSquat{
+  0%{transform:translate(var(--fx,0px),var(--fy,0px)) rotate(var(--sr,0deg));}
+  46%{transform:translate(var(--wx,0px),var(--wy,0px)) rotate(0deg);}
+  100%{transform:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  .deck.is-open .deck-card{animation:none;}
+}
+.deck-card{-webkit-tap-highlight-color:rgba(255,122,66,.16);display:grid;position:relative;z-index:1;gap:10px;align-content:start;align-self:start;padding:0 0 14px;border:1px solid var(--card-edge);
   border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg-card);
   contain:paint;isolation:isolate;
   transition:transform .35s cubic-bezier(.2,.75,.2,1),box-shadow .3s,border-color .3s;}
