@@ -296,12 +296,15 @@
      that intro is the one thing allowed to bring the sound on. Every load after it
      in the same tab opens straight onto the page, and no tap can bring it back. */
   (function introOnce() {
+    try { if (sessionStorage.getItem('pr-intro') === '1') return; } catch (e) { return; }
+    /* the mark is spent only when the intro can actually play: a device asking for
+       reduced motion, or a page without the mark, must not burn the one intro a
+       fresh session gets */
+    if (!sting || reduce) return;
     try {
-      if (sessionStorage.getItem('pr-intro') === '1') return;
       sessionStorage.setItem('pr-intro', '1');
       sessionStorage.setItem('pr-sting', '1');
-    } catch (e) { return; }
-    if (!sting || reduce) return;
+    } catch (e) {}
     window.setTimeout(function () { playSting(null, true); }, 80);
   })();
 
