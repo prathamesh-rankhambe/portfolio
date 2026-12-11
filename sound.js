@@ -303,6 +303,9 @@
     var el = e.target && e.target.closest ? e.target.closest('a,button,[role="button"],.card,.slot,.chip') : null;
     if (!el) return;
     if (el === btn) return;
+    /* the opening gate fires the intro's own pulse a moment later, on the same
+       tap: a press tick here would land as a second one, so it is skipped */
+    if (el.classList && el.classList.contains('gate')) return;
     tapHaptic(8);
     if (on && ctx) pressCue();
     /* a browser will not let audio restart on its own after a page change:
@@ -322,11 +325,66 @@
     tone(392, 0.16, 0.035, 'sine');
   }, { passive: true });
 
+  /* ---------- the intro's bed ----------
+     The intro he liked was two sounds at once: the bed underneath and the cue on
+     top. The bed was taken out when the sound switch went, which left the intro
+     thinner than it was. It is back, and it is the intro's alone: it starts on
+     the same tap that starts the cue - the one moment a browser lets a page make
+     a sound - and it is stopped when the intro ends, so it never plays on behind
+     the site. There is no control on the page, so a ceiling is set as well: if
+     anything ever failed to stop it, the bed still stops itself. */
+  var INTRO_BED_VOL = 0.30;    /* just under where the bed used to settle */
+  var INTRO_BED_MAX = 9000;    /* a ceiling, not a plan: nothing outlives this */
+  var introBedStop = 0, introBedCeiling = 0;
+
+  function startIntroBed() {
+    window.clearTimeout(introBedCeiling);
+    window.clearTimeout(introBedStop);
+    var a = ensureAudio();
+    var playing = false;
+    if (a && !musicFailed) {
+      try {
+        a.currentTime = 0;
+        a.volume = 0;
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function () {
+          /* the file would not start: the synthesised pad carries the bed */
+          buildPad(); fadePad(0.5, 1.1);
+        });
+        fadeMusic(INTRO_BED_VOL, 1200);
+        playing = true;
+      } catch (e) { playing = false; }
+    }
+    if (!playing) { buildPad(); fadePad(0.5, 1.1); }
+    try { document.documentElement.setAttribute('data-intro-bed', playing ? 'music' : 'pad'); } catch (e) {}
+    introBedCeiling = window.setTimeout(stopIntroBed, INTRO_BED_MAX);
+  }
+
+  function stopIntroBed() {
+    window.clearTimeout(introBedCeiling);
+    window.clearTimeout(introBedStop);
+    introBedCeiling = 0;
+    if (audio) {
+      fadeMusic(0, 600);
+      introBedStop = window.setTimeout(function () {
+        try { audio.pause(); audio.currentTime = 0; } catch (e) {}
+      }, 680);
+    }
+    fadePad(0.0001, 0.5);
+  }
+
+  /* the intro's bed does not survive the page: a navigation, a tab left behind
+     or a call coming in all take it down with the page */
+  window.addEventListener('pagehide', stopIntroBed);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) stopIntroBed();
+  });
+
   /* ---------- the opening sting ---------- */
   window.PRStingSound = function () {
     tapHaptic(18);
-    if (audio && on && !musicFailed) fadeMusic(MUSIC_DUCK, 300);
-    window.setTimeout(function () { if (on && audio && !musicFailed) fadeMusic(MUSIC_VOL, 1100); }, 2400);
+    /* the bed comes up under the cue, on this same gesture */
+    startIntroBed();
     /* The cue is fired by the visitor's first touch, which is the one moment a
        browser lets a page make a sound. Build the context there if the bed never
        built one, and wake it if it was made asleep; the cue has its own output,
@@ -361,9 +419,8 @@
 
   /* let a page say "sound is on" without touching the audio */
   window.PRSoundOn = function () { return on; };
-  /* The intro is over. It no longer brings the bed on behind it: with no control
-     on the page there would be no way to stop a music bed, and a visitor who
-     never asked for music would be stuck with it. The site keeps one sound, the
-     intro's own cue, and it plays once. */
-  window.PRStingDone = function () {};
+  /* The intro is over, so the bed goes with it. Nothing here starts music behind
+     the site: the bed exists for the length of the intro and no longer, and a
+     page change takes it down as well. */
+  window.PRStingDone = function () { stopIntroBed(); };
 })();

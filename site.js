@@ -298,14 +298,22 @@
        it with the sound, and spends it again. Home inside the burger menu, the
        footer's Back to home and every other link stay quiet: they only navigate. */
     if (a.classList.contains('nav-who') && !a.closest('#menu')) {
-      try { sessionStorage.removeItem('pr-intro'); sessionStorage.removeItem('pr-sting'); } catch (err) {}
+      /* A click that leaves the page only navigates. It must not clear the
+         session's marks on the way out: doing that is what brought the tap gate
+         back on the page it arrived at. The replay below happens in place, and
+         it puts the marks straight back. */
       if (!samePage) return;
+      try { sessionStorage.removeItem('pr-intro'); sessionStorage.removeItem('pr-sting'); } catch (err) {}
       e.preventDefault();
       try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
       if (sting && !reduce) {
         window.setTimeout(function () { playSting(null, true); }, 40);
       }
-      try { sessionStorage.setItem('pr-intro', '1'); sessionStorage.setItem('pr-sting', '1'); } catch (err) {}
+      try {
+        sessionStorage.setItem('pr-intro', '1');
+        sessionStorage.setItem('pr-sting', '1');
+        sessionStorage.setItem('pr-gate', '1');
+      } catch (err) {}
       return;
     }
     if (!samePage) return;
@@ -328,7 +336,15 @@
   var gateOn = false, gateEl = null;
   (function tapGate() {
     if (STATIC) return;
-    try { if (sessionStorage.getItem('pr-intro') === '1') return; } catch (e) { return; }
+    var spent = false;
+    try {
+      spent = sessionStorage.getItem('pr-intro') === '1' || sessionStorage.getItem('pr-gate') === '1';
+    } catch (e) { return; }
+    if (spent) return;
+    /* a page that was arrived at from inside the site is not the first page of
+       the session: the cover it was handed means the visitor is already in */
+    if (root.classList.contains('pr-arrive') || root.classList.contains('pr-resolve') ||
+        root.classList.contains('pr-cover-on')) return;
     if (!sting) return;
     gateOn = true;
     var g = document.createElement('div');
@@ -349,6 +365,7 @@
       try {
         sessionStorage.setItem('pr-intro', '1');
         sessionStorage.setItem('pr-sting', '1');
+        sessionStorage.setItem('pr-gate', '1');
       } catch (e) {}
       root.classList.remove('pr-gate');
       gateOn = false;
@@ -359,6 +376,11 @@
         /* the tap is still what unlocks the sound, it just does not carry the
            title sequence with it */
         if (typeof window.PRStingSound === 'function') { try { window.PRStingSound(); } catch (e) {} }
+        /* with no title sequence there is nothing for the intro's bed to sit
+           under, so it ends as soon as the tap has landed */
+        window.setTimeout(function () {
+          if (typeof window.PRStingDone === 'function') { try { window.PRStingDone(); } catch (e) {} }
+        }, 900);
         return;
       }
       playSting(null, true);
