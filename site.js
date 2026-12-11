@@ -359,7 +359,7 @@
   for (var k = 0; k < decks.length; k++) {
     (function (deck) {
       var cards = [].slice.call(deck.querySelectorAll('.deck-card'));
-      var DUR = 2600, STEP = 250, EASE = 'cubic-bezier(.22,.8,.2,1)';
+      var DUR = 4200, STEP = 450, EASE = 'cubic-bezier(.22,.8,.2,1)';
       function spread() {
         if (deck.getAttribute('data-open')) return;
         deck.setAttribute('data-open', '1');
