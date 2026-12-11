@@ -420,12 +420,16 @@
         deck.style.gridTemplateRows = rows;
         deck.style.height = h0 + 'px';
         void deck.offsetWidth;
-        deck.style.transition = 'height ' + total + 'ms cubic-bezier(.3,.7,.25,1)';
+        /* the box grows once, quickly. a height animation running for the whole
+           spread re-lays out the page every frame, which is what makes a phone
+           repaint the card art in the wrong place. */
+        deck.style.transition = 'height 420ms cubic-bezier(.3,.7,.25,1)';
         deck.style.height = h1 + 'px';
         plan.forEach(function (mv) {
           window.setTimeout(function () {
             var c = cards[mv.i];
             c.style.zIndex = '40';
+            c.style.willChange = 'transform';
             var a = c.animate([
               { transform: 'translate(' + mv.from.x + 'px,' + mv.from.y + 'px) rotate(' + mv.from.rot + 'deg)' },
               { transform: 'translate(' + mv.to.x + 'px,' + mv.to.y + 'px) rotate(0deg)' }
@@ -434,18 +438,29 @@
               c.style.transform = 'translate(' + mv.to.x + 'px,' + mv.to.y + 'px) rotate(0deg)';
               a.cancel();
               c.style.zIndex = '';
+              c.style.willChange = '';
             }).catch(function () {});
           }, mv.start);
         });
-        window.setTimeout(function () {
+        function settle() {
           deck.style.transition = '';
           deck.style.height = '';
           deck.style.gridTemplateRows = '';
           cards.forEach(function (c) {
-            c.style.transform = ''; c.style.transformOrigin = ''; c.style.zIndex = '';
+            c.style.transform = ''; c.style.transformOrigin = '';
+            c.style.zIndex = ''; c.style.willChange = '';
           });
           deck.classList.remove('is-spreading');
-        }, total + 120);
+          void deck.offsetHeight;
+        }
+        window.setTimeout(settle, total + 120);
+        /* watchdog: if a phone froze a timer mid-spread, the deck still ends up
+           as a plain static grid, with no card holding a transform */
+        window.setTimeout(function () {
+          var dirty = false;
+          cards.forEach(function (c) { if (c.style.transform || c.style.willChange) dirty = true; });
+          if (dirty || deck.style.height || deck.style.gridTemplateRows) settle();
+        }, total + 1600);
       }
       deck.addEventListener('click', function (e) {
         if (deck.getAttribute('data-open')) return;

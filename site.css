@@ -318,8 +318,12 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 .deck.is-spreading .deck-card{transition:none;}
 .deck-card{-webkit-tap-highlight-color:rgba(255,122,66,.16);display:grid;position:relative;z-index:1;gap:10px;align-content:start;padding:0 0 14px;border:1px solid var(--card-edge);
   border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg-card);
+  contain:paint;isolation:isolate;
   transition:transform .35s cubic-bezier(.2,.75,.2,1),box-shadow .3s,border-color .3s;}
-.deck-card .deck-media{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--bg-soft);}
+.deck-card .deck-media{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--bg-soft);
+  /* its own layer, so the artwork is clipped by a box that moves with the card
+     instead of relying on the card's clip while the card is being transformed */
+  transform:translateZ(0);border-radius:15px 15px 0 0;}
 .deck-card .deck-media svg{width:100%;height:100%;display:block;}
 .deck-card .deck-row{display:flex;align-items:baseline;gap:9px;padding:0 14px;}
 .deck-card .deck-idx{font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.2em;color:var(--ink-4);}
