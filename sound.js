@@ -35,16 +35,18 @@
   btn.setAttribute('aria-pressed', 'false');
   btn.innerHTML = '<span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
   btn.title = 'Sound off';
-  btn.setAttribute('aria-label', 'Sound off, click for sound');
+  btn.setAttribute('aria-label', 'Sound off, click for music');
 
-  /* No control on the page any more. He does not want a sound switch to find:
-     the one sound the site makes is the intro's own cue, and it is fired by his
-     first touch rather than by a button. The button and its hint stay in memory
-     so the state code below has something to hold, but neither is ever put on
-     the page, so nothing can be clicked and nothing can cover a word. */
+  /* The control is on the page again: one small round switch, bottom-left,
+     which is the corner the nav, the reading edge and the assistant all leave
+     alone. It shows its state - the bars light and turn accent when the music
+     is on - and it mutes and unmutes the bed. The label that used to float
+     beside it is still kept out of the page: it landed on card copy on a
+     phone, and the switch is findable without it. */
   var hint = document.createElement('span');
   hint.className = 'snd-hint';
   hint.textContent = 'Tap for sound';
+  document.body.appendChild(btn);
 
   /* ---------- state ---------- */
   var ctx = null, master = null, comp = null, pad = null;
@@ -52,8 +54,8 @@
   var audio = null, musicReady = false, musicFailed = false, musicFade = null;
 
   var MUSIC_SRC = 'assets/ambience.mp3';
-  var MUSIC_VOL = 0.42;   /* where the bed settles: audible, never in the way */
-  var MUSIC_DUCK = 0.12;  /* while the sting plays */
+  var MUSIC_VOL = 0.26;   /* the site's bed: low, under the content */
+  var MUSIC_DUCK = 0.14;  /* while the intro's cue plays */
   var MASTER_ON = 0.9;    /* the whole synth chain sits under this */
 
   /* ---------- haptics ---------- */
@@ -139,26 +141,6 @@
     }, 40);
   }
 
-  function startMusic() {
-    var a = ensureAudio();
-    if (!a || musicFailed) { buildPad(); fadePad(0.55, 1.6); return; }
-    var p;
-    try { p = a.play(); } catch (e) { p = null; }
-    if (p && p.catch) p.catch(function (err) {
-      /* a browser that wants a gesture first is not a broken file: leave the bed
-         armed and let the next touch start it */
-      if (err && /NotAllowed|gesture|interact/i.test((err.name || '') + ' ' + (err.message || ''))) return;
-      musicFailed = true; buildPad(); fadePad(0.55, 1.6);
-    });
-    fadeMusic(MUSIC_VOL, 2400);
-  }
-
-  function stopMusic() {
-    if (!audio) return;
-    fadeMusic(0, 500);
-    window.setTimeout(function () { try { if (audio && audio.volume < 0.01) audio.pause(); } catch (e) {} }, 560);
-  }
-
   /* ---------- cues ---------- */
   function tone(freq, dur, vol, type, delay) {
     if (!ctx || !on) return;
@@ -198,13 +180,17 @@
   }
 
   /* ---------- toggle ---------- */
-  function setOn(v, silent) {
-    on = v;
+  function setOnUI(v) {
     btn.setAttribute('aria-pressed', v ? 'true' : 'false');
     btn.title = v ? 'Sound on' : 'Sound off';
-    btn.setAttribute('aria-label', v ? 'Sound on, click to mute' : 'Sound off, click for sound');
+    btn.setAttribute('aria-label', v ? 'Sound on, click to mute' : 'Sound off, click for music');
     btn.classList.toggle('is-on', v);
     hideHint();
+  }
+
+  function setOn(v, silent) {
+    on = v;
+    setOnUI(v);
     if (!silent) remember(v);
     if (v) {
       if (!ctx) buildCtx();
@@ -215,7 +201,7 @@
         master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), t);
         master.gain.linearRampToValueAtTime(MASTER_ON, t + 0.5);
       }
-      startMusic();
+      bedStart(null, MUSIC_VOL, 900);
       if (!silent) window.setTimeout(confirmCue, 90);
     } else {
       if (ctx && master) {
@@ -225,7 +211,7 @@
         master.gain.linearRampToValueAtTime(0, t2 + 0.4);
       }
       fadePad(0.0001, 0.4);
-      stopMusic();
+      bedPause();
     }
   }
 
@@ -233,43 +219,7 @@
 
   function remember(v) { try { sessionStorage.setItem('pr-sound', v ? '1' : '0'); } catch (e) {} }
   function remembered() { try { return sessionStorage.getItem('pr-sound') === '1'; } catch (e) { return false; } }
-  /* the intro just finished: that intent has to survive the page it lands on,
-     and it is used exactly once, so a refresh afterwards never brings the bed on */
-  function introBedWanted() { try { return sessionStorage.getItem('pr-bed') === '1'; } catch (e) { return false; } }
-  function clearIntroBed() { try { sessionStorage.removeItem('pr-bed'); } catch (e) {} }
-
   btn.addEventListener('click', function () { tapHaptic(10); setOn(!on); });
-
-  /* Sound comes on only from the control itself, or from the intro on the first
-     load of a session. A tap anywhere on the page never turns it on. What a
-     deliberate choice does do is carry across the page change: if the bed was on
-     when they left the last page, it is on again here, waiting for the one
-     gesture a browser wants before it will play. */
-  function restoreOn() {
-    on = true;
-    btn.setAttribute('aria-pressed', 'true');
-    btn.title = 'Sound on';
-    btn.setAttribute('aria-label', 'Sound on, click to mute');
-    btn.classList.add('is-on');
-    hideHint();
-    if (!ctx) buildCtx();
-    if (master && ctx) {
-      try {
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setValueAtTime(MASTER_ON, ctx.currentTime);
-      } catch (e) {}
-    }
-    var kick = function () {
-      window.removeEventListener('pointerdown', kick, true);
-      window.removeEventListener('keydown', kick);
-      if (!on) return;
-      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
-      startMusic();
-    };
-    window.addEventListener('pointerdown', kick, true);
-    window.addEventListener('keydown', kick);
-    startMusic();
-  }
 
   /* while the page is moving the control steps back, so it never reads as
      sitting on top of the line you are reading */
@@ -310,10 +260,7 @@
     if (on && ctx) pressCue();
     /* a browser will not let audio restart on its own after a page change:
        the first touch on the new page brings the bed back if they turned it on */
-    if (on && audio && !musicFailed && audio.paused) {
-      try { var pr = audio.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
-      fadeMusic(MUSIC_VOL, 1200);
-    }
+    if (on && !bedPlaying()) bedStart(null, MUSIC_VOL, 900);
   }, true);
 
   /* scroll cue: one soft note every half second at most, never a drum roll */
@@ -325,59 +272,127 @@
     tone(392, 0.16, 0.035, 'sine');
   }, { passive: true });
 
-  /* ---------- the intro's bed ----------
-     The intro he liked was two sounds at once: the bed underneath and the cue on
-     top. The bed was taken out when the sound switch went, which left the intro
-     thinner than it was. It is back, and it is the intro's alone: it starts on
-     the same tap that starts the cue - the one moment a browser lets a page make
-     a sound - and it is stopped when the intro ends, so it never plays on behind
-     the site. There is no control on the page, so a ceiling is set as well: if
-     anything ever failed to stop it, the bed still stops itself. */
-  var INTRO_BED_VOL = 0.30;    /* just under where the bed used to settle */
-  var INTRO_BED_MAX = 9000;    /* a ceiling, not a plan: nothing outlives this */
-  var introBedStop = 0, introBedCeiling = 0;
+  /* ---------- the bed: the site's music ----------
+     One track, served from this site, low under the pages. It comes in with the
+     intro and then stays: ducked while the cue plays, so the two never fight,
+     and back up to its own level the moment the intro is over.
 
-  function startIntroBed() {
-    window.clearTimeout(introBedCeiling);
-    window.clearTimeout(introBedStop);
+     Carrying across a page change. A browser will not let a new page make a
+     sound without a touch, so the bed remembers where it was and picks up from
+     there - at once where the browser allows it, on the first touch where it
+     does not. A navigation never restarts the track from the top.
+
+     It has no ceiling now, because there is a control that stops it again, and
+     it stops on its own when the tab is hidden. */
+  var bedSaver = 0, bedStop = 0, bedKick = null;
+
+  function userMuted() { try { return sessionStorage.getItem('pr-sound') === '0'; } catch (e) { return false; } }
+  function bedPlaying() { return !!audio && !musicFailed && !audio.paused; }
+
+  function savePos() {
+    if (!audio) return;
+    try { sessionStorage.setItem('pr-bed-pos', String(Math.floor(audio.currentTime || 0))); } catch (e) {}
+  }
+  function savedPos() {
+    var v = 0;
+    try { v = parseFloat(sessionStorage.getItem('pr-bed-pos') || '0'); } catch (e) { v = 0; }
+    return isFinite(v) && v > 1 ? v : 0;
+  }
+  function startSaver() {
+    if (bedSaver) return;
+    bedSaver = window.setInterval(function () { if (bedPlaying()) savePos(); }, 1000);
+  }
+  function stopSaver() { window.clearInterval(bedSaver); bedSaver = 0; }
+
+  /* the one place that starts the bed. pos = null keeps where it already is. */
+  function bedStart(pos, vol, ms) {
+    window.clearTimeout(bedStop);
     var a = ensureAudio();
-    var playing = false;
-    if (a && !musicFailed) {
+    if (!a || musicFailed) { buildPad(); fadePad(0.5, 1.1); startSaver(); return; }
+    try {
+      if (pos !== null) seekTo(a, pos);
+    } catch (e) {}
+    var pr = null;
+    try { pr = a.play(); } catch (e) { pr = null; }
+    if (pr && pr.catch) pr.catch(function (err) {
+      var blocked = err && /NotAllowed|gesture|interact/i.test((err.name || '') + ' ' + (err.message || ''));
+      if (!blocked) { musicFailed = true; buildPad(); fadePad(0.5, 1.1); }
+      /* not a broken file: this page wants a touch before it will make a sound */
+      bedArm(vol, ms);
+    });
+    fadeMusic(vol, ms || 1000);
+    startSaver();
+  }
+
+  /* the length is not known until the file's header arrives, so a stored
+     position waits for it instead of being clamped to the end of the track */
+  function seekTo(a, pos) {
+    if (!pos) return;
+    var apply = function () {
+      var d = a.duration;
+      try { a.currentTime = (isFinite(d) && d > 0 && pos >= d - 1) ? 0 : pos; } catch (e) {}
+    };
+    if (a.readyState >= 1 && isFinite(a.duration)) { apply(); return; }
+    var once = function () { a.removeEventListener('loadedmetadata', once); apply(); };
+    a.addEventListener('loadedmetadata', once);
+    /* the element is built with preload none, so the header has to be asked for */
+    try { if (a.readyState === 0) { a.preload = 'auto'; a.load(); } } catch (e) {}
+  }
+
+  /* one touch on this page is all a browser wants, and then the bed is free */
+  function bedArm(vol, ms) {
+    if (bedKick) return;
+    bedKick = function () {
+      window.removeEventListener('pointerdown', bedKick, true);
+      window.removeEventListener('keydown', bedKick, true);
+      window.removeEventListener('touchstart', bedKick, true);
+      bedKick = null;
+      if (!on) return;
+      bedStart(null, vol, ms);
+    };
+    window.addEventListener('pointerdown', bedKick, true);
+    window.addEventListener('keydown', bedKick, true);
+    window.addEventListener('touchstart', bedKick, true);
+  }
+
+  function bedPause() {
+    savePos();
+    stopSaver();
+    if (!audio) return;
+    fadeMusic(0, 400);
+    window.clearTimeout(bedStop);
+    bedStop = window.setTimeout(function () { try { audio.pause(); } catch (e) {} }, 460);
+  }
+
+  /* the intro: bring the bed in under the cue, or duck a bed that is already on */
+  function startIntroBed() {
+    if (bedPlaying()) { fadeMusic(MUSIC_DUCK, 300); return; }
+    bedStart(0, MUSIC_DUCK, 900);
+  }
+
+  /* the intro is over: the bed stays, at its own level, for the rest of the visit */
+  function bedToSite() {
+    if (userMuted()) return;
+    on = true;
+    remember(true);
+    setOnUI(true);
+    if (!ctx) { try { buildCtx(); } catch (e) {} }
+    if (master && ctx) {
       try {
-        a.currentTime = 0;
-        a.volume = 0;
-        var pr = a.play();
-        if (pr && pr.catch) pr.catch(function () {
-          /* the file would not start: the synthesised pad carries the bed */
-          buildPad(); fadePad(0.5, 1.1);
-        });
-        fadeMusic(INTRO_BED_VOL, 1200);
-        playing = true;
-      } catch (e) { playing = false; }
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), ctx.currentTime);
+        master.gain.linearRampToValueAtTime(MASTER_ON, ctx.currentTime + 0.5);
+      } catch (e) {}
     }
-    if (!playing) { buildPad(); fadePad(0.5, 1.1); }
-    try { document.documentElement.setAttribute('data-intro-bed', playing ? 'music' : 'pad'); } catch (e) {}
-    introBedCeiling = window.setTimeout(stopIntroBed, INTRO_BED_MAX);
+    if (bedPlaying()) { fadeMusic(MUSIC_VOL, 1400); startSaver(); }
+    else bedStart(null, MUSIC_VOL, 1400);
   }
 
-  function stopIntroBed() {
-    window.clearTimeout(introBedCeiling);
-    window.clearTimeout(introBedStop);
-    introBedCeiling = 0;
-    if (audio) {
-      fadeMusic(0, 600);
-      introBedStop = window.setTimeout(function () {
-        try { audio.pause(); audio.currentTime = 0; } catch (e) {}
-      }, 680);
-    }
-    fadePad(0.0001, 0.5);
-  }
-
-  /* the intro's bed does not survive the page: a navigation, a tab left behind
-     or a call coming in all take it down with the page */
-  window.addEventListener('pagehide', stopIntroBed);
+  /* a page change, or a tab left behind: quiet, and remember where it was */
+  window.addEventListener('pagehide', bedPause);
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) stopIntroBed();
+    if (document.hidden) { bedPause(); return; }
+    if (on && !bedPlaying()) bedStart(null, MUSIC_VOL, 800);
   });
 
   /* ---------- the opening sting ---------- */
@@ -419,8 +434,14 @@
 
   /* let a page say "sound is on" without touching the audio */
   window.PRSoundOn = function () { return on; };
-  /* The intro is over, so the bed goes with it. Nothing here starts music behind
-     the site: the bed exists for the length of the intro and no longer, and a
-     page change takes it down as well. */
-  window.PRStingDone = function () { stopIntroBed(); };
+  /* The intro is over: the bed stops being the intro's and becomes the site's. */
+  window.PRStingDone = function () { bedToSite(); };
+
+  /* a page of this session that already has the music on picks it up where it
+     was, without waiting for the intro and without starting over */
+  if (remembered()) {
+    on = true;
+    setOnUI(true);
+    bedStart(savedPos(), MUSIC_VOL, 900);
+  }
 })();
