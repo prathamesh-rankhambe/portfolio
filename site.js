@@ -598,7 +598,7 @@
   var rows = document.querySelectorAll('[data-walk]');
   if (!rows.length) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var SPEED = 20;      /* px per second: a card every 15-20s, so it reads while it moves */
+  var SPEED = 40;      /* px per second: about a card every 7-12s, fast enough to see moving */
   var IDLE_MS = 1600;  /* a hand off it for this long and it picks up again */
 
   function init(row) {
@@ -637,6 +637,18 @@
       var d = row.children[count].offsetLeft - row.children[0].offsetLeft;
       if (d > 0) setW = d;
     }
+    function step() {
+      var s2 = row.children.length > 1 ? row.children[1].offsetLeft - row.children[0].offsetLeft : 0;
+      return s2 > 0 ? s2 : 0;
+    }
+    /* a row drifting rightwards starts part-way round, so the cards before 01 are
+       already on screen and the row reads as a loop from its first frame */
+    function park() {
+      if (dir > 0) return;
+      measure();
+      var st = step();
+      if (setW > 0 && st > 0 && setW > st) row.scrollLeft = setW - st;
+    }
     function frame(ts) {
       raf = null;
       if (off || document.hidden || reduce.matches) { last = 0; return; }
@@ -658,7 +670,7 @@
     function start() {
       if (raf || off || reduce.matches) return;
       measure();
-      if (dir < 0 && setW > 0 && row.scrollLeft < 1) row.scrollLeft = setW;
+      if (dir < 0 && setW > 0 && row.scrollLeft < 1) { var st = step(); row.scrollLeft = st > 0 && setW > st ? setW - st : setW; }
       last = 0;
       raf = window.requestAnimationFrame(frame);
     }
@@ -702,6 +714,8 @@
         if (off) { hold(); } else { start(); }
       });
     }
+    park();
+    window.addEventListener('load', park);
     if (!reduce.matches) window.setTimeout(start, 900);
   }
 
