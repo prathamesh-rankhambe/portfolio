@@ -381,9 +381,30 @@
         }
         var pile = cards.map(function (c) { return centre(c.getBoundingClientRect()); });
         var h0 = deck.getBoundingClientRect().height;
+        var dr0 = deck.getBoundingClientRect();
         deck.classList.remove('is-stacked');
-        var cells = cards.map(function (c) { return centre(c.getBoundingClientRect()); });
+        var cellRects = cards.map(function (c) {
+          var r = c.getBoundingClientRect();
+          return { x: r.left - dr0.left, y: r.top - dr0.top, w: r.width, h: r.height };
+        });
+        var cells = cellRects.map(function (r) { return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; });
         var h1 = deck.getBoundingClientRect().height;
+        /* the empty seats, so the grid is visible while it fills */
+        var old = deck.querySelector('.deck-ghosts');
+        if (old) old.parentNode.removeChild(old);
+        var ghosts = document.createElement('div');
+        ghosts.className = 'deck-ghosts';
+        ghosts.setAttribute('aria-hidden', 'true');
+        cellRects.forEach(function (r) {
+          var g = document.createElement('span');
+          g.className = 'deck-ghost';
+          g.style.left = Math.round(r.x) + 'px';
+          g.style.top = Math.round(r.y) + 'px';
+          g.style.width = Math.round(r.w) + 'px';
+          g.style.height = Math.round(r.h) + 'px';
+          ghosts.appendChild(g);
+        });
+        deck.appendChild(ghosts);
         var rows = window.getComputedStyle(deck).gridTemplateRows;
         var t = 0;
         cards.forEach(function (c) { c.classList.remove('is-nudge'); });
@@ -417,6 +438,11 @@
           deck.style.height = '';
           deck.style.gridTemplateRows = '';
         }, 900);
+        /* the seats go when the last card has landed; leaving them behind would
+           be harmless, they sit exactly under the cards */
+        window.setTimeout(function () {
+          if (ghosts.parentNode) ghosts.parentNode.removeChild(ghosts);
+        }, t + 400);
       }
       deck.addEventListener('click', function (e) {
         if (deck.getAttribute('data-open')) return;

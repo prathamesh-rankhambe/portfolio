@@ -343,6 +343,15 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 @media (prefers-reduced-motion:reduce){
   .deck.is-open .deck-card{animation:none;}
 }
+/* empty seats, drawn only while the deck is being dealt, so the grid reads as a
+   grid filling up instead of cards floating over empty space */
+.deck-ghosts{position:absolute;inset:0;z-index:0;pointer-events:none;}
+.deck-ghost{position:absolute;border:1px dashed var(--line);border-radius:16px;opacity:0;
+  animation:ghostIn .45s ease .1s forwards;}
+@keyframes ghostIn{to{opacity:.5;}}
+@media (prefers-reduced-motion:reduce){
+  .deck-ghost{animation:none;opacity:.5;}
+}
 .deck-card{-webkit-tap-highlight-color:rgba(255,122,66,.16);display:grid;position:relative;z-index:1;gap:10px;align-content:start;align-self:start;padding:0 0 14px;border:1px solid var(--card-edge);
   border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg-card);
   contain:paint;isolation:isolate;
