@@ -342,6 +342,16 @@
     }
   }
 
+  /* nothing may stay invisible because a reveal never fired: whatever is still
+     hidden after a couple of seconds is shown as it is */
+  window.setTimeout(function () {
+    var hidden = document.querySelectorAll('[data-reveal]');
+    for (var i = 0; i < hidden.length; i++) {
+      var cs = window.getComputedStyle(hidden[i]);
+      if (parseFloat(cs.opacity) < 0.05) { hidden[i].style.opacity = '1'; hidden[i].style.transform = 'none'; }
+    }
+  }, 2400);
+
   function reveals() {
     var items = document.querySelectorAll('[data-reveal]');
     if (!items.length) return;
