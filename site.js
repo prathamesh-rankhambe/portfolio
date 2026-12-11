@@ -654,7 +654,7 @@
       if (off || document.hidden || reduce.matches) { last = 0; return; }
       if (!setW) measure();
       if (!last) last = ts;
-      var dt = Math.min(0.05, (ts - last) / 1000);
+      var dt = Math.min(0.1, (ts - last) / 1000);   /* a slow phone still gets its full speed, a stall cannot jump it */
       last = ts;
       if (setW > 0) {
         var x = row.scrollLeft + dir * SPEED * dt;
