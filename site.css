@@ -867,3 +867,18 @@ main,footer{position:relative;z-index:1;}
 /* the control steps back while the page is moving, and comes back at rest */
 .snd{transition:border-color .3s var(--ease),color .3s var(--ease),opacity .45s var(--ease),transform .2s var(--ease);}
 .snd.is-idle{opacity:.25;}
+
+/* ---- phone: the campaign row is a native scroller, and the section breathes ---- */
+@media (max-width:760px){
+  .sec{padding:clamp(52px,7.5vh,96px) 0;}
+  #creatives{padding-bottom:clamp(26px,4vh,42px);}
+  .gal{display:flex;flex-wrap:nowrap;grid-template-columns:none;gap:14px;
+    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+    scroll-padding-left:var(--pad);padding:2px var(--pad) 12px;
+    margin-left:calc(var(--pad) * -1);margin-right:calc(var(--pad) * -1);
+    scrollbar-width:none;}
+  .gal::-webkit-scrollbar{display:none;}
+  .gal > *{flex:0 0 82%;max-width:82%;scroll-snap-align:center;}
+  .cta{padding-bottom:calc(clamp(56px,9vh,110px) + 78px);}
+}

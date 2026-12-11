@@ -28,10 +28,27 @@
 "knowsAbout":["Performance Marketing","SEO","Social Media Marketing","Email Marketing","Marketing Automation","Video Editing"]}
 </script>
 
-<link rel="preload" as="style" href="site.css?v=cdeff756">
+<link rel="preload" as="style" href="site.css?v=f93e290b">
 <link rel="preload" href="fonts/SpaceGrotesk-300700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=cdeff756">
+<link rel="stylesheet" href="site.css?v=f93e290b">
+<style id="crit">
+/* The rules he has reported twice, inline in every page so a stale stylesheet
+   can never win again. Specificity is deliberately high: the menu and its chips
+   are written against .menu.on and .menu.on .menu-areas. */
+.menu.on{position:fixed;inset:0;z-index:115;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:0 var(--pad);overflow-y:auto}
+.menu.on > a{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:34px;line-height:1.12;letter-spacing:-.02em;color:var(--ink);padding:7px 0;text-transform:none}
+.menu.on > a span{display:block;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:10px;line-height:1;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-4);margin-bottom:5px}
+.menu.on .menu-areas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;max-width:100%}
+.menu.on .menu-areas a{display:inline-flex;align-items:center;font-family:'Inter',sans-serif;font-weight:500;font-size:13px;line-height:1;letter-spacing:0;text-transform:none;color:var(--ink-2);border:1px solid var(--line);border-radius:100px;padding:10px 15px;margin:0;white-space:nowrap;max-width:100%}
+.menu.on .menu-areas a:hover{border-color:var(--accent);color:var(--ink)}
+@media (max-width:760px){
+  .menu.on > a{font-size:24px;padding:5px 0}
+  .menu.on > a span{font-size:10px;margin-bottom:4px}
+  .menu.on .menu-areas{gap:10px;margin-top:20px}
+}
+@media (max-width:400px){ .menu.on > a{font-size:22px} }
+</style>
 <style>
 /* critical: the first screen paints before anything else arrives */
 :root{--bg:#0A0908;--bg-soft:#100E0C;--bg-card:#151210;--line:#241F1B;--ink:#F5F1EA;--ink-2:#BFB7AC;--ink-3:#8D8478;--ink-4:#5E564C;--accent:#FF6B35;--accent-ink:#160A05;
