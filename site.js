@@ -286,7 +286,23 @@
     if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|https?:)/i.test(href)) return;
     var url;
     try { url = new URL(a.href, location.href); } catch (err) { return; }
-    if (url.pathname !== location.pathname || url.search !== location.search) return;
+    var samePage = url.pathname === location.pathname && url.search === location.search;
+    /* His rule: the mark in the header is the one link that behaves like opening
+       the site fresh - it forgets that this session already had its intro, plays
+       it with the sound, and spends it again. Home inside the burger menu, the
+       footer's Back to home and every other link stay quiet: they only navigate. */
+    if (a.classList.contains('nav-who') && !a.closest('#menu')) {
+      try { sessionStorage.removeItem('pr-intro'); sessionStorage.removeItem('pr-sting'); } catch (err) {}
+      if (!samePage) return;
+      e.preventDefault();
+      try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
+      if (sting && !reduce) {
+        window.setTimeout(function () { playSting(null, true); }, 40);
+      }
+      try { sessionStorage.setItem('pr-intro', '1'); sessionStorage.setItem('pr-sting', '1'); } catch (err) {}
+      return;
+    }
+    if (!samePage) return;
     e.preventDefault();
     try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
   }, true);
