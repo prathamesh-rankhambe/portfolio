@@ -359,7 +359,19 @@
   for (var k = 0; k < decks.length; k++) {
     (function (deck) {
       var cards = [].slice.call(deck.querySelectorAll('.deck-card'));
-      var DUR = 4200, STEP = 450, EASE = 'cubic-bezier(.22,.8,.2,1)';
+      /* one card moves at a time, so two cards are never travelling at once.
+         Two of them park in a slot that is not theirs, then get up when the
+         owner comes for it. Everything ends on its own cell. */
+      var DUR = 560, GAP = 140;
+      var MOVES = [[0, 0], [1, 1], [2, 2], [3, 3],
+                   [4, 5], [4, 4], [5, 5],
+                   [6, 6],
+                   [7, 8], [7, 7], [8, 8],
+                   [9, 9]];
+      function centre(el) {
+        var r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }
       function spread() {
         if (deck.getAttribute('data-open')) return;
         deck.setAttribute('data-open', '1');
@@ -372,57 +384,53 @@
             hint.classList.remove('is-swap');
           }, 200);
         }
-        /* where each card really sits in the stack: a rotated card's bounding box
-           is not its own corner, so the start point is the centre plus its angle */
-        var first = cards.map(function (c) {
+        var pile = cards.map(function (c) {
           var r = c.getBoundingClientRect();
-          return { x: r.left + r.width / 2, y: r.top + r.height / 2,
-                   rot: (window.getComputedStyle(c).getPropertyValue('--sr') || '0deg').trim() };
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
         });
         var h0 = deck.getBoundingClientRect().height;
         deck.classList.remove('is-stacked');
-        var last = cards.map(function (c) { return c.getBoundingClientRect(); });
+        var cells = cards.map(centre);
         var h1 = deck.getBoundingClientRect().height;
+        var at = [];
+        cards.forEach(function (c, i) {
+          var rot = parseFloat(window.getComputedStyle(c).getPropertyValue('--sr')) || 0;
+          at[i] = { x: pile[i].x - cells[i].x, y: pile[i].y - cells[i].y, rot: rot };
+          c.style.transformOrigin = '50% 50%';
+          c.style.transform = 'translate(' + at[i].x + 'px,' + at[i].y + 'px) rotate(' + rot + 'deg)';
+        });
         deck.style.height = h0 + 'px';
         void deck.offsetWidth;
-        deck.style.transition = 'height ' + (DUR + cards.length * STEP) + 'ms ' + EASE;
+        deck.style.transition = 'height ' + (MOVES.length * (DUR + GAP)) + 'ms cubic-bezier(.3,.7,.25,1)';
         deck.style.height = h1 + 'px';
-        cards.forEach(function (c, i) {
-          var lr = last[i];
-          var ownX = lr.left + lr.width / 2, ownY = lr.top + lr.height / 2;
-          var dx = first[i].x - ownX, dy = first[i].y - ownY;
-          var rot = parseFloat(first[i].rot) || 0;
-          var side = (i % 2 === 0) ? 1 : -1;
-          /* the seat it wanders to first, then a step back near another one:
-             children finding their places, not a straight slide */
-          var j1 = last[(i + 5) % cards.length];
-          var j2 = last[(i + 2) % cards.length];
-          var jx = ((i % 3) - 1) * 20, jy = ((i % 4) - 1.5) * 16;
-          var wx = (j1.left + j1.width / 2) - ownX + jx;
-          var wy = (j1.top + j1.height / 2) - ownY + jy;
-          var vx = ((j2.left + j2.width / 2) - ownX) * 0.55 - jx * 0.6;
-          var vy = ((j2.top + j2.height / 2) - ownY) * 0.55 - jy * 0.6;
-          var f0 = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg) scale(.94)';
-          var f1 = 'translate(' + wx + 'px,' + wy + 'px) rotate(' + (rot * 0.5 + side * 7) + 'deg) scale(.97)';
-          var f2 = 'translate(' + vx + 'px,' + vy + 'px) rotate(' + (side * -3) + 'deg) scale(1)';
-          c.style.transformOrigin = '50% 50%';
-          c.style.transform = f0;
-          var anim = c.animate([
-            { transform: f0 },
-            { transform: f1, offset: 0.34 },
-            { transform: f2, offset: 0.68 },
-            { transform: 'none' }
-          ], { duration: DUR, delay: i * STEP, easing: EASE, fill: 'both' });
-          anim.finished.then(function () {
-            anim.cancel();
-            c.style.transform = 'none';
-          }).catch(function () {});
+        var t = 0;
+        MOVES.forEach(function (mv) {
+          var i = mv[0], slot = mv[1];
+          var from = { x: at[i].x, y: at[i].y, rot: at[i].rot };
+          var to = { x: cells[slot].x - cells[i].x, y: cells[slot].y - cells[i].y, rot: 0 };
+          at[i] = to;
+          window.setTimeout(function () {
+            var c = cards[i];
+            c.style.zIndex = '40';
+            var a = c.animate([
+              { transform: 'translate(' + from.x + 'px,' + from.y + 'px) rotate(' + from.rot + 'deg)' },
+              { transform: 'translate(' + to.x + 'px,' + to.y + 'px) rotate(0deg)' }
+            ], { duration: DUR, easing: 'cubic-bezier(.3,.7,.25,1)', fill: 'both' });
+            a.finished.then(function () {
+              c.style.transform = 'translate(' + to.x + 'px,' + to.y + 'px) rotate(0deg)';
+              a.cancel();
+              c.style.zIndex = '';
+            }).catch(function () {});
+          }, t);
+          t += DUR + GAP;
         });
         window.setTimeout(function () {
           deck.style.transition = '';
           deck.style.height = '';
-          cards.forEach(function (c) { c.style.transform = ''; c.style.transformOrigin = ''; });
-        }, DUR + cards.length * STEP + 120);
+          cards.forEach(function (c) {
+            c.style.transform = ''; c.style.transformOrigin = ''; c.style.zIndex = '';
+          });
+        }, t + 120);
       }
       deck.addEventListener('click', function (e) {
         if (deck.getAttribute('data-open')) return;
