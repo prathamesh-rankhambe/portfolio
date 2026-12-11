@@ -179,6 +179,17 @@ html.pr-settle main,html.pr-settle .nav{transition:filter .62s var(--ease),opaci
 .nav-links a:hover{color:var(--ink);}
 .nav-links a[aria-current="page"]{color:var(--ink);}
 .nav-links a[aria-current="page"]::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--accent);}
+/* the nav blob: a soft pill under the link you are on, and under the one the
+   pointer is on while it is in the row. It is placed against the row of links
+   itself, so the nav's padding and the gaps between links cannot throw it off */
+.nav-links{position:relative;}
+.nav-links > a{z-index:1;}
+.nav-blob{position:absolute;left:0;top:0;z-index:0;width:0;height:0;border-radius:100px;
+  background:color-mix(in srgb,var(--ink) 7%,transparent);
+  border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);
+  opacity:0;pointer-events:none;transition:opacity .3s var(--ease);will-change:transform,width,height;}
+.nav-blob.is-on{opacity:1;}
+@media (prefers-reduced-motion:reduce){.nav-blob{display:none;}}
 .nav-right{display:flex;align-items:center;gap:10px;}
 .theme{display:flex;align-items:center;gap:8px;font:600 10px/1 'Space Grotesk';letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line);border-radius:100px;padding:9px 14px;transition:color .25s,border-color .25s;}
 .theme:hover{color:var(--ink);border-color:var(--ink-4);}

@@ -980,3 +980,127 @@
 
   rows.forEach(init);
 })();
+
+/* the nav, in two parts that share one measurement of the row.
+
+   The blob: a soft pill that sits under the page you are on, slides to whichever
+   link the pointer is on, slides and stays when a link is clicked, and goes back
+   when the pointer leaves the row. Every position is measured against the row of
+   links itself, so the nav's own padding, the gaps between links and a late font
+   cannot throw it off; a resize re-places it instead of sliding it from a stale
+   spot.
+
+   The entrance: the links arrive one after another on the first page of a visit,
+   left to right, and the blob settles in after them. It does not run again when
+   the page arrived from another page of this site (the cover is already up), and
+   a page restored from the browser cache is left exactly as it was. Under
+   reduced motion neither happens: the links are simply there. */
+(function () {
+  var row = document.querySelector('.nav-links');
+  if (!row) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var links = [];
+  for (var i = 0; i < row.children.length; i++) {
+    if (row.children[i].tagName === 'A') links.push(row.children[i]);
+  }
+  if (links.length < 2) return;
+
+  var blob = document.createElement('span');
+  blob.className = 'nav-blob';
+  blob.setAttribute('aria-hidden', 'true');
+  row.insertBefore(blob, row.firstChild);
+
+  var active = null, hovered = null, shown = false, ready = false;
+  for (var a = 0; a < links.length; a++) {
+    if (links[a].getAttribute('aria-current') === 'page') { active = links[a]; break; }
+  }
+
+  /* the pill is a little wider and a little taller than the word it sits under */
+  function geo(link) {
+    return { x: link.offsetLeft - 8, y: link.offsetTop - 4,
+             w: link.offsetWidth + 16, h: link.offsetHeight + 8 };
+  }
+  function apply(g) {
+    if (window.gsap) { window.gsap.set(blob, { x: g.x, y: g.y, width: g.w, height: g.h }); return; }
+    blob.style.transform = 'translate(' + g.x + 'px,' + g.y + 'px)';
+    blob.style.width = g.w + 'px';
+    blob.style.height = g.h + 'px';
+  }
+  function hide() { blob.classList.remove('is-on'); shown = false; }
+  function show(link, animate) {
+    if (!ready || !link || reduce.matches || !row.offsetWidth) { if (!ready) return; hide(); return; }
+    var g = geo(link);
+    if (!shown || !animate || !window.gsap) apply(g);
+    else window.gsap.to(blob, { x: g.x, y: g.y, width: g.w, height: g.h, duration: .4, ease: 'power2.out' });
+    blob.classList.add('is-on');
+    shown = true;
+  }
+  function rest(animate) {
+    if (hovered) show(hovered, animate);
+    else if (active) show(active, animate);
+    else hide();
+  }
+  function resnap() {
+    if (reduce.matches || !row.offsetWidth) { hide(); return; }
+    rest(false);
+  }
+
+  for (var k = 0; k < links.length; k++) {
+    (function (link) {
+      link.addEventListener('pointerenter', function () { hovered = link; show(link, true); });
+      link.addEventListener('focus', function () { show(link, true); });
+      /* the click is the one that has to stick: it slides the pill onto the item
+         and leaves it there while the next page takes over */
+      link.addEventListener('click', function () { hovered = link; show(link, true); });
+    })(links[k]);
+  }
+  row.addEventListener('pointerleave', function () { hovered = null; rest(true); });
+  row.addEventListener('focusout', function (e) {
+    if (!row.contains(e.relatedTarget)) rest(true);
+  });
+
+  window.addEventListener('resize', resnap);
+  window.addEventListener('load', resnap);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resnap);
+  if (reduce.addEventListener) {
+    reduce.addEventListener('change', function () { if (reduce.matches) hide(); else resnap(); });
+  }
+  window.addEventListener('pageshow', function (e) {
+    /* a page coming back out of the browser cache is already in its finished
+       state: no entrance, and the pill goes back where it belongs */
+    if (!e.persisted) return;
+    for (var n = 0; n < links.length; n++) { links[n].style.opacity = ''; links[n].style.transform = ''; }
+    if (window.gsap) window.gsap.set(links, { clearProps: 'opacity,transform' });
+    ready = true;
+    resnap();
+  });
+
+  /* the intro cover, when this page opens with one, is in front of the nav: the
+     links wait for it to go rather than arriving unseen behind it */
+  function whenCoverClear(fn) {
+    var st = document.getElementById('sting');
+    var tries = 0;
+    (function wait() {
+      var busy = st && (st.classList.contains('is-on') || st.classList.contains('is-handover'));
+      if (busy && tries < 26) { tries++; window.setTimeout(wait, 120); return; }
+      fn();
+    })();
+  }
+  function entrance() {
+    var h = document.documentElement;
+    var arrived = h.classList.contains('pr-arrive') || h.classList.contains('pr-resolve') || h.classList.contains('pr-cover-on');
+    if (!window.gsap || reduce.matches || arrived || !row.offsetWidth) {
+      if (window.gsap) window.gsap.set(links, { clearProps: 'opacity,transform' });
+      ready = true;
+      resnap();
+      return;
+    }
+    whenCoverClear(function () {
+      window.gsap.from(links, {
+        opacity: 0, x: -60, duration: .6, stagger: .1, ease: 'back.out(1.7)',
+        onComplete: function () { ready = true; resnap(); }
+      });
+    });
+  }
+  entrance();
+})();
