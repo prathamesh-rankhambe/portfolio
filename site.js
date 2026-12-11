@@ -387,7 +387,16 @@
            scroll would otherwise shift one of the two and throw the journeys off */
         var dr0 = deck.getBoundingClientRect();
         var h0 = dr0.height;
-        var pile = cards.map(function (c) { return centre(c.getBoundingClientRect(), dr0); });
+        /* the stack's own place, worked out from the deck box and each card's
+           fan offset rather than measured: measuring the stacked cards caught
+           them before their own centring transform was in effect, which put the
+           whole pile half a card to the right */
+        var pile = cards.map(function (c) {
+          var sx = parseFloat(c.style.getPropertyValue('--sx')) || 0;
+          var sy = parseFloat(c.style.getPropertyValue('--sy')) || 0;
+          var r = c.getBoundingClientRect();
+          return { x: dr0.width / 2 + sx, y: 8 + r.height / 2 + sy };
+        });
         deck.classList.remove('is-stacked');
         var dr1 = deck.getBoundingClientRect();
         var cellRects = cards.map(function (c) {
