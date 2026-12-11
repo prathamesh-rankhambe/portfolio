@@ -311,37 +311,26 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 
 
 /* ---------- the deck: ten cards fanned like a hand ---------- */
-.deck{position:relative;margin-top:clamp(20px,3.4vh,34px);
-  --card-w:clamp(108px,29vw,200px);--card-h:clamp(178px,42vw,286px);--spread:clamp(18px,4.6vw,42px);
-  height:calc(var(--card-h) + 60px);}
-.deck-card{position:absolute;left:50%;bottom:18px;width:var(--card-w);height:var(--card-h);
-  border:1px solid var(--card-edge);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;
-  background:radial-gradient(120% 90% at 18% 8%,color-mix(in srgb,var(--glow) 22%,transparent),transparent 62%),
-             linear-gradient(160deg,var(--bg-card),var(--bg-soft));
-  box-shadow:0 14px 30px -22px rgba(0,0,0,.95);
-  transform:translateX(calc(-50% + var(--dx))) rotate(var(--rot));transform-origin:50% 118%;
-  transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s,border-color .3s;}
-.deck-card .deck-arc{position:absolute;top:12px;right:12px;width:30%;height:26%;color:var(--accent);opacity:.45;}
-/* the exposed right edge of every card carries its name, so the fan hides nothing */
-.deck-card .deck-idx{position:absolute;top:12px;left:11px;font:600 10px/1 'Space Grotesk',sans-serif;
-  letter-spacing:.18em;color:var(--ink-4);}
-.deck-card .deck-vert{position:absolute;top:34px;left:9px;bottom:14px;writing-mode:vertical-rl;
-  font:600 11px/1 'Space Grotesk',sans-serif;letter-spacing:.1em;color:var(--ink-2);white-space:nowrap;overflow:hidden;
-  transition:opacity .25s;}
-.deck-card .deck-open{position:absolute;left:38px;right:13px;bottom:13px;display:grid;gap:6px;
-  opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;}
-.deck-card .deck-name{font:600 clamp(13px,3.4vw,17px)/1.18 'Space Grotesk',sans-serif;color:var(--ink);}
-.deck-card .deck-line{font:400 10.5px/1.42 'Inter',sans-serif;color:var(--ink-3);
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.deck-card:hover,.deck-card:focus-visible,.deck-card.is-up{
-  transform:translateX(calc(-50% + var(--dx))) rotate(0deg) translateY(-24px) scale(1.07);
-  z-index:60 !important;box-shadow:0 28px 46px -26px rgba(0,0,0,1);border-color:var(--accent);}
-.deck-card:hover .deck-open,.deck-card:focus-visible .deck-open,.deck-card.is-up .deck-open{opacity:1;transform:none;}
-.deck-card:hover .deck-vert,.deck-card:focus-visible .deck-vert,.deck-card.is-up .deck-vert{opacity:0;}
-.deck-card.slot{border-style:dashed;border-color:var(--line);background:transparent;box-shadow:none;pointer-events:none;}
-.deck-card.slot .deck-vert{color:var(--ink-4);font-weight:500;}
-.deck-card.slot .deck-arc{display:none;}
-.deck-note{margin-top:clamp(20px,3vh,30px);}
+.deck{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,22px);
+  --gap:clamp(12px,2.4vw,22px);margin-top:clamp(20px,3.4vh,34px);}
+.deck-card{display:grid;gap:10px;align-content:start;padding:0 0 14px;border:1px solid var(--card-edge);
+  border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg-card);
+  transition:transform .35s cubic-bezier(.2,.75,.2,1),box-shadow .3s,border-color .3s;}
+.deck-card .deck-media{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--bg-soft);}
+.deck-card .deck-media svg{width:100%;height:100%;display:block;}
+.deck-card .deck-row{display:flex;align-items:baseline;gap:9px;padding:0 14px;}
+.deck-card .deck-idx{font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.2em;color:var(--ink-4);}
+.deck-card .deck-name{font:600 clamp(13px,3.2vw,17px)/1.2 'Space Grotesk',sans-serif;color:var(--ink);}
+.deck-card .deck-line{padding:0 14px;font:400 11.5px/1.45 'Inter',sans-serif;color:var(--ink-3);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.deck-card:hover,.deck-card:focus-visible{border-color:var(--accent);transform:translateY(-3px);}
+.deck-card.slot{border-style:dashed;border-color:var(--line);background:transparent;}
+.deck-card.slot .deck-name,.deck-card.slot .deck-line{color:var(--ink-4);}
+/* stacked: every card sits in the same place, like a hand of cards */
+.deck.is-stacked{display:block;height:clamp(248px,60vw,326px);}
+.deck.is-stacked .deck-card{position:absolute;top:8px;left:50%;width:calc((100% - var(--gap)) / 2);
+  transform:translateX(-50%) translate(var(--sx),var(--sy)) rotate(var(--sr));z-index:var(--z);
+  box-shadow:0 18px 34px -26px rgba(0,0,0,.95);cursor:pointer;}
 @media (prefers-reduced-motion:reduce){.deck-card{transition:none;}}
 
 

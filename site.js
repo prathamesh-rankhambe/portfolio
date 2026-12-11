@@ -353,17 +353,48 @@
   }, 2400);
 
 
-  /* the deck: a card lifts as it is touched, since a phone has no hover */
-  var deckCards = document.querySelectorAll('.deck-card');
-  for (var d = 0; d < deckCards.length; d++) {
-    (function (card) {
-      card.addEventListener('touchstart', function () { card.classList.add('is-up'); }, { passive: true });
-      card.addEventListener('touchend', function () {
-        window.setTimeout(function () { card.classList.remove('is-up'); }, 500);
-      }, { passive: true });
-      card.addEventListener('focus', function () { card.classList.add('is-up'); });
-      card.addEventListener('blur', function () { card.classList.remove('is-up'); });
-    })(deckCards[d]);
+  /* the deck: one tap spreads the stack into the grid. The first tap only
+     opens the deck, later taps follow the card as before. */
+  var decks = document.querySelectorAll('[data-deck]');
+  for (var k = 0; k < decks.length; k++) {
+    (function (deck) {
+      var cards = [].slice.call(deck.querySelectorAll('.deck-card'));
+      function spread() {
+        if (deck.getAttribute('data-open')) return;
+        deck.setAttribute('data-open', '1');
+        var first = cards.map(function (c) { return c.getBoundingClientRect(); });
+        deck.classList.remove('is-stacked');
+        deck.style.height = '';
+        var last = cards.map(function (c) { return c.getBoundingClientRect(); });
+        cards.forEach(function (c, i) {
+          var dx = first[i].left - last[i].left;
+          var dy = first[i].top - last[i].top;
+          c.style.transition = 'none';
+          c.style.transformOrigin = 'top left';
+          c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+          c.style.zIndex = '';
+        });
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(function () {
+            cards.forEach(function (c) {
+              c.style.transition = 'transform .5s cubic-bezier(.2,.75,.2,1)';
+              c.style.transform = 'none';
+            });
+            window.setTimeout(function () {
+              cards.forEach(function (c) {
+                c.style.transition = ''; c.style.transform = ''; c.style.transformOrigin = '';
+              });
+            }, 560);
+          });
+        });
+      }
+      deck.addEventListener('click', function (e) {
+        if (deck.getAttribute('data-open')) return;
+        e.preventDefault();
+        spread();
+      }, true);
+      deck.addEventListener('focusin', function () { spread(); });
+    })(decks[k]);
   }
 
   function reveals() {
