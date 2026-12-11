@@ -68,6 +68,9 @@
     document.documentElement.classList.add('pr-cover-on');
     window.setTimeout(function () { window.location.href = href; }, 300);
   }
+  /* the nav waits for its pill to arrive before it turns the page, and it turns
+     the page with this, so there is still one place that knows how a page leaves */
+  window.__prLeave = leaveTo;
   /* the cover this page was handed dissolves here */
   function settleCover(fast) {
     var h = document.documentElement;
@@ -100,6 +103,9 @@
   var lenis = null;
   if (Lenis && !reduce) {
     lenis = new Lenis({ duration: 1.05, smoothWheel: true, touchMultiplier: 1.4 });
+    window.__lenis = lenis;
+    /* nothing scrolls behind the tap gate: the intro uncovers the page at its top */
+    if (gateOn) { try { lenis.stop(); } catch (e) {} }
     if (gsap && ST) {
       gsap.registerPlugin(ST);
       lenis.on('scroll', ST.update);
@@ -150,7 +156,7 @@
     sting.style.removeProperty('--hand');
     sting.classList.add('is-on');
     sting.setAttribute('aria-hidden', 'false');
-    if (window.PRStingSound) { try { window.PRStingSound(); } catch (e) {} }
+    stingSound();
     if (!inPlace) {
       var pre = document.createElement('link');
       pre.rel = 'prefetch'; pre.href = href;
@@ -307,22 +313,100 @@
     try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
   }, true);
 
-  /* ---------------- the intro, once per session, on the first load ---------------- */
-  /* He set this rule himself: the first load of a session opens with the intro and
-     that intro is the one thing allowed to bring the sound on. Every load after it
-     in the same tab opens straight onto the page, and no tap can bring it back. */
-  (function introOnce() {
+  /* ---------------- the tap gate: one screen, one tap, then the intro ----------------
+     A page is not allowed to make a sound until the visitor has touched it, and
+     the intro has a sound. So the first page of a session opens on one quiet
+     screen instead of starting the title sequence into silence: his mark, a ring
+     that breathes, and the word Tap. The whole screen is the target, so there is
+     nothing to hunt for, and it is built from the intro's own colours and type so
+     it reads as the opening frame of the site rather than as a browser prompt.
+     The tap is the gesture the browser wants: the intro runs with its sound on it
+     and the portfolio uncovers at the end of it. Once tapped, neither the gate nor
+     the intro comes back in that session; a later visit goes straight in. A reader
+     who asked for less motion still taps - that is the sound's own gesture - but
+     skips the title sequence and gets the page at once. */
+  var gateOn = false, gateEl = null;
+  (function tapGate() {
+    if (STATIC) return;
     try { if (sessionStorage.getItem('pr-intro') === '1') return; } catch (e) { return; }
-    /* the mark is spent only when the intro can actually play: a device asking for
-       reduced motion, or a page without the mark, must not burn the one intro a
-       fresh session gets */
-    if (!sting || reduce) return;
-    try {
-      sessionStorage.setItem('pr-intro', '1');
-      sessionStorage.setItem('pr-sting', '1');
-    } catch (e) {}
-    window.setTimeout(function () { playSting(null, true); }, 80);
+    if (!sting) return;
+    gateOn = true;
+    var g = document.createElement('div');
+    g.className = 'gate';
+    g.setAttribute('role', 'button');
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('aria-label', 'Tap to start');
+    g.innerHTML = '<span class="gate-in"><span class="gate-ring" aria-hidden="true"></span>' +
+                  '<span class="gate-mark" aria-hidden="true">PR</span></span>' +
+                  '<span class="gate-word" aria-hidden="true">Tap</span>';
+    gateEl = g;
+    root.classList.add('pr-gate');
+    (document.body || root).appendChild(g);
+    var done = false;
+    function go() {
+      if (done) return;
+      done = true;
+      try {
+        sessionStorage.setItem('pr-intro', '1');
+        sessionStorage.setItem('pr-sting', '1');
+      } catch (e) {}
+      root.classList.remove('pr-gate');
+      gateOn = false;
+      g.classList.add('is-going');
+      if (lenis && lenis.start) { try { lenis.start(); } catch (e) {} }
+      window.setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); gateEl = null; }, reduce ? 240 : 460);
+      if (reduce) {
+        /* the tap is still what unlocks the sound, it just does not carry the
+           title sequence with it */
+        if (typeof window.PRStingSound === 'function') { try { window.PRStingSound(); } catch (e) {} }
+        return;
+      }
+      playSting(null, true);
+    }
+    g.addEventListener('click', go);
+    g.addEventListener('keydown', function (e) {
+      var k = e.key;
+      if (k === 'Enter' || k === ' ' || k === 'Spacebar') { e.preventDefault(); go(); }
+    });
   })();
+
+  /* ---------------- the intro's sound, and why it had gone quiet ----------------
+     A browser will not let a page make a sound until the visitor has touched it.
+     The intro used to open on a click, which is a gesture, so its cue sounded;
+     it now opens on the first load, where there is no gesture, so the cue was
+     built into an audio context that had been made asleep and nothing came out.
+     It waits for the touch instead. The mark plays as it always did, and the cue
+     it carries is fired by the first tap, click or key anywhere on the page - the
+     first moment the sound is allowed - so the sound arrives with the intro and
+     not as something he had to go and find. One intro, one cue, one session: the
+     listeners come off the moment it plays. */
+  var gestureSeen = false;
+  (function watchGesture() {
+    var EVENTS = ['pointerdown', 'keydown', 'touchstart', 'click'];
+    function note() {
+      gestureSeen = true;
+      EVENTS.forEach(function (ev) { window.removeEventListener(ev, note, true); });
+    }
+    EVENTS.forEach(function (ev) { window.addEventListener(ev, note, true); });
+  })();
+  var stingCueSpent = false;
+  function stingSound() {
+    if (stingCueSpent) return;
+    if (gestureSeen) {
+      stingCueSpent = true;
+      if (typeof window.PRStingSound === 'function') { try { window.PRStingSound(); } catch (e) {} }
+      return;
+    }
+    /* nothing may make a sound yet: hold the cue for the first touch */
+    var EVENTS = ['pointerdown', 'keydown', 'touchstart', 'click'];
+    function fire() {
+      EVENTS.forEach(function (ev) { window.removeEventListener(ev, fire, true); });
+      if (stingCueSpent) return;
+      stingCueSpent = true;
+      if (typeof window.PRStingSound === 'function') { try { window.PRStingSound(); } catch (e) {} }
+    }
+    EVENTS.forEach(function (ev) { window.addEventListener(ev, fire, true); });
+  }
 
   /* ---------------- hero + reveals ---------------- */
   function heroIntro() {
@@ -459,11 +543,14 @@
         deck.appendChild(ghosts);
         var rows = window.getComputedStyle(deck).gridTemplateRows;
         var t = 0;
+        /* the same beats the animations run on, kept so the page can follow them */
+        var deal = [];
         cards.forEach(function (c) { c.classList.remove('is-nudge'); });
         ORDER.forEach(function (i) {
           var c = cards[i], to = cells[i];
           var squat = SQUAT[i];
           var dur = (squat === undefined) ? DUR : LONG;
+          deal.push({ i: i, start: t, dur: dur });
           c.style.setProperty('--fx', Math.round(pile[i].x - to.x) + 'px');
           c.style.setProperty('--fy', Math.round(pile[i].y - to.y) + 'px');
           c.style.setProperty('--d', t + 'ms');
@@ -483,6 +570,7 @@
         deck.style.transition = 'height 420ms cubic-bezier(.3,.7,.25,1)';
         deck.style.height = h1 + 'px';
         deck.classList.add('is-open');
+        followRows(deal);
         /* the inline box height is only needed while it grows; if this timer
            never fires the value it leaves behind is still the correct one */
         window.setTimeout(function () {
@@ -496,6 +584,116 @@
           if (ghosts.parentNode) ghosts.parentNode.removeChild(ghosts);
         }, t + 400);
       }
+      /* ---------------- the page follows the deal ----------------
+         A tap deals ten cards out of the pile, bottom row first, and until now
+         the page stood still while they went: a card that lands below the fold
+         was dealt where nobody could see it. This walks the page along with the
+         rows as they settle. One continuous glide, one stop per row rather than
+         one per card, and it ends on the top row - card 01 lands last and that
+         row is the top of the grid - so the spread finishes with the grid's own
+         top in view. A hand on the page (a wheel, a finger, a key, a tap) takes
+         the page back at once, so nobody is ever dragged along by it, and a
+         reader who asked for less motion gets the finished grid and no movement. */
+      var followRaf = null;
+      function stopFollow() {
+        if (followRaf) { window.cancelAnimationFrame(followRaf); followRaf = null; }
+      }
+      function scrollToY(y) {
+        /* Lenis owns the scroll on this site: going round it would leave its own
+           position behind and the next tick would drag the page back */
+        if (lenis && lenis.scrollTo) { lenis.scrollTo(y, { immediate: true, force: true }); return; }
+        window.scrollTo(0, y);
+      }
+      function easeInOut(u) {
+        return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      }
+      function followRows(deal) {
+        stopFollow();
+        if (reduce || !canAnim || !seats || !deal || !deal.length) return;
+        var docTop = deck.getBoundingClientRect().top + window.scrollY;
+        var vh = window.innerHeight;
+        var navH = nav ? nav.getBoundingClientRect().height : 72;
+        /* one stop per row: the cards of a row share a top, and they land within
+           a few hundred milliseconds of each other */
+        var rowsOut = [], byTop = {};
+        deal.forEach(function (s) {
+          var seat = seats[s.i];
+          if (!seat) return;
+          var key = Math.round(seat.top);
+          var row = byTop[key];
+          if (!row) { row = byTop[key] = { top: seat.top, h: seat.h || 0, start: s.start, land: s.start + s.dur }; rowsOut.push(row); }
+          row.h = Math.max(row.h, seat.h || 0);
+          row.start = Math.min(row.start, s.start);
+          row.land = Math.max(row.land, s.start + s.dur);
+        });
+        if (!rowsOut.length) return;
+        /* Only the rows that would be out of sight are worth a move, and then the
+           least move that shows the whole row: the page is following the cards,
+           not touring the grid. The last row is the top of the grid, tucked under
+           the nav, because that is where card 01 lands last. */
+        var segs = [], yPrev = window.scrollY, tPrev = 0;
+        rowsOut.forEach(function (row, idx) {
+          var last = idx === rowsOut.length - 1;
+          var rowTop = docTop + row.top;
+          var rowH = row.h || 0;
+          var y;
+          if (last) {
+            y = rowTop - navH - 18;
+          } else {
+            var lo = rowTop + rowH + 40 - vh;      /* row fully in, at the bottom edge */
+            var hi = rowTop - navH - 40;           /* row fully in, just under the nav */
+            if (lo > hi) { lo = hi = rowTop - vh * 0.5; }
+            y = Math.min(Math.max(yPrev, lo), hi);
+            if (Math.abs(y - yPrev) < 2) return;   /* already in sight: stay still */
+          }
+          y = Math.max(0, y);
+          /* one move per row at most, never a slow creep across the whole deal,
+             and a longer way to go gets more time so it never lurches */
+          var arrive = Math.max(tPrev + 200, row.land - 90);
+          var need = Math.min(1900, Math.max(700, Math.abs(y - yPrev) * 1.9));
+          var t0 = Math.max(tPrev, arrive - need);
+          segs.push({ t0: t0, t1: arrive, y0: yPrev, y1: y });
+          tPrev = arrive;
+          yPrev = y;
+        });
+        if (!segs.length) return;
+        var end = tPrev + 160;
+        var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+        function now() { return ((window.performance && performance.now) ? performance.now() : Date.now()) - t0; }
+        function frame() {
+          followRaf = null;
+          var t = now(), y = segs[segs.length - 1].y1;
+          for (var i = 0; i < segs.length; i++) {
+            var s = segs[i];
+            if (t <= s.t0) { y = s.y0; break; }
+            if (t < s.t1) { y = s.y0 + (s.y1 - s.y0) * easeInOut((t - s.t0) / (s.t1 - s.t0)); break; }
+            y = s.y1;
+          }
+          /* the grid is still growing for the first half second, so the page's
+             own end moves under us: never ask for a position it cannot reach */
+          var max = document.documentElement.scrollHeight - window.innerHeight;
+          scrollToY(Math.max(0, Math.min(y, max > 0 ? max : 0)));
+          if (t < end) followRaf = window.requestAnimationFrame(frame);
+          else unbind();
+        }
+        function unbind() {
+          window.removeEventListener('wheel', unbind);
+          window.removeEventListener('touchstart', unbind);
+          window.removeEventListener('touchmove', unbind);
+          window.removeEventListener('keydown', unbind);
+          window.removeEventListener('pointerdown', unbind, true);
+          document.removeEventListener('visibilitychange', unbind);
+          stopFollow();
+        }
+        window.addEventListener('wheel', unbind, { passive: true });
+        window.addEventListener('touchstart', unbind, { passive: true });
+        window.addEventListener('touchmove', unbind, { passive: true });
+        window.addEventListener('keydown', unbind);
+        window.addEventListener('pointerdown', unbind, true);
+        document.addEventListener('visibilitychange', unbind);
+        followRaf = window.requestAnimationFrame(frame);
+      }
+
       deck.addEventListener('click', function (e) {
         if (deck.getAttribute('data-open')) return;
         e.preventDefault();
@@ -985,17 +1183,30 @@
 
    The blob: a soft pill that sits under the page you are on, slides to whichever
    link the pointer is on, slides and stays when a link is clicked, and goes back
-   when the pointer leaves the row. Every position is measured against the row of
-   links itself, so the nav's own padding, the gaps between links and a late font
-   cannot throw it off; a resize re-places it instead of sliding it from a stale
-   spot. The links are read fresh on every move, because the Skills item gets a
-   dropdown wrapped around it later in the page's life.
+   when the pointer leaves the row. One tween owns it, and a new move kills the
+   old one before it starts, so hovering across the row and clicking after a pause
+   both settle cleanly instead of two moves fighting over the same pixels.
+
+   It is also a switch: press anywhere on the row and pull sideways and the pill
+   comes with you; let go and it settles on the nearest item, and if it was let go
+   over an item it goes there. A press that is not clearly sideways is left alone,
+   so a phone can still scroll the page instead of dragging the nav.
+
+   One gesture, in order: a click slides the pill to that item and the page turns
+   after it has arrived. Nothing else is delayed - a link outside the row, a new
+   tab and a modified click all behave exactly as they did.
+
+   Every position is measured against the row of links itself, so the nav's own
+   padding, the gaps between links and a late font cannot throw it off; a resize
+   re-places it instead of sliding it from a stale spot. The links are read fresh
+   on every move, because the Skills item gets a dropdown wrapped around it later
+   in the page's life.
 
    The entrance: the links arrive one after another on the first page of a visit,
    left to right, and the blob settles in after them. It does not run again when
    the page arrived from another page of this site (the cover is already up), and
    a page restored from the browser cache is left exactly as it was. Under
-   reduced motion neither happens: the links are simply there. */
+   reduced motion none of it happens: the links are simply there. */
 (function () {
   var row = document.querySelector('.nav-links');
   if (!row) return;
@@ -1007,7 +1218,9 @@
   blob.setAttribute('aria-hidden', 'true');
   row.insertBefore(blob, row.firstChild);
 
-  var hovered = null, shown = false, ready = false;
+  var hovered = null, shown = false, ready = false, tween = null;
+  var PILL = .4;          /* the pill's own travel time */
+  var TURN = 380;         /* the page turns just after it, never later */
 
   /* every nav link, in order, without the ones inside the Skills dropdown */
   function slots() {
@@ -1026,27 +1239,31 @@
     return null;
   }
 
-  /* the pill is a little wider and a little taller than the word it sits under */
-  /* measured against the row's own box rather than offsetLeft, because the
-     Skills item sits inside a wrapper of its own and reports its offsets against
-     that wrapper, not against the row */
+  /* the pill is a little wider and a little taller than the word it sits under,
+     and it is measured against the row's own box rather than offsetLeft, because
+     the Skills item sits inside a wrapper of its own */
   function geo(link) {
     var r = row.getBoundingClientRect(), l = link.getBoundingClientRect();
     return { x: l.left - r.left - 8, y: l.top - r.top - 4,
              w: l.width + 16, h: l.height + 8 };
   }
-  function apply(g) {
-    if (window.gsap) { window.gsap.set(blob, { x: g.x, y: g.y, width: g.w, height: g.h }); return; }
-    blob.style.transform = 'translate(' + g.x + 'px,' + g.y + 'px)';
-    blob.style.width = g.w + 'px';
-    blob.style.height = g.h + 'px';
+  function apply(g, animate) {
+    if (!window.gsap) {
+      blob.style.transform = 'translate(' + g.x + 'px,' + g.y + 'px)';
+      blob.style.width = g.w + 'px';
+      blob.style.height = g.h + 'px';
+      return;
+    }
+    if (tween) { tween.kill(); tween = null; }
+    if (!animate) { window.gsap.set(blob, { x: g.x, y: g.y, width: g.w, height: g.h }); return; }
+    tween = window.gsap.to(blob, { x: g.x, y: g.y, width: g.w, height: g.h,
+      duration: PILL, ease: 'power2.out',
+      onComplete: function () { tween = null; } });
   }
   function hide() { blob.classList.remove('is-on'); shown = false; }
   function show(link, animate) {
     if (!link || reduce.matches || !row.offsetWidth) { hide(); return; }
-    var g = geo(link);
-    if (!shown || !animate || !window.gsap) apply(g);
-    else window.gsap.to(blob, { x: g.x, y: g.y, width: g.w, height: g.h, duration: .4, ease: 'power2.out' });
+    apply(geo(link), !!animate && shown);
     blob.classList.add('is-on');
     shown = true;
   }
@@ -1068,12 +1285,13 @@
     return a;
   }
   row.addEventListener('pointerover', function (e) {
+    if (drag && drag.active) return;
     var a = linkIn(e.target);
     if (!a || a === hovered) return;
     hovered = a;
     show(a, true);
   });
-  row.addEventListener('pointerleave', function () { hovered = null; rest(true); });
+  row.addEventListener('pointerleave', function () { if (drag && drag.active) return; hovered = null; rest(true); });
   row.addEventListener('focusin', function (e) {
     var a = linkIn(e.target);
     if (a) { hovered = a; show(a, true); }
@@ -1081,13 +1299,113 @@
   row.addEventListener('focusout', function (e) {
     if (!row.contains(e.relatedTarget)) { hovered = null; rest(true); }
   });
-  /* the click is the one that has to stick: it slides the pill onto the item and
-     leaves it there while the next page takes over */
+
+  /* ---------------- the drag ---------------- */
+  var drag = null, swallowClick = false;
+
+  function rowBox() { return row.getBoundingClientRect(); }
+  function pillNow() {
+    var b = blob.getBoundingClientRect(), r = rowBox();
+    return { x: b.left - r.left, y: b.top - r.top, w: b.width, h: b.height };
+  }
+  function nearestLink(clientX) {
+    var all = slots(), best = null, bestD = Infinity;
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      var d = Math.abs(clientX - (r.left + r.width / 2));
+      if (d < bestD) { bestD = d; best = all[i]; }
+    }
+    return best;
+  }
+  function linkUnder(clientX, clientY) {
+    var all = slots();
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      if (clientX >= r.left - 8 && clientX <= r.right + 8 && clientY >= r.top - 10 && clientY <= r.bottom + 10) return all[i];
+    }
+    return null;
+  }
+  function movePill(x, y) {
+    if (window.gsap) { window.gsap.set(blob, { x: x, y: y }); return; }
+    blob.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  }
+  row.addEventListener('pointerdown', function (e) {
+    if (reduce.matches || !row.offsetWidth) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, geo: null };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.active) {
+      /* clearly sideways or nothing at all: a vertical pull belongs to the page */
+      if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+      if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      drag.active = true;
+      var startLink = hovered || currentPage() || slots()[0];
+      drag.geo = startLink ? geo(startLink) : pillNow();
+      if (tween) { tween.kill(); tween = null; }
+      if (window.gsap) window.gsap.set(blob, drag.geo);
+      blob.classList.add('is-on');
+      shown = true;
+      row.classList.add('is-drag');
+    }
+    var r = rowBox(), w = drag.geo.w;
+    var x = Math.min(Math.max(e.clientX - r.left - w / 2, 0), Math.max(0, r.width - w));
+    movePill(x, drag.geo.y);
+  }, { passive: true });
+  function endDrag(e, cancelled) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var was = drag.active, px = e ? e.clientX : 0, py = e ? e.clientY : 0;
+    drag = null;
+    row.classList.remove('is-drag');
+    if (!was) return;
+    /* the click that follows a drag is the drag's, not a navigation */
+    swallowClick = true;
+    window.setTimeout(function () { swallowClick = false; }, 460);
+    if (cancelled) { rest(true); return; }
+    var nearest = nearestLink(px);
+    var under = linkUnder(px, py);
+    if (nearest) {
+      hovered = nearest;
+      apply(geo(nearest), true);
+    }
+    /* let go over an item: that item, and the page turns once the pill is there */
+    if (under) turnTo(under);
+  }
+  window.addEventListener('pointerup', function (e) { endDrag(e, false); });
+  window.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+
+  /* ---------------- one gesture: the pill, then the page ---------------- */
+  function samePage(link) {
+    var url;
+    try { url = new URL(link.href, location.href); } catch (err) { return true; }
+    return url.pathname === location.pathname && url.search === location.search;
+  }
+  function turnTo(link) {
+    var href = link.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|https?:)/i.test(href)) return;
+    if (samePage(link)) return;
+    window.setTimeout(function () {
+      if (typeof window.__prLeave === 'function') { window.__prLeave(href); return; }
+      window.location.href = href;
+    }, TURN);
+  }
   row.addEventListener('click', function (e) {
+    if (swallowClick) { e.preventDefault(); e.stopPropagation(); return; }
     var a = linkIn(e.target);
     if (!a) return;
     hovered = a;
     show(a, true);
+    if (e.defaultPrevented) return;                       /* the sting already claimed it */
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || a.target === '_blank') return;
+    if (a.hasAttribute('download')) return;
+    var href = a.getAttribute('href') || '';
+    if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|https?:)/i.test(href)) return;
+    if (samePage(a) || reduce.matches) return;            /* nothing to wait for */
+    e.preventDefault();
+    e.stopPropagation();
+    turnTo(a);
   });
 
   window.addEventListener('resize', resnap);

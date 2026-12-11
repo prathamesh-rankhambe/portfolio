@@ -36,12 +36,15 @@
   btn.innerHTML = '<span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i></span>';
   btn.title = 'Sound off';
   btn.setAttribute('aria-label', 'Sound off, click for sound');
-  document.body.appendChild(btn);
 
+  /* No control on the page any more. He does not want a sound switch to find:
+     the one sound the site makes is the intro's own cue, and it is fired by his
+     first touch rather than by a button. The button and its hint stay in memory
+     so the state code below has something to hold, but neither is ever put on
+     the page, so nothing can be clicked and nothing can cover a word. */
   var hint = document.createElement('span');
   hint.className = 'snd-hint';
   hint.textContent = 'Tap for sound';
-  document.body.appendChild(hint);
 
   /* ---------- state ---------- */
   var ctx = null, master = null, comp = null, pad = null;
@@ -267,9 +270,6 @@
     window.addEventListener('keydown', kick);
     startMusic();
   }
-  var deliberate = false;
-  try { deliberate = sessionStorage.getItem('pr-sound') === '1'; } catch (e) { deliberate = false; }
-  if (deliberate) restoreOn();
 
   /* while the page is moving the control steps back, so it never reads as
      sitting on top of the line you are reading */
@@ -327,10 +327,13 @@
     tapHaptic(18);
     if (audio && on && !musicFailed) fadeMusic(MUSIC_DUCK, 300);
     window.setTimeout(function () { if (on && audio && !musicFailed) fadeMusic(MUSIC_VOL, 1100); }, 2400);
-    /* a muted bed may never have created the audio context: the click that
-       fired the intro is a gesture, so build it now and play */
-    if (!ctx) { try { ensureAudio(); } catch (e) {} }
+    /* The cue is fired by the visitor's first touch, which is the one moment a
+       browser lets a page make a sound. Build the context there if the bed never
+       built one, and wake it if it was made asleep; the cue has its own output,
+       so it is audible whether the bed was ever on or not. */
+    if (!ctx) { try { buildCtx(); } catch (e) {} }
     if (!ctx) return;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
     /* its own output, not the bed's master: audible whether the bed is on or off */
     var out = ctx.createGain();
     out.gain.value = 0.9;
@@ -358,17 +361,9 @@
 
   /* let a page say "sound is on" without touching the audio */
   window.PRSoundOn = function () { return on; };
-  /* the intro is the one thing allowed to bring the bed back: when a deliberate
-     intro finishes, the bed comes on. Nothing else does this, and a refresh never will. */
-  window.PRStingDone = function () {
-    try { sessionStorage.setItem('pr-bed', '1'); } catch (e) {}
-    if (!on) restoreOn();
-  };
-
-  /* the intro finished on the page before this one: the bed comes on here too */
-  if (introBedWanted()) {
-    clearIntroBed();
-    remember(true);
-    if (!on) restoreOn();
-  }
+  /* The intro is over. It no longer brings the bed on behind it: with no control
+     on the page there would be no way to stop a music bed, and a visitor who
+     never asked for music would be stuck with it. The site keeps one sound, the
+     intro's own cue, and it plays once. */
+  window.PRStingDone = function () {};
 })();

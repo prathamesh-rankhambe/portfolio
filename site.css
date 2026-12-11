@@ -1100,3 +1100,43 @@ main,footer{position:relative;z-index:1;}
   color:var(--ink);text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:3px;
   transition:opacity .4s var(--ease);}
 .recog-link:hover{opacity:.65;}
+
+/* ---------- the tap gate: one screen, one tap, then the intro ---------- */
+/* The first page of a session opens here, because a page may not make a sound
+   until it has been touched and the intro has a sound to make. The whole screen
+   is the target: no button to hunt for, and nothing that reads as a browser
+   prompt. Colours and type are the intro's own, so it opens the site rather than
+   interrupting it. */
+.gate{position:fixed;inset:0;z-index:380;display:grid;place-items:center;align-content:center;
+  background:#0A0908;cursor:pointer;overflow:hidden;touch-action:none;overscroll-behavior:none;
+  -webkit-tap-highlight-color:transparent;
+  transition:opacity .42s var(--ease),filter .42s var(--ease);}
+html.pr-gate,html.pr-gate body{overflow:hidden;}
+.gate::before{content:'';position:absolute;width:min(64vw,620px);aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,107,53,.20),rgba(255,107,53,0) 62%);
+  animation:gateGlow 2.8s ease-in-out infinite alternate;}
+.gate-in{position:relative;display:grid;place-items:center;}
+.gate-ring{position:absolute;width:clamp(104px,23vw,140px);height:clamp(104px,23vw,140px);border-radius:50%;
+  border:1px solid rgba(255,181,107,.24);animation:gateRing 2.6s cubic-bezier(.65,0,.35,1) infinite;}
+.gate-mark{position:relative;font:700 clamp(34px,7vw,52px)/1 'Space Grotesk',sans-serif;letter-spacing:-.06em;
+  background-image:linear-gradient(115deg,#FF6B35 0%,#FF8A4C 48%,#FFB56B 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.gate-word{position:absolute;left:50%;transform:translateX(-50%);
+  margin-top:clamp(150px,30vw,190px);font:600 10.5px/1 'Space Grotesk',sans-serif;
+  letter-spacing:.34em;text-transform:uppercase;color:#8D8478;animation:gateWord 2.8s ease-in-out infinite;}
+@keyframes gateGlow{from{opacity:.7;transform:scale(.95);}to{opacity:1;transform:scale(1.05);}}
+@keyframes gateRing{0%{opacity:.5;transform:scale(.9);}70%{opacity:0;transform:scale(1.4);}100%{opacity:0;transform:scale(1.4);}}
+@keyframes gateWord{0%,100%{opacity:.4;}50%{opacity:1;}}
+.gate.is-going{opacity:0;filter:blur(6px);pointer-events:none;}
+.gate:focus-visible{outline:1px solid rgba(255,181,107,.55);outline-offset:-7px;}
+@media (prefers-reduced-motion: reduce){
+  .gate::before,.gate-ring,.gate-word{animation:none;}
+  .gate{transition:opacity .2s linear;}
+}
+
+/* ---------- the nav pill is a switch, not a decoration ---------- */
+/* The row owns the gesture, so a sideways pull moves the pill and a pull that is
+   not clearly sideways stays with the page. */
+.nav-links{touch-action:pan-y;}
+.nav-links.is-drag{cursor:grabbing;}
+.nav-links.is-drag .nav-blob{opacity:1;box-shadow:0 12px 26px -16px rgba(0,0,0,.9);}
