@@ -1451,3 +1451,340 @@
      wrapper, the theme pill and a phone that has just been turned all move it */
   [200, 700, 1600, 2600].forEach(function (t) { window.setTimeout(resnap, t); });
 })();
+
+/* ============================================================================
+   DESKTOP PASS, PART TWO  -  lightbox, arrival beat, motion pass.
+
+   One IIFE, appended after the site's own motion layer. It reads the same two
+   switches that layer reads: `?static` in the query string, and the system's
+   Reduce Motion setting. Under either, every movement here is skipped and the
+   page is left exactly as it paints; the lightbox still works, it just opens
+   without a zoom.
+
+   The motion patterns are the ready-made ones, not invented here:
+     - Magnetic Button      (demos.gsap.com)  -> .btn, .resume-btn, .pill
+     - MacOS Dock Effect    (demos.gsap.com)  -> the nav links
+     - Scrubbed bento gallery (demos.gsap.com) -> the campaign gallery
+   The demo pages are client-rendered, so these are written to the pattern in
+   the site's own code rather than lifted from the demos.
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  var root = document.documentElement;
+  var STATIC = /[?&]static\b/.test(location.search);
+  var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var reduce = STATIC || reduceMQ.matches;
+  var gsap = window.gsap, ST = window.ScrollTrigger;
+  var canAnim = !!gsap && !reduce;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ==========================================================================
+     1. LIGHTBOX
+     Every image that is a piece of work opens larger. An image inside a link
+     is left alone: that click already means something.
+     ========================================================================== */
+  var lb, lbImg, lbCap, lbClose, lastFocus = null, lbOpen = false;
+
+  function build() {
+    if (lb) return;
+    lb = document.createElement('div');
+    lb.className = 'lb';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.setAttribute('aria-label', 'Image, larger');
+    lb.innerHTML =
+      '<figure class="lb-fig">' +
+        '<img class="lb-img" alt="">' +
+        '<figcaption class="lb-cap"></figcaption>' +
+      '</figure>' +
+      '<button class="lb-x" type="button" aria-label="Close the larger image">&#215;</button>' +
+      '<span class="lb-hint">Esc or click outside to close</span>';
+    document.body.appendChild(lb);
+    lbImg = lb.querySelector('.lb-img');
+    lbCap = lb.querySelector('.lb-cap');
+    lbClose = lb.querySelector('.lb-x');
+
+    lbClose.addEventListener('click', close);
+    lb.addEventListener('click', function (e) {
+      /* a click on the scrim closes; a click on the picture never does */
+      if (e.target === lb) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!lbOpen) return;
+      if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(); }
+      if (e.key === 'Tab') {
+        /* one control in here: keep focus on it */
+        e.preventDefault(); lbClose.focus();
+      }
+    });
+  }
+
+  function captionFor(img) {
+    var fig = img.closest('figure');
+    var cap = fig && fig.querySelector('figcaption');
+    var text = '';
+    if (cap) {
+      /* the caption is two lines - the piece, then where it ran - so read the
+         lines separately and join them, instead of running them together */
+      var bits = [].slice.call(cap.children).map(function (c) {
+        return c.textContent.replace(/\s+/g, ' ').trim();
+      }).filter(Boolean);
+      text = bits.length ? bits.join('  ·  ') : cap.textContent.replace(/\s+/g, ' ').trim();
+    }
+    if (!text) text = img.getAttribute('alt') || '';
+    return text;
+  }
+
+  function open(img) {
+    build();
+    var src = img.currentSrc || img.src;
+    if (!src) return;
+    lastFocus = img;
+    lbImg.src = src;
+    lbImg.alt = img.getAttribute('alt') || '';
+    lbCap.textContent = captionFor(img);
+    lb.classList.add('is-on');
+    lbOpen = true;
+    document.body.classList.add('lb-lock');
+    if (window.__lenis && window.__lenis.stop) { try { window.__lenis.stop(); } catch (e) {} }
+    lbClose.focus({ preventScroll: true });
+    if (canAnim) {
+      gsap.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .22, ease: 'power1.out' });
+      gsap.fromTo(lbImg, { scale: .94, y: 10 }, { scale: 1, y: 0, duration: .42, ease: 'expo.out' });
+    }
+  }
+
+  function close() {
+    if (!lbOpen) return;
+    lbOpen = false;
+    lb.classList.remove('is-on');
+    document.body.classList.remove('lb-lock');
+    if (window.__lenis && window.__lenis.start) { try { window.__lenis.start(); } catch (e) {} }
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    lastFocus = null;
+  }
+
+  function eligible(img) {
+    if (!img || !img.tagName || img.tagName !== 'IMG') return false;
+    if (img.closest('.lb, .nav, .menu, .deck, .sting, .corner-portrait, .portrait-ring')) return false;
+    if (img.closest('a')) return false;                 /* an existing link stays a link */
+    if (img.closest('.foot, .skill-row, .resume-hero')) return false;
+    if (img.getAttribute('aria-hidden') === 'true') return false;
+    if (img.naturalWidth && img.naturalWidth < 160) return false;
+    return true;
+  }
+
+  function markAll() {
+    var imgs = document.images;
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      if (!eligible(img)) continue;
+      var host = img.closest('.piece-media, .gal-item, figure') || img.parentElement;
+      if (host && !host.classList.contains('lb-open')) host.classList.add('lb-open');
+      if (!img.hasAttribute('tabindex')) {
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', 'Open this image larger: ' + (img.getAttribute('alt') || 'image'));
+      }
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var img = e.target.closest ? e.target.closest('img') : null;
+    if (!img || !eligible(img)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    open(img);
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (lbOpen) return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var img = document.activeElement;
+    if (!img || img.tagName !== 'IMG' || !eligible(img)) return;
+    e.preventDefault();
+    open(img);
+  });
+
+  if (document.readyState === 'complete') markAll();
+  else window.addEventListener('load', markAll);
+
+  /* ==========================================================================
+     2. ARRIVAL BEAT
+     A short mark that plays as the page resolves out of the cover: an accent
+     rule that draws across the top and the page's own name, then both leave.
+     The variant is fixed per page, so each page arrives in its own way.
+     ========================================================================== */
+  function arrivalLabel() {
+    var crumb = document.querySelector('.crumb');
+    if (crumb) {
+      var parts = crumb.textContent.split('/');
+      var last = (parts[parts.length - 1] || '').trim();
+      if (last) return last;
+    }
+    var t = (document.title || '').split(/[—-]/)[0];
+    return t.trim();
+  }
+
+  function beat() {
+    if (!canAnim) return;
+    var label = arrivalLabel();
+    if (!label) return;
+    var key = location.pathname.replace(/[^a-z0-9]/gi, '') || 'home';
+    var v = 0;
+    for (var i = 0; i < key.length; i++) v = (v * 31 + key.charCodeAt(i)) % 3;
+
+    var el = document.createElement('div');
+    el.className = 'arrive';
+    el.setAttribute('data-v', v);
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="arrive-in"><i></i><span></span></div>';
+    el.querySelector('span').textContent = label;
+    document.body.appendChild(el);
+
+    var rule = el.querySelector('i'), word = el.querySelector('span');
+    var tl = gsap.timeline({ onComplete: function () { if (el.parentNode) el.parentNode.removeChild(el); } });
+    tl.to(rule, { scaleX: 1, duration: .5, ease: 'power2.inOut' }, 0)
+      .to(word, { opacity: 1, duration: .3, ease: 'power2.out' }, .1)
+      .to(word, { opacity: 0, duration: .28, ease: 'power1.in' }, .66)
+      .to(rule, { opacity: 0, duration: .42, ease: 'power1.in' }, .7);
+  }
+
+  function whenSettled(fn) {
+    var fired = false;
+    function once() { if (!fired) { fired = true; fn(); } }
+    var arriving = root.classList.contains('pr-arrive') ||
+                   root.classList.contains('pr-resolve') ||
+                   root.classList.contains('pr-cover-on');
+    if (!arriving) { window.setTimeout(once, 140); return; }
+    var mo = new MutationObserver(function () {
+      if (root.classList.contains('pr-settle') || !root.classList.contains('pr-arrive')) {
+        mo.disconnect();
+        window.setTimeout(once, 120);
+      }
+    });
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+    window.setTimeout(function () { mo.disconnect(); once(); }, 1800);
+  }
+
+  if (!reduce) {
+    if (document.readyState === 'complete') whenSettled(beat);
+    else window.addEventListener('load', function () { whenSettled(beat); });
+  }
+
+  /* ==========================================================================
+     3. THE QUIET LIGHT IN A WIDE SECTION
+     The space either side of a section is deliberate, so something lives in
+     it: a soft ember that drifts a little as the section passes. It is not a
+     shape over the content - it sits behind it, under the text.
+     ========================================================================== */
+  function ambient() {
+    var secs = document.querySelectorAll('main > .sec');
+    for (var i = 0; i < secs.length; i++) {
+      var sec = secs[i];
+      if (sec.classList.contains('cta') || sec.querySelector('.sec-amb')) continue;
+      if (sec.classList.contains('hello-sec')) continue;
+      var orb = document.createElement('i');
+      orb.className = 'sec-amb' + (i % 2 ? ' alt' : '');
+      orb.setAttribute('aria-hidden', 'true');
+      sec.appendChild(orb);
+      if (canAnim && ST) {
+        gsap.fromTo(orb, { yPercent: -7 }, {
+          yPercent: 7, ease: 'none',
+          scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true }
+        });
+      }
+    }
+  }
+
+  /* ==========================================================================
+     4. MAGNETIC BUTTON  (demos.gsap.com)
+     The button leans a few pixels toward the pointer and lets go when it
+     leaves. Nothing moves unless there is a real pointer.
+     ========================================================================== */
+  function magnetic() {
+    if (!canAnim || !fine) return;
+    var els = document.querySelectorAll('.btn, .resume-btn, .pill');
+    for (var i = 0; i < els.length; i++) {
+      (function (el) {
+        var strength = 0.28, max = 9;
+        var xTo = gsap.quickTo(el, 'x', { duration: .45, ease: 'power3.out' });
+        var yTo = gsap.quickTo(el, 'y', { duration: .45, ease: 'power3.out' });
+        el.addEventListener('pointermove', function (e) {
+          var r = el.getBoundingClientRect();
+          var dx = (e.clientX - (r.left + r.width / 2)) * strength;
+          var dy = (e.clientY - (r.top + r.height / 2)) * strength;
+          xTo(Math.max(-max, Math.min(max, dx)));
+          yTo(Math.max(-max, Math.min(max, dy)));
+        });
+        el.addEventListener('pointerleave', function () { xTo(0); yTo(0); });
+      })(els[i]);
+    }
+  }
+
+  /* ==========================================================================
+     5. DOCK  (MacOS Dock Effect, demos.gsap.com)
+     The nav links grow a touch as the pointer passes over them, the way a
+     dock does, and settle back when it leaves the row.
+     ========================================================================== */
+  function dock() {
+    if (!canAnim || !fine) return;
+    var row = document.querySelector('.nav-links');
+    if (!row) return;
+    var links = [].slice.call(row.querySelectorAll('a'));
+    if (!links.length) return;
+    var setters = links.map(function (a) {
+      return gsap.quickTo(a, 'scale', { duration: .3, ease: 'power2.out' });
+    });
+    links.forEach(function (a) { a.style.transformOrigin = '50% 100%'; });
+    row.addEventListener('pointermove', function (e) {
+      links.forEach(function (a, i) {
+        var r = a.getBoundingClientRect();
+        var d = Math.abs(e.clientX - (r.left + r.width / 2));
+        var s = 1 + 0.1 * Math.exp(-d / 110);
+        setters[i](s);
+      });
+    });
+    row.addEventListener('pointerleave', function () {
+      setters.forEach(function (s) { s(1); });
+    });
+  }
+
+  /* ==========================================================================
+     6. SCRUBBED GALLERY  (Scrubbed bento gallery, demos.gsap.com)
+     The campaign creatives settle as the page scrolls past them, so the row
+     reads as one moving surface rather than eleven stills.
+     ========================================================================== */
+  function scrubGallery() {
+    if (!canAnim || !ST) return;
+    var items = document.querySelectorAll('.gal-item');
+    if (!items.length) return;
+    for (var i = 0; i < items.length; i++) {
+      var img = items[i].querySelector('img');
+      if (!img) continue;
+      gsap.fromTo(img, { scale: 1.08 }, {
+        scale: 1, ease: 'none',
+        scrollTrigger: { trigger: items[i], start: 'top bottom', end: 'center center', scrub: .6 }
+      });
+    }
+  }
+
+  function start() {
+    ambient();
+    magnetic();
+    dock();
+    scrubGallery();
+    if (ST) ST.refresh();
+  }
+
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+
+  /* a resize can change which layout is in force: put the ambience back */
+  var rt;
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { if (ST) ST.refresh(); }, 220);
+  });
+})();
