@@ -588,55 +588,96 @@
   }
 })();
 
-/* a row that walks itself, slowly, and loops back round. Each row says which way
-   it walks with data-walk="left|right", so two rows on one page never feel like
-   the same widget twice. A touch, a drag, a wheel or a key stops it, and a few
-   seconds without a hand on it starts it again in its own direction. It never
-   moves while the tab is hidden and never at all when the reader asked for less
-   motion. */
+/* a row that drifts: it moves all the time, slowly enough to read, and never
+   stops on its own. One extra copy of the cards makes the wrap a seam you cannot
+   see. A hand on it stops it and letting go starts it again at the same slow
+   speed; the pill stops it for good until it is pressed again. Each row says
+   which way it drifts with data-walk="left|right". It rests while the tab is
+   hidden and never moves at all when the reader asked for less motion. */
 (function () {
   var rows = document.querySelectorAll('[data-walk]');
   if (!rows.length) return;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var STEP_MS = 4600, IDLE_MS = 6000;
+  var SPEED = 20;      /* px per second: a card every 15-20s, so it reads while it moves */
+  var IDLE_MS = 1600;  /* a hand off it for this long and it picks up again */
 
   function init(row) {
     var dir = row.getAttribute('data-walk') === 'right' ? -1 : 1;
     var scope = row.closest('.sec') || row.parentNode;
     var btn = scope.querySelector('.gal-toggle');
-    var timer = null, idle = null, off = false;
+    var off = false, raf = null, idle = null, last = 0, setW = 0;
 
-    function gap() {
-      var g = parseFloat(window.getComputedStyle(row).columnGap || '0');
-      return isNaN(g) ? 14 : g;
+    /* one extra copy, hidden from screen readers and out of the tab order, so the
+       row can wrap with no gap and no visible jump */
+    if (!row.hasAttribute('data-doubled')) {
+      var originals = [].slice.call(row.children);
+      originals.forEach(function (el) {
+        var c = el.cloneNode(true);
+        c.setAttribute('aria-hidden', 'true');
+        var f = c.querySelectorAll('a, button');
+        for (var i = 0; i < f.length; i++) { f[i].tabIndex = -1; }
+        row.appendChild(c);
+      });
+      row.setAttribute('data-doubled', String(originals.length));
     }
-    function stepWidth() {
-      var card = row.querySelector('.gal-item');
-      return card ? card.getBoundingClientRect().width + gap() : row.clientWidth;
+    var count = parseInt(row.getAttribute('data-doubled'), 10) || 0;
+
+    function measure() {
+      if (!count || row.children.length < count + 1) return;
+      var d = row.children[count].offsetLeft - row.children[0].offsetLeft;
+      if (d > 0) setW = d;
     }
-    function atEnd() { return row.scrollLeft >= row.scrollWidth - row.clientWidth - 12; }
-    function atStart() { return row.scrollLeft <= 12; }
-    function advance() {
-      if (off || document.hidden || reduce.matches) return;
-      var next;
-      if (dir > 0) { next = atEnd() ? 0 : row.scrollLeft + stepWidth(); }
-      else { next = atStart() ? row.scrollWidth - row.clientWidth : row.scrollLeft - stepWidth(); }
-      try { row.scrollTo({ left: next, behavior: 'smooth' }); } catch (e) { row.scrollLeft = next; }
+    function frame(ts) {
+      raf = null;
+      if (off || document.hidden || reduce.matches) { last = 0; return; }
+      if (!setW) measure();
+      if (!last) last = ts;
+      var dt = Math.min(0.05, (ts - last) / 1000);
+      last = ts;
+      if (setW > 0) {
+        var x = row.scrollLeft + dir * SPEED * dt;
+        if (dir > 0 && x >= setW) x -= setW;
+        if (dir < 0 && x <= 0) x += setW;
+        row.scrollLeft = x;
+      }
+      raf = window.requestAnimationFrame(frame);
     }
-    function stop() { if (timer) { window.clearInterval(timer); timer = null; } }
-    function run() { stop(); if (off || reduce.matches) return; timer = window.setInterval(advance, STEP_MS); }
-    function taken() { stop(); window.clearTimeout(idle); idle = window.setTimeout(run, IDLE_MS); }
+    function start() {
+      if (raf || off || reduce.matches) return;
+      measure();
+      if (dir < 0 && setW > 0 && row.scrollLeft < 1) row.scrollLeft = setW;
+      row.style.scrollSnapType = 'none';
+      last = 0;
+      raf = window.requestAnimationFrame(frame);
+    }
+    function stop() {
+      if (raf) { window.cancelAnimationFrame(raf); raf = null; }
+      last = 0;
+      row.style.scrollSnapType = '';
+    }
+    function hold() { stop(); window.clearTimeout(idle); }
+    function release() { window.clearTimeout(idle); idle = window.setTimeout(start, IDLE_MS); }
 
     ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) {
-      row.addEventListener(ev, taken, { passive: true });
+      row.addEventListener(ev, hold, { passive: true });
     });
-    row.addEventListener('mouseenter', stop);
-    row.addEventListener('mouseleave', function () { if (!off) run(); });
+    ['pointerup', 'pointercancel', 'touchend', 'mouseleave', 'blur'].forEach(function (ev) {
+      row.addEventListener(ev, release, { passive: true });
+    });
+    row.addEventListener('mouseenter', hold);
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { stop(); } else if (!off) { run(); }
+      if (document.hidden) { hold(); } else if (!off) { release(); }
     });
     if (reduce.addEventListener) {
-      reduce.addEventListener('change', function () { if (reduce.matches) { stop(); } else { run(); } });
+      reduce.addEventListener('change', function () {
+        if (reduce.matches) { hold(); } else if (!off) { release(); }
+      });
+    }
+    window.addEventListener('resize', measure);
+    window.addEventListener('load', measure);
+    var imgs = row.querySelectorAll('img');
+    for (var k = 0; k < imgs.length; k++) {
+      if (!imgs[k].complete) imgs[k].addEventListener('load', measure);
     }
     if (btn) {
       btn.addEventListener('click', function () {
@@ -644,10 +685,10 @@
         btn.setAttribute('aria-pressed', off ? 'true' : 'false');
         btn.textContent = off ? 'Play' : 'Pause';
         btn.setAttribute('aria-label', (off ? 'Play' : 'Pause') + ' the row');
-        if (off) { stop(); window.clearTimeout(idle); } else { taken(); }
+        if (off) { hold(); } else { start(); }
       });
     }
-    if (!reduce.matches) window.setTimeout(run, 2200);
+    if (!reduce.matches) window.setTimeout(start, 900);
   }
 
   rows.forEach(init);
