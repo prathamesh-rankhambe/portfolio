@@ -372,7 +372,15 @@
             hint.classList.remove('is-swap');
           }, 200);
         }
-        var first = cards.map(function (c) { return c.getBoundingClientRect(); });
+        /* measure where each card really sits in the stack: a rotated card's
+           bounding box is not its own corner, so the start point has to be the
+           centre, and the rotation has to come along, or the card sets off
+           sideways before it heads for its slot */
+        var first = cards.map(function (c) {
+          var r = c.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2,
+                   rot: (window.getComputedStyle(c).getPropertyValue('--sr') || '0deg').trim() };
+        });
         var h0 = deck.getBoundingClientRect().height;
         deck.classList.remove('is-stacked');
         var last = cards.map(function (c) { return c.getBoundingClientRect(); });
@@ -383,11 +391,12 @@
         deck.style.transition = 'height ' + DUR + 'ms ' + EASE;
         deck.style.height = h1 + 'px';
         cards.forEach(function (c, i) {
-          var dx = first[i].left - last[i].left;
-          var dy = first[i].top - last[i].top;
+          var lr = last[i];
+          var dx = first[i].x - (lr.left + lr.width / 2);
+          var dy = first[i].y - (lr.top + lr.height / 2);
           c.style.transition = 'none';
-          c.style.transformOrigin = 'top left';
-          c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+          c.style.transformOrigin = '50% 50%';
+          c.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + first[i].rot + ')';
           c.style.zIndex = '';
         });
         void deck.offsetWidth;
