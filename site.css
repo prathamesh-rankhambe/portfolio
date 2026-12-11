@@ -313,7 +313,7 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 /* ---------- the deck: ten cards fanned like a hand ---------- */
 .deck{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.4vw,22px);
   --gap:clamp(12px,2.4vw,22px);margin-top:clamp(20px,3.4vh,34px);}
-.deck-card{-webkit-tap-highlight-color:rgba(255,122,66,.16);display:grid;gap:10px;align-content:start;padding:0 0 14px;border:1px solid var(--card-edge);
+.deck-card{-webkit-tap-highlight-color:rgba(255,122,66,.16);display:grid;position:relative;z-index:1;gap:10px;align-content:start;padding:0 0 14px;border:1px solid var(--card-edge);
   border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg-card);
   transition:transform .35s cubic-bezier(.2,.75,.2,1),box-shadow .3s,border-color .3s;}
 .deck-card .deck-media{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--bg-soft);}
@@ -362,6 +362,18 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 }
 .deck-card.is-nudge{animation:deckNudge 1s cubic-bezier(.3,.7,.3,1) 1;}
 @media (prefers-reduced-motion:reduce){.deck-card.is-nudge{animation:none;}}
+
+
+/* light spilling from under the deck, so the cards read as objects on a surface */
+.deck{isolation:isolate;}
+.deck::before{content:'';position:absolute;left:50%;bottom:-4%;width:min(76%,420px);height:64%;
+  transform:translateX(-50%);z-index:0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(60% 60% at 50% 62%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 72%);
+  filter:blur(38px);opacity:.62;transition:opacity .5s;}
+.deck[data-open]::before{opacity:.3;}
+[data-theme="light"] .deck::before{opacity:.34;}
+[data-theme="light"] .deck[data-open]::before{opacity:.2;}
+@media (prefers-reduced-motion:reduce){.deck::before{transition:none;}}
 
 /* ---------- skills index ---------- */
 .skill-rows{border-top:1px solid var(--line);}
