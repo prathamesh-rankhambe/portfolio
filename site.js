@@ -608,16 +608,26 @@
     var off = false, raf = null, idle = null, last = 0, setW = 0;
 
     /* one extra copy, hidden from screen readers and out of the tab order, so the
-       row can wrap with no gap and no visible jump */
+       row can wrap with no gap and no visible jump. A row drifting rightwards
+       carries its copy in front, so the cards it starts on are the real ones. */
     if (!row.hasAttribute('data-doubled')) {
       var originals = [].slice.call(row.children);
+      var frag = document.createDocumentFragment();
       originals.forEach(function (el) {
         var c = el.cloneNode(true);
         c.setAttribute('aria-hidden', 'true');
+        c.removeAttribute('data-reveal');
+        c.removeAttribute('data-parallax');
+        var inner = c.querySelectorAll('[data-reveal], [data-parallax]');
+        for (var j = 0; j < inner.length; j++) {
+          inner[j].removeAttribute('data-reveal');
+          inner[j].removeAttribute('data-parallax');
+        }
         var f = c.querySelectorAll('a, button');
         for (var i = 0; i < f.length; i++) { f[i].tabIndex = -1; }
-        row.appendChild(c);
+        frag.appendChild(c);
       });
+      if (dir < 0) { row.insertBefore(frag, row.firstChild); } else { row.appendChild(frag); }
       row.setAttribute('data-doubled', String(originals.length));
     }
     var count = parseInt(row.getAttribute('data-doubled'), 10) || 0;
@@ -666,6 +676,8 @@
       window.addEventListener(ev, release, { passive: true });
     });
     row.addEventListener('mouseleave', release);
+    row.addEventListener('focusin', hold);
+    row.addEventListener('focusout', release);
     row.addEventListener('mouseenter', hold);
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { hold(); } else if (!off) { release(); }

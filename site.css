@@ -265,6 +265,11 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 .piece-link{font:600 10px/1 'Space Grotesk';letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--line);padding-bottom:5px;transition:color .25s,border-color .25s;white-space:nowrap;}
 .piece-link:hover{color:var(--accent);border-color:var(--accent);}
 .work-stack{display:grid;gap:clamp(28px,5vh,64px);}
+/* the films, as a row that drifts the other way to the campaign row */
+.film-row{display:flex;flex-wrap:nowrap;gap:clamp(18px,2vw,28px);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:10px;cursor:grab;}
+.film-row::-webkit-scrollbar{display:none;}
+.film-row > .piece{flex:0 0 clamp(272px,40vw,500px);max-width:clamp(272px,40vw,500px);}
+.sec-head.slim{margin-bottom:clamp(16px,2.6vh,28px);}
 
 /* ---------- horizontal work track (pinned) ---------- */
 .track-wrap{position:relative;overflow:hidden;}
