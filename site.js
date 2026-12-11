@@ -647,7 +647,10 @@
       if (dir > 0) return;
       measure();
       var st = step();
-      if (setW > 0 && st > 0 && setW > st) row.scrollLeft = setW - st;
+      if (!(setW > 0 && st > 0 && setW > st)) return;
+      /* only when the row is still at its start: a phone lays the row out late,
+         so this is tried again a few times rather than once */
+      if (row.scrollLeft < st * 0.5) row.scrollLeft = setW - st;
     }
     function frame(ts) {
       raf = null;
@@ -715,7 +718,9 @@
       });
     }
     park();
+    [40, 160, 500, 1400, 2600].forEach(function (t) { window.setTimeout(park, t); });
     window.addEventListener('load', park);
+    window.addEventListener('resize', park);
     if (!reduce.matches) window.setTimeout(start, 900);
   }
 
