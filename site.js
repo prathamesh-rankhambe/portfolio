@@ -803,12 +803,14 @@
   }
 })();
 
-/* a row that drifts: it moves all the time, slowly enough to read, and never
-   stops on its own. One extra copy of the cards makes the wrap a seam you cannot
-   see. A hand on it stops it and letting go starts it again at the same slow
-   speed; the pill stops it for good until it is pressed again. Each row says
-   which way it drifts with data-walk="left|right". It rests while the tab is
-   hidden and never moves at all when the reader asked for less motion. */
+/* a row that never ends: it drifts on its own, slowly enough to read, and it
+   loops with no seam. One extra copy of the cards makes the wrap invisible, and
+   every move is put back inside the loop, so a finger, a wheel, a key or a flick
+   cannot drag it to an end and leave it there. A hand on it stops the drift and
+   letting go starts it again at the same slow speed; the pill stops it for good
+   until it is pressed again. Each row says which way it drifts with
+   data-walk="left|right". It rests while the tab is hidden and never moves at
+   all when the reader asked for less motion. */
 (function () {
   var rows = document.querySelectorAll('[data-walk]');
   if (!rows.length) return;
@@ -851,16 +853,39 @@
     }
     var count = parseInt(row.getAttribute('data-doubled'), 10) || 0;
 
-    var pad = 0;
+    var pad = 0, maxX = 0;
     function measure() {
       if (!count || row.children.length < count + 1) return;
       var d = row.children[count].offsetLeft - row.children[0].offsetLeft;
       if (d > 0) setW = d;
       pad = step() * 0.5;
+      maxX = Math.max(0, row.scrollWidth - row.clientWidth);
     }
     function step() {
       var s2 = row.children.length > 1 ? row.children[1].offsetLeft - row.children[0].offsetLeft : 0;
       return s2 > 0 ? s2 : 0;
+    }
+    /* The cards repeat exactly every setW pixels, so a position one loop either
+       side of the band shows the same cards in the same places. Any position
+       outside the band is put back inside it, which is what makes the row
+       endless: there is no first card to start at and no last card to stop on. */
+    function loopBand() {
+      if (!setW) return null;
+      var max = maxX || Math.max(0, row.scrollWidth - row.clientWidth);
+      if (max < setW + 1) return null;          /* too short to loop: leave it alone */
+      /* the row that drifts leftwards starts its copy in front, so its real
+         cards sit one loop along: it keeps half a card of the copy in view at
+         the turn, which is why its band starts half a card in */
+      var lo = dir > 0 ? 0 : Math.min(pad, max - setW);
+      return [lo, lo + setW];
+    }
+    function rewrap(x) {
+      var b = loopBand();
+      if (!b) return x;
+      var lo = b[0], w = b[1] - b[0];
+      if (x >= b[1]) return lo + ((x - lo) % w);
+      if (x < lo) return b[1] - ((lo - x) % w);
+      return x;
     }
     /* a row drifting rightwards starts part-way round, so the cards before 01 are
        already on screen and the row reads as a loop from its first frame */
@@ -876,20 +901,24 @@
       if (!last) last = ts;
       var dt = Math.min(0.1, (ts - last) / 1000);   /* a slow phone still gets its full speed, a stall cannot jump it */
       last = ts;
-      if (setW > 0) {
-        var x = row.scrollLeft + dir * SPEED * dt;
-        if (dir > 0 && x >= setW) x -= setW;
-        /* a row drifting rightwards turns round half a card early, so the card
-           before the first one is always partly in view: the edge of the row is
-           never a card's own edge, which is what makes a loop look like a loop */
-        if (dir < 0 && x <= pad) x += setW;
-        row.scrollLeft = x;
-      }
+      if (setW > 0) row.scrollLeft = rewrap(row.scrollLeft + dir * SPEED * dt);
       raf = window.requestAnimationFrame(frame);
     }
     /* no card snapping on a row that drifts: a snap on release would yank it
        back to a card boundary every time a hand left it */
     row.style.scrollSnapType = 'none';
+    /* whatever moves the row - a finger, a wheel, a key, a fast flick - is
+       wrapped the moment it passes a loop boundary, so the row is endless in
+       both directions and never sits at an end waiting to be picked up again */
+    var wrapping = false;
+    row.addEventListener('scroll', function () {
+      if (wrapping) return;
+      var x = row.scrollLeft, y = rewrap(x);
+      if (y === x) return;
+      wrapping = true;
+      row.scrollLeft = y;
+      wrapping = false;
+    }, { passive: true });
     function start() {
       if (raf || off || reduce.matches) return;
       measure();
