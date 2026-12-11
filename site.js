@@ -162,9 +162,11 @@
       pre.rel = 'prefetch'; pre.href = href;
       document.head.appendChild(pre);
     }
-    /* The beats all land by about 1.35s, the lockup holds still for a beat, and
-       the handover is a dissolve: roughly two seconds from click to the next page. */
-    var HOLD_END = 1600, done = false, timers = [];
+    /* The beats all land by about 1.35s, then the lockup holds still for half a
+       second before anything uncovers, and the handover is a dissolve: a little
+       over two seconds from click to the page underneath. */
+    var BEATS_END = 1350, INTRO_PAUSE = 500;
+    var HOLD_END = BEATS_END + INTRO_PAUSE, done = false, timers = [];
     function unbind() {
       timers.forEach(function (t) { window.clearTimeout(t); });
       window.removeEventListener('wheel', skip);
@@ -307,7 +309,10 @@
       e.preventDefault();
       try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
       if (sting && !reduce) {
-        window.setTimeout(function () { playSting(null, true); }, 40);
+        /* the click is the gesture, so this replay carries the cue again: the
+           first visit's cue is already spent, and a silent intro is not the
+           intro he asked for when he taps his own name */
+        window.setTimeout(function () { stingCueSpent = false; playSting(null, true); }, 40);
       }
       try {
         sessionStorage.setItem('pr-intro', '1');
