@@ -273,20 +273,37 @@
     }
   }, 10000);
 
+  /* The intro belongs to the first load of a session and to nothing else. A tap
+     on his name, on Home in the burger menu, on the footer's Back to home, or on
+     any other link goes where it says: no intro replay, and no sound turning on.
+     A link to the page you are already on scrolls back to the top instead of
+     reloading, which is what Home means when you are already home. */
   document.addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (!a || a.target === '_blank') return;
     var href = a.getAttribute('href') || '';
     if (!href || href.charAt(0) === '#' || /^(mailto:|tel:|https?:)/i.test(href)) return;
-    /* his name in the header always plays the intro, whatever the session state,
-       so he can show it on demand. Everything else plays it once per session. */
-    var brand = a.classList.contains('nav-who');
-    if (!brand && (stingUsed || !stingAllowed())) return;
+    var url;
+    try { url = new URL(a.href, location.href); } catch (err) { return; }
+    if (url.pathname !== location.pathname || url.search !== location.search) return;
     e.preventDefault();
-    try { sessionStorage.setItem('pr-sting', '1'); } catch (err) {}
-    playSting(a.href, brand);
+    try { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } catch (err) { window.scrollTo(0, 0); }
   }, true);
+
+  /* ---------------- the intro, once per session, on the first load ---------------- */
+  /* He set this rule himself: the first load of a session opens with the intro and
+     that intro is the one thing allowed to bring the sound on. Every load after it
+     in the same tab opens straight onto the page, and no tap can bring it back. */
+  (function introOnce() {
+    try {
+      if (sessionStorage.getItem('pr-intro') === '1') return;
+      sessionStorage.setItem('pr-intro', '1');
+      sessionStorage.setItem('pr-sting', '1');
+    } catch (e) { return; }
+    if (!sting || reduce) return;
+    window.setTimeout(function () { playSting(null, true); }, 80);
+  })();
 
   /* ---------------- hero + reveals ---------------- */
   function heroIntro() {

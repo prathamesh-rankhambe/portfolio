@@ -140,7 +140,12 @@
     if (!a || musicFailed) { buildPad(); fadePad(0.55, 1.6); return; }
     var p;
     try { p = a.play(); } catch (e) { p = null; }
-    if (p && p.catch) p.catch(function () { musicFailed = true; buildPad(); fadePad(0.55, 1.6); });
+    if (p && p.catch) p.catch(function (err) {
+      /* a browser that wants a gesture first is not a broken file: leave the bed
+         armed and let the next touch start it */
+      if (err && /NotAllowed|gesture|interact/i.test((err.name || '') + ' ' + (err.message || ''))) return;
+      musicFailed = true; buildPad(); fadePad(0.55, 1.6);
+    });
     fadeMusic(MUSIC_VOL, 2400);
   }
 
@@ -231,20 +236,39 @@
 
   btn.addEventListener('click', function () { tapHaptic(10); setOn(!on); });
 
-  /* first gesture unlocks audio; the bed fades up from zero, never arrives loud.
-     A deliberate mute is stored, and a stored mute disarms this for the whole
-     session: no tap, click or page change can bring the music back. */
-  var armed = true;
-  try { armed = sessionStorage.getItem('pr-sound') !== '0'; } catch (e) { armed = true; }
-  function firstTouch(e) {
-    /* the toggle switches itself: a tap on it must never count twice */
-    if (e && e.target && e.target.closest && e.target.closest('.snd')) return;
-    if (!armed) return;
-    armed = false;
-    if (!on) setOn(true);
+  /* Sound comes on only from the control itself, or from the intro on the first
+     load of a session. A tap anywhere on the page never turns it on. What a
+     deliberate choice does do is carry across the page change: if the bed was on
+     when they left the last page, it is on again here, waiting for the one
+     gesture a browser wants before it will play. */
+  function restoreOn() {
+    on = true;
+    btn.setAttribute('aria-pressed', 'true');
+    btn.title = 'Sound on';
+    btn.setAttribute('aria-label', 'Sound on, click to mute');
+    btn.classList.add('is-on');
+    hideHint();
+    if (!ctx) buildCtx();
+    if (master && ctx) {
+      try {
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(MASTER_ON, ctx.currentTime);
+      } catch (e) {}
+    }
+    var kick = function () {
+      window.removeEventListener('pointerdown', kick, true);
+      window.removeEventListener('keydown', kick);
+      if (!on) return;
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+      startMusic();
+    };
+    window.addEventListener('pointerdown', kick, true);
+    window.addEventListener('keydown', kick);
+    startMusic();
   }
-  window.addEventListener('pointerdown', firstTouch, { passive: true });
-  window.addEventListener('keydown', firstTouch);
+  var deliberate = false;
+  try { deliberate = sessionStorage.getItem('pr-sound') === '1'; } catch (e) { deliberate = false; }
+  if (deliberate) restoreOn();
 
   /* while the page is moving the control steps back, so it never reads as
      sitting on top of the line you are reading */
@@ -337,22 +361,13 @@
      intro finishes, the bed comes on. Nothing else does this, and a refresh never will. */
   window.PRStingDone = function () {
     try { sessionStorage.setItem('pr-bed', '1'); } catch (e) {}
-    if (!on) setOn(true);
+    if (!on) restoreOn();
   };
 
   /* the intro finished on the page before this one: the bed comes on here too */
   if (introBedWanted()) {
     clearIntroBed();
-    setOn(true);
-    /* if the browser still wants a gesture on this page, the first touch finishes it */
-    if (audio && audio.paused) {
-      var resumeOnTouch = function () {
-        if (on && audio && audio.paused) startMusic();
-        window.removeEventListener('pointerdown', resumeOnTouch);
-        window.removeEventListener('keydown', resumeOnTouch);
-      };
-      window.addEventListener('pointerdown', resumeOnTouch, { passive: true });
-      window.addEventListener('keydown', resumeOnTouch);
-    }
+    remember(true);
+    if (!on) restoreOn();
   }
 })();

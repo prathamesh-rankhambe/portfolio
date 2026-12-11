@@ -166,8 +166,8 @@ html.pr-settle main,html.pr-settle .nav{transition:filter .62s var(--ease),opaci
 .curtain-mark{font:700 clamp(46px,11vw,132px)/1 'Space Grotesk';letter-spacing:-.05em;color:var(--accent-ink);opacity:0;}
 
 /* ---------- nav ---------- */
-.nav{position:fixed;top:0;left:0;right:0;z-index:120;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px var(--pad);border-bottom:1px solid transparent;transition:background .4s var(--ease),border-color .4s var(--ease),backdrop-filter .4s;}
-.nav.scrolled{background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(16px);border-bottom-color:var(--line-soft);}
+.nav{position:fixed;top:0;left:0;right:0;z-index:120;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px var(--pad);border-bottom:1px solid transparent;transition:background .4s var(--ease),border-color .4s var(--ease);}
+.nav.scrolled{background:color-mix(in srgb,var(--bg) 97%,transparent);border-bottom-color:var(--line-soft);}
 .nav-who{display:flex;align-items:center;gap:11px;font:600 10.5px/1 'Space Grotesk';letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;}
 .nav-who img,.nav-who .dot{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 22%;border:1px solid var(--line);}
 .nav-links{display:flex;gap:clamp(12px,2vw,26px);font:500 11px/1 'Space Grotesk';letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);}
@@ -199,11 +199,11 @@ html.pr-settle main,html.pr-settle .nav{transition:filter .62s var(--ease),opaci
 /* ---------- hero ---------- */
 .hero{position:relative;min-height:100svh;display:grid;place-items:center;overflow:hidden;}
 .hero-glow{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
-.hero-glow i{position:absolute;display:block;border-radius:50%;filter:blur(56px);opacity:.26;background:radial-gradient(closest-side at 46% 44%,var(--glow),transparent 72%);will-change:transform;}
+.hero-glow i{position:absolute;display:block;border-radius:50%;opacity:.26;background:radial-gradient(closest-side at 46% 44%,var(--glow),transparent 72%);}
 .hero-glow i:nth-child(1){width:42vw;height:46vw;min-width:300px;min-height:320px;left:-17vw;top:12vh;opacity:.34;animation:glow-a 24s ease-in-out infinite alternate;}
 .hero-glow i:nth-child(2){width:40vw;height:40vw;min-width:280px;min-height:280px;right:-19vw;top:34vh;opacity:.3;animation:glow-b 28s ease-in-out infinite alternate;}
 .hero-glow i:nth-child(3){width:30vw;height:26vw;min-width:220px;min-height:200px;left:6vw;bottom:-18vh;opacity:.18;animation:glow-c 32s ease-in-out infinite alternate;}
-[data-theme="light"] .hero-glow i{filter:blur(58px);
+[data-theme="light"] .hero-glow i{
   background:radial-gradient(closest-side at 46% 44%,rgba(224,116,44,.6),rgba(233,166,60,.24) 58%,rgba(233,166,60,0) 76%);}
 /* in light the glow has to leave before the hero does, or its clipped edge draws a line */
 html[data-theme="light"] .hero-glow{-webkit-mask-image:linear-gradient(180deg,#000 56%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(180deg,#000 48%,rgba(0,0,0,0) 90%);}
@@ -214,9 +214,8 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 @keyframes glow-b{from{transform:translate3d(0,0,0) scale(1.06);}to{transform:translate3d(-4vw,-5vh,0) scale(.94);}}
 @keyframes glow-c{from{transform:translate3d(0,0,0) scale(.96);}to{transform:translate3d(-3vw,5vh,0) scale(1.1);}}
 @media (prefers-reduced-motion:reduce){.hero-glow i{animation:none;}}
-@media (max-width:760px){.hero-glow i{opacity:.12;filter:blur(58px);}}
+@media (max-width:760px){.hero-glow i{opacity:.12;}}
 @media (max-width:760px){
-  html[data-theme="light"] .hero-glow i{filter:blur(56px);}
   html[data-theme="light"] .hero-glow i:nth-child(1){opacity:.34;}
   html[data-theme="light"] .hero-glow i:nth-child(2){opacity:.3;}
   html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.2;}
@@ -448,7 +447,7 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 .skill-chips a{font:500 11.5px/1 'Inter';color:var(--ink-2);border:1px solid var(--line);border-radius:100px;padding:9px 14px;transition:border-color .25s,color .25s,background .25s;}
 .skill-chips a:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent);}
 .has-menu{position:relative;display:inline-block;}
-.nav-menu{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) translateY(-6px);min-width:210px;padding:8px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 96%,transparent);backdrop-filter:blur(18px);opacity:0;visibility:hidden;transition:opacity .25s var(--ease),transform .3s var(--ease),visibility .25s;z-index:130;}
+.nav-menu{position:absolute;top:calc(100% + 14px);left:50%;transform:translateX(-50%) translateY(-6px);min-width:210px;padding:8px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 98%,transparent);opacity:0;visibility:hidden;transition:opacity .25s var(--ease),transform .3s var(--ease),visibility .25s;z-index:130;}
 .has-menu:hover .nav-menu,.has-menu:focus-within .nav-menu{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);}
 .nav-menu a{display:block;padding:9px 12px;border-radius:8px;font:500 12px/1 'Inter';letter-spacing:0;text-transform:none;color:var(--ink-2);}
 .nav-menu a:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--accent);}
@@ -517,7 +516,7 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 
 /* ---- animated background ---- */
 .bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.9;}
-.bg-fx i{position:absolute;display:block;border-radius:50%;filter:blur(64px);opacity:.2;background:radial-gradient(closest-side,rgba(255,107,53,.85),rgba(255,107,53,0) 72%);will-change:transform;}
+.bg-fx i{position:absolute;display:block;border-radius:50%;opacity:.2;background:radial-gradient(closest-side,rgba(255,107,53,.85),rgba(255,107,53,0) 72%);}
 .bg-fx i:nth-child(1){width:52vw;height:52vw;left:-14vw;top:-10vw;}
 .bg-fx i:nth-child(2){width:44vw;height:44vw;right:-12vw;top:22vh;opacity:.15;background:radial-gradient(closest-side,rgba(255,160,90,.85),rgba(255,160,90,0) 72%);}
 .bg-fx i:nth-child(3){width:38vw;height:38vw;left:24vw;bottom:-16vw;opacity:.13;}
@@ -798,13 +797,33 @@ html,body{overflow-x:hidden;}
 .tile-dl .tile-line{margin-top:6px;}
 .hello-sec{padding-bottom:clamp(104px,13vh,140px);}
 
-/* the star layer: behind everything, never in the way of a word */
-#stars{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;opacity:.7;}
+/* the star layer: behind everything, never in the way of a word, and painted as
+   a plain tiled background so a phone captures it like any other fill. No canvas,
+   no composited layer of its own. The life in it is one opacity twinkle, which
+   the compositor handles without repainting the page. */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;display:block;opacity:.7;
+  background-image:
+    radial-gradient(circle at 24px 38px,rgba(255,181,107,.55) 0 1.6px,transparent 2.4px),
+    radial-gradient(circle at 186px 122px,rgba(247,233,220,.44) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 96px 214px,rgba(255,138,76,.5) 0 1.8px,transparent 2.6px),
+    radial-gradient(circle at 322px 74px,rgba(255,181,107,.4) 0 1.2px,transparent 1.9px),
+    radial-gradient(circle at 268px 300px,rgba(247,233,220,.5) 0 1.5px,transparent 2.2px),
+    radial-gradient(circle at 402px 196px,rgba(255,138,76,.42) 0 1.7px,transparent 2.5px);
+  background-size:440px 440px,380px 380px,520px 520px,300px 300px,560px 560px,480px 480px;}
+#stars::after{content:"";position:absolute;inset:0;
+  background-image:
+    radial-gradient(circle at 148px 96px,rgba(255,181,107,.6) 0 1.7px,transparent 2.5px),
+    radial-gradient(circle at 58px 268px,rgba(247,233,220,.55) 0 1.4px,transparent 2.1px),
+    radial-gradient(circle at 356px 218px,rgba(255,138,76,.55) 0 1.9px,transparent 2.7px),
+    radial-gradient(circle at 244px 42px,rgba(255,181,107,.45) 0 1.2px,transparent 1.9px);
+  background-size:480px 480px,340px 340px,600px 600px,420px 420px;
+  animation:starTwinkle 11s ease-in-out infinite alternate;}
+@keyframes starTwinkle{from{opacity:.15;}to{opacity:.85;}}
 /* only the page content is lifted above the star layer. Everything that floats
    (header, menu, intro, sound chip, AI button, progress bar) already carries its
    own stacking and must be left exactly as it was. */
 main,footer{position:relative;z-index:1;}
-@media (prefers-reduced-motion: reduce){#stars{opacity:.55;}}
+@media (prefers-reduced-motion: reduce){#stars{opacity:.55;}#stars::after{animation:none;opacity:.5;}}
 
 /* the sound chip and the hint never sit on the footer contact line */
 @media (max-width:1100px){
