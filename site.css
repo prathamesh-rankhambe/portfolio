@@ -890,6 +890,10 @@ main,footer{position:relative;z-index:1;}
     scrollbar-width:none;}
   .gal::-webkit-scrollbar{display:none;}
   .gal > *{flex:0 0 82%;max-width:82%;scroll-snap-align:center;}
+  /* the film row runs to the screen edges like the campaign row, so a card is
+     always cut by the edge of the phone and never by an inset that reads as a gap */
+  .film-row{margin-left:calc(var(--pad) * -1);margin-right:calc(var(--pad) * -1);
+    padding-left:var(--pad);padding-right:var(--pad);}
   .cta{padding-bottom:calc(clamp(56px,9vh,110px) + 78px);}
 }
 
