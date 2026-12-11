@@ -1061,3 +1061,17 @@ main,footer{position:relative;z-index:1;}
 .hello-card-form{grid-template-columns:minmax(0,1fr);}
 .hello-card-form .hello-body{max-width:100%;}
 .hello-card-form .sayhi{margin-top:clamp(18px,2.6vh,26px);}
+
+/* writing row: title and source only, never a date */
+.writing-row{display:grid;border-top:1px solid var(--line);}
+.w-card{display:grid;grid-template-columns:1fr auto;gap:8px 26px;align-items:center;
+  padding:clamp(20px,2.8vh,30px) 0;border-bottom:1px solid var(--line);text-decoration:none;
+  transition:border-color .45s var(--ease),opacity .45s var(--ease);}
+.w-src{grid-column:1;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);}
+.w-title{grid-column:1;font-family:var(--display);font-size:clamp(20px,2.6vw,27px);line-height:1.24;
+  letter-spacing:-0.01em;color:var(--ink);text-wrap:balance;}
+.w-go{grid-column:2;grid-row:1 / span 2;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink);opacity:.55;transition:opacity .45s var(--ease);}
+.w-card:hover{border-color:var(--accent);}
+.w-card:hover .w-go{opacity:1;}
+@media (min-width:900px){.writing-row{grid-template-columns:1fr 1fr;column-gap:clamp(30px,4vw,66px);}}
