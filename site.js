@@ -362,10 +362,15 @@
       function spread() {
         if (deck.getAttribute('data-open')) return;
         deck.setAttribute('data-open', '1');
+        /* the hint changes job instead of leaving: spread now means open a card */
         var hint = deck.parentNode.querySelector('[data-deck-hint]');
-        if (hint) {
-          hint.classList.add('is-gone');
-          window.setTimeout(function () { hint.style.display = 'none'; }, 420);
+        var hintText = deck.parentNode.querySelector('[data-deck-hint-text]');
+        if (hint && hintText) {
+          hint.classList.add('is-swap');
+          window.setTimeout(function () {
+            hintText.textContent = hintText.getAttribute('data-hint-open') || hintText.textContent;
+            hint.classList.remove('is-swap');
+          }, 200);
         }
         var first = cards.map(function (c) { return c.getBoundingClientRect(); });
         deck.classList.remove('is-stacked');

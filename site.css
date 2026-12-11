@@ -351,7 +351,7 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
   font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-4);
   transition:opacity .35s,transform .35s;}
 .deck-hint svg{width:15px;height:15px;color:var(--accent);opacity:.85;}
-.deck-hint.is-gone{opacity:0;transform:translateY(-4px);pointer-events:none;}
+.deck-hint.is-swap{opacity:0;transform:translateY(-3px);}
 .deck.is-stacked{cursor:pointer;}
 @media (hover:hover) and (pointer:fine){
   .deck.is-stacked .deck-card:hover{transform:translateX(-50%) translate(var(--sx),var(--sy)) rotate(var(--sr)) translateY(-7px);}
