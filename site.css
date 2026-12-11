@@ -281,7 +281,7 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 .film-row > .piece{display:flex;}
 .film-row .card{display:flex;flex-direction:column;width:100%;}
 .film-row .piece-cap{flex:1 1 auto;}
-.film-row .piece-txt h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.1em;}
+.film-row .piece-txt h3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:3.15em;}
 .film-row .piece-txt p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;}
 .gal-item .gal-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em;}
 .gal-item .gal-cap{min-height:3.6em;}
