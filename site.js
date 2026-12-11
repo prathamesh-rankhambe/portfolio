@@ -1376,8 +1376,8 @@
   row.addEventListener('pointerdown', function (e) {
     if (reduce.matches || !row.offsetWidth) return;
     if (e.button !== undefined && e.button !== 0) return;
-    /* a mouse press on a link must not become the browser's own link drag */
-    if (e.pointerType === 'mouse' && e.preventDefault) e.preventDefault();
+    /* the browser's own link drag is refused by the row's dragstart handler and
+       by draggable="false" on the links, so the click underneath still lands */
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, active: false, geo: null };
   });
   window.addEventListener('pointermove', function (e) {
@@ -1942,7 +1942,9 @@
     row.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || (e.button !== undefined && e.button !== 0)) return;
       down = true; id = e.pointerId; startX = e.clientX; startLeft = row.scrollLeft; moved = 0;
-      if (e.preventDefault) e.preventDefault();
+      /* no preventDefault here: it cancels the click that follows, and the picture
+         under the press has to stay openable. The browser's own image drag is
+         refused by the dragstart handler and by draggable="false" instead. */
       row.classList.add('is-dragging');
     });
     /* the pointer is followed on the window, never captured by the row: a capture

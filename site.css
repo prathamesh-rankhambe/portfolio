@@ -1509,6 +1509,7 @@ main > .sec:has(> .wrap > .film-row){padding-bottom:clamp(18px,2.4vh,36px);}
         and a row answers a mouse the way it already answers a finger ---- */
 html.pr-gate,html.pr-gate body{overflow:hidden;}
 .nav-links{user-select:none;-webkit-user-select:none;}
+.film-row,.gal{user-select:none;-webkit-user-select:none;}
 .film-row.is-dragging,.gal.is-dragging{cursor:grabbing;}
 .film-row.is-dragging img,.gal.is-dragging img{pointer-events:none;}
 .lb-nav{
