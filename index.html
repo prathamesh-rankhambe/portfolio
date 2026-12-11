@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta http-equiv="Cache-Control" content="no-store">
-<script>(function(){try{var B='3d841d3b81';fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build||j.build===B)return;var k='pr-build-try';try{if(sessionStorage.getItem(k)===j.build)return;sessionStorage.setItem(k,j.build)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}).catch(function(){})}catch(e){}})();</script>
+<script>(function(){try{var B='549cd862f3';fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build||j.build===B)return;var k='pr-build-try';try{if(sessionStorage.getItem(k)===j.build)return;sessionStorage.setItem(k,j.build)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
@@ -30,10 +30,10 @@
 "knowsAbout":["Performance Marketing","SEO","Social Media Marketing","Email Marketing","Marketing Automation","Video Editing"]}
 </script>
 
-<link rel="preload" as="style" href="site.css?v=b4ce36fd">
+<link rel="preload" as="style" href="site.css?v=63e3f4dc">
 <link rel="preload" href="fonts/SpaceGrotesk-300700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=b4ce36fd">
+<link rel="stylesheet" href="site.css?v=63e3f4dc">
 <style id="crit">
 /* The rules he has reported twice, inline in every page so a stale stylesheet
    can never win again. Specificity is deliberately high: the menu and its chips
@@ -319,29 +319,22 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 </section>
 
 <section class="sec hello-sec" style="padding-top:0"><div class="wrap">
-      <div class="hello-card" data-reveal>
-        <span class="hello-art" aria-hidden="true"><svg viewBox="0 0 800 350" preserveAspectRatio="xMidYMid slice" focusable="false">
-<defs>
-<linearGradient id="hl-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A1409"/><stop offset="0.6" stop-color="#160E0A"/><stop offset="1" stop-color="#0B0908"/></linearGradient>
-<linearGradient id="hl-line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF6B35" stop-opacity="0"/><stop offset="0.35" stop-color="#FF8A4C"/><stop offset="1" stop-color="#FFB56B" stop-opacity="0"/></linearGradient>
-<radialGradient id="hl-glow" cx="0.2" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF6B35" stop-opacity="0.26"/><stop offset="1" stop-color="#FF6B35" stop-opacity="0"/></radialGradient>
-</defs>
-<rect width="800" height="350" fill="url(#hl-bg)"/><rect width="800" height="350" fill="url(#hl-glow)"/>
-<g fill="none" stroke="#FF8A4C" stroke-opacity="0.5">
-<circle cx="180" cy="175" r="52" stroke-width="1.2"/>
-<circle cx="180" cy="175" r="92" stroke-width="1" stroke-opacity="0.28"/>
-<circle cx="180" cy="175" r="132" stroke-width="1" stroke-opacity="0.16"/>
-</g>
-<rect x="0" y="174" width="800" height="1" fill="url(#hl-line)"/>
-<circle cx="180" cy="175" r="7" fill="#FFB56B"/>
-<g stroke="#FF8A4C" stroke-opacity="0.8" stroke-width="1.6" fill="none" transform="translate(556 139)">
-<rect x="0" y="0" width="96" height="64" rx="12"/><path d="M5 9l43 29 43-29"/>
-</g>
-</svg></span>
+      <div class="hello-card hello-card-form" data-reveal>
         <div class="hello-body">
           <h2 class="display">Say hello.</h2>
-          <p class="lede">Open to work in all genres of digital marketing. Email is the fastest way in.</p>
-          <a class="btn solid" href="mailto:prathameshrankhambe@gmail.com">Email Prathamesh</a>
+          <p class="lede">Open to work in all genres of digital marketing. Write it here and send it either way.</p>
+          <form class="sayhi" data-sayhi data-reveal>
+      <label class="sayhi-field"><span>Your name</span><input data-f="name" type="text" autocomplete="name" placeholder="Name"></label>
+      <label class="sayhi-field"><span>Designation</span><input data-f="role" type="text" autocomplete="organization-title" placeholder="Role, or where you are writing from"></label>
+      <label class="sayhi-field"><span>Email address</span><input data-f="email" type="email" autocomplete="email" placeholder="you@company.com"></label>
+      <label class="sayhi-field"><span>Phone number</span><input data-f="phone" type="tel" autocomplete="tel" placeholder="Optional"></label>
+      <label class="sayhi-field"><span>Message</span><textarea data-f="msg" rows="4" placeholder="What would you like to talk about?"></textarea></label>
+      <div class="sayhi-actions">
+        <a class="btn solid" data-sayhi-wa href="https://wa.me/918652087746" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <a class="btn" data-sayhi-mail href="mailto:prathameshrankhambe@gmail.com">Send by email</a>
+      </div>
+      <p class="sayhi-note">Nothing is sent from this page. WhatsApp or your mail app opens with the message ready, and you press send there.</p>
+    </form>
         </div>
       </div>
     </div></section>
@@ -361,7 +354,7 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
-<script defer src="site.js?v=50427f7f"></script>
+<script defer src="site.js?v=c6e84a2d"></script>
 <script defer src="sound.js?v=ea97ad52"></script>
 <script defer src="assistant.js?v=fa430aa1"></script>
 

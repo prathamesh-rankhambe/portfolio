@@ -397,6 +397,37 @@
     })(decks[k]);
   }
 
+  /* the say-hello form: every copy of it is wired the same way, so the home
+     form and the contact form cannot drift apart */
+  var sayForms = document.querySelectorAll('form[data-sayhi]');
+  for (var sf = 0; sf < sayForms.length; sf++) {
+    (function (form) {
+      var wa = form.querySelector('[data-sayhi-wa]');
+      var mail = form.querySelector('[data-sayhi-mail]');
+      if (!wa || !mail) return;
+      function val(k) {
+        var el = form.querySelector('[data-f="' + k + '"]');
+        return el ? el.value.trim() : '';
+      }
+      function upd() {
+        var s = 'Hi Prathamesh, I want to connect with you.';
+        var name = val('name'), role = val('role'), email = val('email'),
+            phone = val('phone'), msg = val('msg');
+        if (name) s += '\n\nName: ' + name;
+        if (role) s += '\nDesignation: ' + role;
+        if (email) s += '\nEmail: ' + email;
+        if (phone) s += '\nPhone: ' + phone;
+        if (msg) s += '\n\n' + msg;
+        wa.href = 'https://wa.me/918652087746?text=' + encodeURIComponent(s);
+        mail.href = 'mailto:prathameshrankhambe@gmail.com?subject=' +
+                    encodeURIComponent('Hello from your portfolio') + '&body=' + encodeURIComponent(s);
+      }
+      form.addEventListener('input', upd);
+      form.addEventListener('change', upd);
+      upd();
+    })(sayForms[sf]);
+  }
+
   function reveals() {
     var items = document.querySelectorAll('[data-reveal]');
     if (!items.length) return;

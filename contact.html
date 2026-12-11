@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta http-equiv="Cache-Control" content="no-store">
-<script>(function(){try{var B='3d841d3b81';fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build||j.build===B)return;var k='pr-build-try';try{if(sessionStorage.getItem(k)===j.build)return;sessionStorage.setItem(k,j.build)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}).catch(function(){})}catch(e){}})();</script>
+<script>(function(){try{var B='549cd862f3';fetch('build.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build||j.build===B)return;var k='pr-build-try';try{if(sessionStorage.getItem(k)===j.build)return;sessionStorage.setItem(k,j.build)}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.build);location.replace(u.toString())}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
@@ -30,10 +30,10 @@
 "knowsAbout":["Performance Marketing","SEO","Social Media Marketing","Email Marketing","Marketing Automation","Video Editing"]}
 </script>
 
-<link rel="preload" as="style" href="site.css?v=b4ce36fd">
+<link rel="preload" as="style" href="site.css?v=63e3f4dc">
 <link rel="preload" href="fonts/SpaceGrotesk-300700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Inter-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=b4ce36fd">
+<link rel="stylesheet" href="site.css?v=63e3f4dc">
 <style id="crit">
 /* The rules he has reported twice, inline in every page so a stale stylesheet
    can never win again. Specificity is deliberately high: the menu and its chips
@@ -125,12 +125,15 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
   <div class="wrap">
     <div class="sec-head"><span class="label" data-reveal>Write to him</span>
       <p class="sec-note" data-reveal>Type it here, then pick WhatsApp or email. Both open with your words already filled in.</p></div>
-    <form class="sayhi" id="sayhi" data-reveal>
-      <label class="sayhi-field"><span>Your name</span><input id="hiName" type="text" autocomplete="name" placeholder="Name"></label>
-      <label class="sayhi-field"><span>Message</span><textarea id="hiMsg" rows="4" placeholder="What would you like to talk about?"></textarea></label>
+    <form class="sayhi" data-sayhi data-reveal>
+      <label class="sayhi-field"><span>Your name</span><input data-f="name" type="text" autocomplete="name" placeholder="Name"></label>
+      <label class="sayhi-field"><span>Designation</span><input data-f="role" type="text" autocomplete="organization-title" placeholder="Role, or where you are writing from"></label>
+      <label class="sayhi-field"><span>Email address</span><input data-f="email" type="email" autocomplete="email" placeholder="you@company.com"></label>
+      <label class="sayhi-field"><span>Phone number</span><input data-f="phone" type="tel" autocomplete="tel" placeholder="Optional"></label>
+      <label class="sayhi-field"><span>Message</span><textarea data-f="msg" rows="4" placeholder="What would you like to talk about?"></textarea></label>
       <div class="sayhi-actions">
-        <a class="btn solid" id="hiWa" href="https://wa.me/918652087746" target="_blank" rel="noopener">Send on WhatsApp</a>
-        <a class="btn" id="hiMail" href="mailto:prathameshrankhambe@gmail.com">Send by email</a>
+        <a class="btn solid" data-sayhi-wa href="https://wa.me/918652087746" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <a class="btn" data-sayhi-mail href="mailto:prathameshrankhambe@gmail.com">Send by email</a>
       </div>
       <p class="sayhi-note">Nothing is sent from this page. WhatsApp or your mail app opens with the message ready, and you press send there.</p>
     </form>
@@ -176,30 +179,6 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
     <a class="btn solid" href="mailto:prathameshrankhambe@gmail.com" data-reveal>Email Prathamesh</a>
   </div>
 </section>
-<script>
-(function () {
-  var n = document.getElementById('hiName'), m = document.getElementById('hiMsg'),
-      w = document.getElementById('hiWa'), e = document.getElementById('hiMail');
-  if (!n || !m || !w || !e) return;
-  var WA = '918652087746', EM = 'prathameshrankhambe@gmail.com';
-  function body() {
-    var name = n.value.trim(), msg = m.value.trim();
-    var s = 'Hi Prathamesh, I want to connect with you.';
-    if (name) s += '\n\nName: ' + name;
-    if (msg) s += '\n\n' + msg;
-    return s;
-  }
-  function upd() {
-    var t = body();
-    w.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
-    e.href = 'mailto:' + EM + '?subject=' + encodeURIComponent('Hello from your portfolio') +
-             '&body=' + encodeURIComponent(t);
-  }
-  n.addEventListener('input', upd);
-  m.addEventListener('input', upd);
-  upd();
-})();
-</script>
 <section class="sec" style="padding-top:0">
   <div class="wrap">
     <div class="resume-hero" data-reveal>
@@ -227,7 +206,7 @@ body{font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script defer src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
-<script defer src="site.js?v=50427f7f"></script>
+<script defer src="site.js?v=c6e84a2d"></script>
 <script defer src="sound.js?v=ea97ad52"></script>
 <script defer src="assistant.js?v=fa430aa1"></script>
 
