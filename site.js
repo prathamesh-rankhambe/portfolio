@@ -363,9 +363,9 @@
          card sits in the stack until its turn, travels to its own cell, and
          then has no transform at all. Nothing has to be cleaned up afterwards,
          so a second tap, a scroll or a frozen tab cannot leave it half done. */
-      var ORDER = [8, 9, 7, 6, 5, 4, 2, 3, 0, 1];   /* bottom row first */
-      var SQUAT = { 7: 6, 5: 4 };                   /* card -> the seat it tries first */
-      var DUR = 680, LONG = 1200, GAP = 80;
+      var ORDER = [8, 9, 7, 6, 5, 4, 3, 2, 0, 1];   /* bottom row first */
+      var SQUAT = { 8: 9, 7: 6, 5: 4, 3: 2 };       /* card -> the seat it tries first */
+      var DUR = 620, LONG = 1100, GAP = 60;
       function centre(r) { return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
       function spread() {
         if (deck.getAttribute('data-open')) return;
