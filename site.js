@@ -717,11 +717,16 @@
         if (off) { hold(); } else { start(); }
       });
     }
+    /* nothing waits for the page, the fonts or the images: the row starts moving
+       the moment it exists. A row that drifts rightwards is parked first, and it
+       stays out of sight for that one frame so it never flashes its first card at
+       the edge before it is looped. */
+    if (dir < 0) row.style.visibility = 'hidden';
     park();
-    [40, 160, 500, 1400, 2600].forEach(function (t) { window.setTimeout(park, t); });
-    window.addEventListener('load', park);
+    row.style.visibility = '';
+    [40, 160, 500, 1400].forEach(function (t) { window.setTimeout(park, t); });
     window.addEventListener('resize', park);
-    if (!reduce.matches) window.setTimeout(start, 900);
+    if (!reduce.matches) start();
   }
 
   rows.forEach(init);
