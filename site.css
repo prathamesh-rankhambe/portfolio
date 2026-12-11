@@ -48,6 +48,8 @@
   --bg:#0A0908;
   --bg-soft:#100E0C;
   --bg-card:#151210;
+  --card-edge:#3A332C;
+  --card-surface:#191512;
   --line:#241F1B;
   --line-soft:#1A1613;
   --ink:#F5F1EA;
@@ -67,6 +69,8 @@
   --bg:#F7F2E9;
   --bg-soft:#FBF7F0;
   --bg-card:#FFFCF6;
+  --card-edge:#DCCFBB;
+  --card-surface:#FFFCF6;
   --line:#E4DBCB;
   --line-soft:#EFE8DB;
   --ink:#14120F;
@@ -253,8 +257,9 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 
 /* ---------- work pieces ---------- */
 .piece{position:relative;}
-.card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg-card);}
-.piece-media{position:relative;overflow:hidden;aspect-ratio:16/9;background:color-mix(in srgb,var(--accent) 14%,var(--bg-card));}
+.card{border:1px solid var(--card-edge);border-radius:18px;overflow:hidden;background:var(--card-surface);
+  box-shadow:0 22px 44px -30px rgba(0,0,0,.85),inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent);}
+.piece-media{position:relative;overflow:hidden;aspect-ratio:16/9;background:color-mix(in srgb,var(--accent) 16%,var(--card-surface));}
 .piece-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--ease);}
 .card:hover .piece-media img{transform:scale(1.06);}
 .piece-cap{display:grid;grid-template-columns:1fr auto;gap:clamp(14px,2.4vw,30px);align-items:start;padding:clamp(18px,2.4vw,28px);}
@@ -279,7 +284,7 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 
 /* ---------- creatives gallery ---------- */
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,22px);}
-.gal-item{position:relative;aspect-ratio:4/5;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:
+.gal-item{position:relative;aspect-ratio:4/5;border:1px solid var(--card-edge);border-radius:14px;overflow:hidden;background:
   radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--glow) 26%,transparent),transparent 60%),
   linear-gradient(160deg,var(--bg-card),var(--bg-soft));}
 /* campaign cards: the art keeps its own title, the caption sits under it */
