@@ -611,6 +611,10 @@
        row can wrap with no gap and no visible jump. A row drifting rightwards
        carries its copy in front, so the cards it starts on are the real ones. */
     if (!row.hasAttribute('data-doubled')) {
+      /* a row that drifts rightwards puts its last card first: then the space in
+         front of the first card is already filled, on the first frame, with no
+         scroll offset to set and nothing that a late layout can undo */
+      if (dir < 0 && row.children.length > 1) row.insertBefore(row.lastElementChild, row.firstElementChild);
       var originals = [].slice.call(row.children);
       var frag = document.createDocumentFragment();
       originals.forEach(function (el) {
@@ -644,13 +648,9 @@
     /* a row drifting rightwards starts part-way round, so the cards before 01 are
        already on screen and the row reads as a loop from its first frame */
     function park() {
-      if (dir > 0) return;
+      /* nothing to park any more: the rotated first card does the job, so a late
+         layout on a phone cannot leave the row starting on an empty edge */
       measure();
-      var st = step();
-      if (!(setW > 0 && st > 0 && setW > st)) return;
-      /* only when the row is still at its start: a phone lays the row out late,
-         so this is tried again a few times rather than once */
-      if (row.scrollLeft < st * 0.5) row.scrollLeft = setW - st;
     }
     function frame(ts) {
       raf = null;
