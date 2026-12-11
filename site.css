@@ -275,6 +275,17 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 .film-row::-webkit-scrollbar{display:none;}
 .film-row > .piece{flex:0 0 clamp(272px,40vw,500px);max-width:clamp(272px,40vw,500px);}
 .sec-head.slim{margin-bottom:clamp(16px,2.6vh,28px);}
+/* every card in a row is the same card: same width, same media box, same height,
+   and text clamped to a fixed number of lines so a long title cannot stretch one */
+.film-row{align-items:stretch;}
+.film-row > .piece{display:flex;}
+.film-row .card{display:flex;flex-direction:column;width:100%;}
+.film-row .piece-cap{flex:1 1 auto;}
+.film-row .piece-txt h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.1em;}
+.film-row .piece-txt p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em;}
+.gal-item .gal-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.4em;}
+.gal-item .gal-cap{min-height:3.6em;}
+
 
 /* ---------- horizontal work track (pinned) ---------- */
 .track-wrap{position:relative;overflow:hidden;}
