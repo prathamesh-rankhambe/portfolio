@@ -9,9 +9,9 @@
 
   var KB = [
     { k: ['what does he do','what he does','who is he','who is prathamesh','about him','introduce','summary','overview','profile','tell me about'],
-      a: 'He is a digital marketer in Mumbai, three years in travel at tripXOXO, doing the ads, the SEO, the social, the email and the automations behind them. Want the quick version, or the day-to-day one?' },
+      a: 'He is a digital marketer in Mumbai, 3.5+ years in travel at tripXOXO, doing the ads, the SEO, the social, the email and the automations behind them. Want the quick version, or the day-to-day one?' },
     { k: ['how many years','years of experience','how long has he','experience do you have','total experience','years experience'],
-      a: 'Three years in the travel industry, at tripXOXO since August 2023, and he has been doing this work end to end the whole time. Shall I list what that covers?' },
+      a: '3.5+ years in the travel industry, at tripXOXO since August 2023, and he has been doing this work end to end the whole time. Shall I list what that covers?' },
     { k: ['what did he do at tripxoxo','what does he do at tripxoxo','his work at tripxoxo','what did he do at trip','work at tripxoxo'],
       a: 'At tripXOXO he runs the Google and Meta campaigns, the social for the brand handles, the SEO listings and blog content, the email sends, and the edits for the travel films. Want the campaign side or the content side?' },
     { k: ['what did he do at rewardport','what does he do at rewardport','his work at rewardport'],
