@@ -1525,3 +1525,11 @@ html.pr-gate,html.pr-gate body{overflow:hidden;}
 .lb-nav:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
 @media (max-width:560px){.lb-nav{width:40px;height:40px;font-size:20px;}}
 @media (prefers-reduced-motion:reduce){.lb-nav{transition:none;}}
+
+/* ---- the published channels: a row per channel, the brand handles inside it
+        wrap on one line each, so the block stays short as brands are added ---- */
+.contact-item.is-multi{display:block;}
+.contact-item.is-multi > span{display:block;margin-bottom:10px;}
+.contact-item.is-multi a{display:inline-block;margin:0 18px 6px 0;max-width:100%;}
+.pub-count{margin-top:clamp(22px,3vh,34px);font:400 13.5px/1.6 'Inter',sans-serif;color:var(--ink-3);}
+.pub-count strong{font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-right:8px;vertical-align:2px;}
