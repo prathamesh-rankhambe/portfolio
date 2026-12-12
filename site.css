@@ -408,7 +408,7 @@ html[data-theme="light"] .hero-glow i:nth-child(3){opacity:.14;bottom:-24vh;}
 .deck-hint.is-swap{opacity:0;transform:translateY(-3px);}
 .deck.is-stacked{cursor:pointer;}
 @media (hover:hover) and (pointer:fine){
-  .deck.is-stacked .deck-card:hover{transform:translateX(-50%) translate(var(--sx),var(--sy)) rotate(var(--sr)) translateY(-7px);}
+  .deck.is-stacked .deck-card:nth-child(1):hover{transform:translateX(-50%) translate(var(--sx),var(--sy)) rotate(var(--sr)) translateY(-7px);}
 }
 @keyframes deckNudge{
   0%,100%{transform:translateX(-50%) translate(var(--sx),var(--sy)) rotate(var(--sr));}
@@ -1559,3 +1559,38 @@ html.pr-gate,html.pr-gate body{overflow:hidden;}
 .deck.is-stacked .deck-card{will-change:transform;backface-visibility:hidden;}
 .deck::before{will-change:transform;}
 .hero-glow i{will-change:transform;}
+
+/* ---- the closed deck reads as three fanned cards -------------------------
+   Two cards behind, one tilted each way at the same angle, and the top card
+   straight and centred over them. The other seven sit exactly under the top
+   card, so the closed stack is three cards to look at and ten cards to deal:
+   opening still plays every card from the same centre, and each back starts
+   its journey at its own tilt so the deal opens out of the fan.
+   The tilted backs show the card's dark image half and drop their words, so a
+   back still reads as the same card seen from behind.
+   The geometry lives here, not inline on the cards: one pair of numbers per
+   breakpoint, so the fan widens with the card instead of shrinking against it.
+   site.js reads the same two numbers back off the deck to place the deal. */
+.deck{--fan-x:30px;--fan-y:10px;--fan-r:11deg;}
+@media (min-width:800px){
+  /* a tilted back reaches above and below the straight card, and on a wide
+     card the card itself is taller than the closed deck's old box, so the
+     box has to hold the whole fan or the next section cuts it off */
+  .deck.is-stacked{height:clamp(330px,42vw,600px);}
+}
+@media (min-width:1100px){
+  .deck{--fan-x:48px;--fan-y:16px;--fan-r:12deg;}
+  .deck.is-stacked{margin-top:56px;}
+}
+.deck-card{--sx:0px;--sy:0px;--sr:0deg;}
+.deck-card:nth-child(2){--sx:calc(-1 * var(--fan-x));--sy:var(--fan-y);--sr:calc(-1 * var(--fan-r));}
+.deck-card:nth-child(3){--sx:var(--fan-x);--sy:var(--fan-y);--sr:var(--fan-r);}
+.deck.is-stacked .deck-card:nth-child(n+4){box-shadow:none;}
+.deck.is-stacked .deck-card:nth-child(2) .deck-row,
+.deck.is-stacked .deck-card:nth-child(2) .deck-line,
+.deck.is-stacked .deck-card:nth-child(2) .deck-media text,
+.deck.is-stacked .deck-card:nth-child(3) .deck-row,
+.deck.is-stacked .deck-card:nth-child(3) .deck-line,
+.deck.is-stacked .deck-card:nth-child(3) .deck-media text{visibility:hidden;}
+.deck.is-stacked .deck-card:nth-child(2),
+.deck.is-stacked .deck-card:nth-child(3){box-shadow:0 22px 40px -30px rgba(0,0,0,.95);}

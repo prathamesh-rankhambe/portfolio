@@ -551,9 +551,14 @@
            fan offset rather than measured: measuring the stacked cards caught
            them before their own centring transform was in effect, which put the
            whole pile half a card to the right */
-        var pile = cards.map(function (c) {
-          var sx = parseFloat(c.style.getPropertyValue('--sx')) || 0;
-          var sy = parseFloat(c.style.getPropertyValue('--sy')) || 0;
+        var dcs = window.getComputedStyle(deck);
+        var fanX = parseFloat(dcs.getPropertyValue('--fan-x')) || 0;
+        var fanY = parseFloat(dcs.getPropertyValue('--fan-y')) || 0;
+        var SIDE = { 1: -1, 2: 1 };   /* card index -> which way its back is fanned */
+        var pile = cards.map(function (c, i) {
+          var side = SIDE[i] || 0;
+          var sx = side * fanX;
+          var sy = side ? fanY : 0;
           var r = c.getBoundingClientRect();
           return { x: dr0.width / 2 + sx, y: 8 + r.height / 2 + sy };
         });
