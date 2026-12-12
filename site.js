@@ -2008,3 +2008,68 @@
   }
   for (var i = 0; i < rows.length; i++) wire(rows[i]);
 })();
+
+/* ---- the brands strip -----------------------------------------------------
+   One set of names, never a copy: the strip drifts only while the names are
+   wider than the row, and it turns round at each end instead of looping, so a
+   name can never be on screen twice. Where the whole set fits, it sits still
+   and the pause control goes away, because there is nothing to pause. */
+(function () {
+  'use strict';
+  var row = document.querySelector('.brand-row');
+  if (!row) return;
+  var btn = document.getElementById('brandToggle');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var SPEED = 34;                 /* px per second: slow enough to read a name */
+  var paused = false, raf = null, last = 0, dir = 1, idle = null;
+
+  function maxScroll() { return Math.max(0, row.scrollWidth - row.clientWidth); }
+  function overflowing() { return maxScroll() > 4; }
+  function stop() { if (raf) { window.cancelAnimationFrame(raf); raf = null; } last = 0; }
+  function frame(ts) {
+    raf = null;
+    if (paused || reduce.matches || !overflowing()) return;
+    if (!last) last = ts;
+    var dt = Math.min(0.1, (ts - last) / 1000);
+    last = ts;
+    var max = maxScroll();
+    var x = row.scrollLeft + dir * SPEED * dt;
+    if (x >= max) { x = max; dir = -1; }
+    if (x <= 0) { x = 0; dir = 1; }
+    row.scrollLeft = x;
+    raf = window.requestAnimationFrame(frame);
+  }
+  function start() { if (raf) return; last = 0; raf = window.requestAnimationFrame(frame); }
+  function sync() {
+    var over = overflowing();
+    row.classList.toggle('is-static', !over);
+    if (btn) {
+      btn.style.display = over ? '' : 'none';
+      btn.textContent = paused ? 'Play' : 'Pause';
+      btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    }
+    if (!over) { stop(); row.scrollLeft = 0; return; }
+    if (paused || reduce.matches) { stop(); return; }
+    start();
+  }
+  if (btn) {
+    btn.addEventListener('click', function () {
+      paused = !paused;
+      sync();
+    });
+  }
+  /* a hand on the strip stops it, and it picks up again a moment after release */
+  ['pointerdown', 'touchstart'].forEach(function (ev) {
+    row.addEventListener(ev, function () { stop(); window.clearTimeout(idle); }, { passive: true });
+  });
+  ['pointerup', 'pointercancel', 'touchend'].forEach(function (ev) {
+    row.addEventListener(ev, function () {
+      window.clearTimeout(idle);
+      idle = window.setTimeout(sync, 1600);
+    }, { passive: true });
+  });
+  window.addEventListener('resize', sync);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+  window.setTimeout(sync, 300);
+  sync();
+})();
