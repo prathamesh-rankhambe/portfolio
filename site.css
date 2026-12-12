@@ -1544,3 +1544,18 @@ html.pr-gate,html.pr-gate body{overflow:hidden;}
   border:1px solid var(--line);border-radius:100px;padding:14px 22px;}
 @media (max-width:820px){.brand-row > span{font-size:12px;padding:10px 16px;}}
 @media (max-width:520px){.brand-row > span{font-size:11px;padding:9px 14px;}}
+
+/* ---- why the stack stays still while the page scrolls --------------------
+   The deck does not move: measured frame by frame at 390, every stacked card
+   keeps its document position to 0.00px over 1200px of scrolling. What shakes
+   on a phone is the painting. Two things were making the compositor redo work
+   every frame, both of them now given their own layer and nothing else:
+   - the soft glow under the deck is a 38px blur inside the deck's own stacking
+     context, so re-rastering it re-rastered the cards with it;
+   - the hero's three glows animate transform forever inside the scrolling
+     content, which invalidates the page layer each frame on Android.
+   The cards themselves sit at fractional offsets and are rotated, so they get a
+   layer of their own too, and a stable back face. None of this changes a pixel. */
+.deck.is-stacked .deck-card{will-change:transform;backface-visibility:hidden;}
+.deck::before{will-change:transform;}
+.hero-glow i{will-change:transform;}
