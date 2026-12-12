@@ -1970,7 +1970,7 @@
    underneath. Touch is not touched: the row scrolls itself there. */
 (function () {
   'use strict';
-  var rows = document.querySelectorAll('.film-row, .gal');
+  var rows = document.querySelectorAll('.film-row, .gal, .brand-row');
   function wire(row) {
     row.addEventListener('dragstart', function (e) { e.preventDefault(); });
     var imgs = row.querySelectorAll('img');

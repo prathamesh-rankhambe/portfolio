@@ -1531,10 +1531,11 @@ html.pr-gate,html.pr-gate body{overflow:hidden;}
 .pub-count{margin-top:clamp(22px,3vh,34px);font:400 13.5px/1.6 'Inter',sans-serif;color:var(--ink-3);}
 .pub-count strong{font:600 10px/1 'Space Grotesk',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-right:8px;vertical-align:2px;}
 
-/* ---- brands worked for: the names on their own, nothing disclosed about
-        where they publish ---- */
-.brand-list{display:flex;flex-wrap:wrap;align-items:baseline;margin-top:clamp(22px,4vh,40px);
-  font:400 16px/1.95 'Inter',sans-serif;color:var(--ink);}
-.brand-list span{white-space:nowrap;}
-.brand-list span + span::before{content:'·';margin:0 12px;color:var(--ink-4);}
-@media (max-width:520px){.brand-list{font-size:15px;}.brand-list span + span::before{margin:0 9px;}}
+/* ---- brands worked for: the same capsule as OPEN TO, in a row that drifts
+        slowly and can be dragged, with the pause control the work rows use ---- */
+.brand-row{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;cursor:grab;padding-bottom:10px;margin-top:clamp(18px,3vh,30px);}
+.brand-row::-webkit-scrollbar{display:none;}
+.brand-row > span{flex:0 0 auto;white-space:nowrap;font:500 11.5px/1 'Inter',sans-serif;color:var(--ink-2);
+  border:1px solid var(--line);border-radius:100px;padding:9px 14px;}
+@media (max-width:520px){.brand-row > span{font-size:11px;padding:8px 13px;}}
