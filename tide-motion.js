@@ -112,6 +112,58 @@
     kick();
   }
 
+  /* ---------------- the touch indicator: a phone has no pointer ----------------
+     Under 900px only, the same breakpoint the phone treatment uses. One dot that
+     appears where a finger lands, follows it while it drags, and leaves a single
+     ripple on a tap. It never calls preventDefault, so the page still scrolls,
+     and it is one element, so nothing trails. It lives outside the overlay's
+     lifetime: it is on screen during the build and still there afterwards. */
+  var touchDot = null;
+  function touchPointer() {
+    if (!narrow.matches || touchDot) return;
+    touchDot = doc.createElement('div');
+    touchDot.className = 'touch-dot';
+    touchDot.setAttribute('aria-hidden', 'true');
+    var ring = doc.createElement('div');
+    ring.className = 'touch-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    body.appendChild(touchDot);
+    body.appendChild(ring);
+    var hideT = 0;
+
+    function show(x, y, drag) {
+      touchDot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      touchDot.classList.add('is-on');
+      touchDot.classList.toggle('is-drag', !!drag);
+      window.clearTimeout(hideT);
+    }
+    function release() {
+      touchDot.classList.remove('is-drag');
+      window.clearTimeout(hideT);
+      hideT = window.setTimeout(function () { touchDot.classList.remove('is-on'); }, 1400);
+    }
+    function ripple(x, y) {
+      ring.style.left = x + 'px';
+      ring.style.top = y + 'px';
+      ring.classList.remove('is-on');
+      void ring.offsetWidth;
+      ring.classList.add('is-on');
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse') return;
+      show(e.clientX, e.clientY, false);
+      ripple(e.clientX, e.clientY);
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      var t = e.touches && e.touches[0];
+      if (!t) return;
+      show(t.clientX, t.clientY, true);
+    }, { passive: true });
+    document.addEventListener('touchend', release, { passive: true });
+    document.addEventListener('touchcancel', release, { passive: true });
+  }
+
   /* ---------------- measuring the finished page ---------------- */
   var vw = 0, vh = 0, docH = 0;
 
@@ -528,14 +580,15 @@
 
   function buildCursors() {
     CURS = [];
-    if (narrow.matches) return;
-    var N = 8;
+    /* a phone gets the same cursors, fewer of them and smaller, so four hands
+       can be seen working on a 390px canvas without swamping it */
+    var N = narrow.matches ? 4 : 8;
     var mark = doc.querySelector('.nav-who');
     var mr = mark ? rectOf(mark) : { x: 52, y: 27, w: 153, h: 13 };
     var hub = { x: mr.x + mr.w * 0.5, y: mr.y + mr.h * 0.5 };
     for (var i = 0; i < N; i++) {
       var el = doc.createElement('div');
-      el.className = 'sw-cur';
+      el.className = 'sw-cur' + (narrow.matches ? ' sw-sm' : '');
       el.innerHTML = '<svg width="17" height="22" viewBox="0 0 17 22" aria-hidden="true">' +
         '<path d="M1.6 1.3 15 11.4 8.4 12.6 5.4 19.4Z" fill="#F5F1EA" stroke="#0A0908" stroke-width="1.2" stroke-linejoin="round"/></svg>' +
         '<b>' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</b>';
@@ -816,6 +869,7 @@
      every block at --p:1. That is also what carries the live pointer treatment,
      the card tilt and the hero parallax, so it is set on every visit. */
   (function settle() {
+    touchPointer();
     body.classList.add('is-stage');
     var els = [].slice.call(doc.querySelectorAll('.sec-head, .deck-card, .hello-sec, .hero-proof, [data-depth]'));
     for (var i = 0; i < els.length; i++) els[i].style.setProperty('--p', '1');
