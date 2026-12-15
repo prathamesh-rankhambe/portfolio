@@ -539,6 +539,8 @@ html.swarm-on .tide-skip{z-index:166;left:auto;right:26px;transform:none;bottom:
 .sw-cur{position:fixed;left:0;top:0;z-index:4;opacity:0;pointer-events:none;will-change:transform}
 .sw-cur.on{opacity:1}
 .sw-cur svg{display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.sw-cur.sw-sm svg{width:12px;height:16px}
+.sw-cur.sw-sm b{left:9px;top:11px;font-size:7px;letter-spacing:.08em;padding:1px 4px}
 .sw-cur b{position:absolute;left:12px;top:16px;padding:2px 6px;border-radius:100px;white-space:nowrap;
   background:var(--accent);color:var(--accent-ink);font:600 9px/1.4 'Space Grotesk',sans-serif;letter-spacing:.1em}
 .sw-guide{position:fixed;background:color-mix(in srgb,var(--ink) 14%,transparent);opacity:0;pointer-events:none;z-index:1}
@@ -561,3 +563,34 @@ html.swarm-on .tide-skip{z-index:166;left:auto;right:26px;transform:none;bottom:
   .sw-lab{font-size:8px}
 }
 @media (prefers-reduced-motion:reduce){.sw{display:none}}
+
+/* ---------- the touch indicator, phones only ----------
+   A finger has no cursor: one dot shows where it is, follows it while it drags,
+   and a single ring answers a tap. Nothing here takes a touch away from the
+   page, so scrolling behaves exactly as before. */
+@media (max-width:900px){
+  .touch-dot{
+    position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+    pointer-events:none;z-index:168;opacity:0;
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 96%,transparent) 28%,color-mix(in srgb,var(--accent) 42%,transparent) 64%,transparent 100%);
+    box-shadow:0 0 16px 2px color-mix(in srgb,var(--accent) 42%,transparent);
+    transition:opacity .25s ease,width .18s ease,height .18s ease,margin .18s ease;
+    will-change:transform;
+  }
+  .touch-dot.is-on{opacity:.95}
+  .touch-dot.is-drag{width:34px;height:34px;margin:-17px 0 0 -17px}
+  .touch-ring{
+    position:fixed;left:-100px;top:-100px;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+    pointer-events:none;z-index:167;opacity:0;
+    border:1px solid color-mix(in srgb,var(--accent) 80%,transparent);
+  }
+  .touch-ring.is-on{animation:touchRipple .62s cubic-bezier(.2,.7,.2,1)}
+  @keyframes touchRipple{
+    0%{opacity:.85;transform:scale(.35)}
+    100%{opacity:0;transform:scale(2.3)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .touch-ring{display:none}
+    .touch-dot{transition:opacity .2s ease}
+  }
+}
