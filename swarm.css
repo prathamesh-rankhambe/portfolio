@@ -1,0 +1,68 @@
+/* ================= the swarm build =================
+   An overlay above the finished page. It plays the page being built on its own
+   clock: blank canvas, cursors, dragged boxes with a size badge, pen borders,
+   typed text with a caret, ruler guides, then Go live clears it to the real
+   page. Nothing here is tied to the scroll position. */
+html.swarm-on{overflow:hidden}
+html.swarm-on .snd.snd-fixed{z-index:165}
+html.swarm-on .tide-skip{z-index:166}
+.sw{position:fixed;inset:0;z-index:150;overflow:hidden;background:var(--bg);opacity:0;transition:opacity .55s ease;cursor:default}
+.sw.on{opacity:1}
+.sw.out{opacity:0;transition:opacity .7s ease}
+.sw-stage{position:absolute;left:0;top:0;width:100%;transform-origin:50% 0;will-change:transform}
+.sw-grid{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;
+  background-image:
+    linear-gradient(to right,color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px),
+    linear-gradient(to bottom,color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px);
+  background-size:96px 96px;background-position:-1px -1px}
+.sw-grid.on{opacity:1}
+.sw-u{position:absolute;opacity:0}
+.sw-u.on{opacity:1}
+.sw-drag{position:absolute;left:0;top:0;border:1px dashed color-mix(in srgb,var(--accent) 78%,transparent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.sw-drag-pill{border-radius:100px}
+.sw-b{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sw-b rect{fill:none;stroke:color-mix(in srgb,var(--ink) 32%,transparent);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1}
+.sw-pill .sw-b rect{rx:50}
+.sw-fill{position:absolute;inset:0;transform-origin:top left;transform:scaleY(0);opacity:0;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.sw-fill.panel{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.sw-fill.ember{background:linear-gradient(155deg,color-mix(in srgb,var(--accent) 80%,transparent),color-mix(in srgb,var(--accent) 22%,transparent))}
+.sw-lab{position:absolute;left:0;top:-16px;opacity:0;white-space:nowrap;
+  font:600 9px/1 'Space Grotesk',sans-serif;letter-spacing:.16em;text-transform:uppercase;
+  color:color-mix(in srgb,var(--ink) 52%,transparent)}
+.sw-size{position:absolute;right:0;bottom:-19px;padding:2px 5px;border-radius:3px;opacity:0;white-space:nowrap;
+  background:var(--accent);color:var(--accent-ink);font:600 9px/1.4 'Space Grotesk',sans-serif;letter-spacing:.04em}
+.sw-txt{position:absolute;left:0;top:0;white-space:pre-wrap;overflow:hidden}
+.sw-txt span{white-space:pre-wrap}
+.sw-accent{background-image:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sw-caret{display:inline-block;width:1px;height:.78em;margin-left:1px;background:var(--accent);vertical-align:-.04em;animation:swBlink .75s steps(1) infinite}
+.sw-caret.is-off{animation:none;opacity:0}
+@keyframes swBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.sw-pill .sw-txt{left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center}
+.sw-xh,.sw-xv{position:fixed;background:color-mix(in srgb,var(--accent) 40%,transparent);opacity:0;pointer-events:none;z-index:3}
+.sw-xh{left:0;right:0;height:1px}
+.sw-xv{top:0;bottom:0;width:1px}
+.sw-cur{position:fixed;left:0;top:0;z-index:4;opacity:0;pointer-events:none;will-change:transform}
+.sw-cur.on{opacity:1}
+.sw-cur svg{display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.sw-cur b{position:absolute;left:12px;top:16px;padding:2px 6px;border-radius:100px;white-space:nowrap;
+  background:var(--accent);color:var(--accent-ink);font:600 9px/1.4 'Space Grotesk',sans-serif;letter-spacing:.1em}
+.sw-guide{position:fixed;background:color-mix(in srgb,var(--ink) 14%,transparent);opacity:0;pointer-events:none;z-index:1}
+.sw-g0{left:52px;top:0;bottom:0;width:1px}
+.sw-g1{right:52px;top:0;bottom:0;width:1px}
+.sw-g2{left:0;right:0;top:96px;height:1px}
+.sw-live{position:fixed;left:50%;bottom:34px;z-index:5;display:flex;align-items:center;gap:12px;
+  padding:13px 22px;border-radius:100px;border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);
+  background:color-mix(in srgb,var(--bg-card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  opacity:0;transform:translateX(-50%) translateY(12px);
+  transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.sw-live.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.sw-live b{font:600 12px/1 'Inter',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.sw-live i{display:block;width:54px;height:2px;position:relative;overflow:hidden;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.sw-live i::after{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(var(--p,0))}
+@media (max-width:760px){
+  .sw-g0{left:20px}
+  .sw-g1{right:20px}
+  .sw-live{bottom:66px}
+  .sw-lab{font-size:8px}
+}
+@media (prefers-reduced-motion:reduce){.sw{display:none}}

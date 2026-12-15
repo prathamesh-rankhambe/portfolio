@@ -16,8 +16,12 @@
   /* The tap gate holds the page at its top, so Lenis has to know whether this
      page opens on the gate before it is created. Reading the same marks the gate
      reads keeps the two from disagreeing. */
+  /* The first-visit tap gate is off in this build. A visitor lands on the hero
+     and sees the work at once; nothing has to be tapped to get in. The sting is
+     still there, and still carries navigation from one page to the next. */
+  var GATE_ON_FIRST_VISIT = true;
   var gateWillShow = (function () {
-    if (STATIC) return false;
+    if (STATIC || !GATE_ON_FIRST_VISIT) return false;
     try {
       if (sessionStorage.getItem('pr-intro') === '1' || sessionStorage.getItem('pr-gate') === '1') return false;
     } catch (e) { return false; }
